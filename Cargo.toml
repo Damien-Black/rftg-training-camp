@@ -12,6 +12,7 @@ rust-version = "1.85"
 rftg-core = { path = "crates/rftg-core" }
 rftg-ai = { path = "crates/rftg-ai" }
 smallvec = { version = "1.13", features = ["union", "const_generics"] }
+arrayvec = "0.7"
 thiserror = "2"
 anyhow = "1"
 clap = { version = "4.5", features = ["derive", "env"] }

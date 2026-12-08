@@ -251,7 +251,7 @@ pub fn begin_game(g: &mut Game, ctl: &mut dyn Control) {
         let c = g.deck[i as usize];
 
         /* Skip cards not in draw pile */
-        if c.where_ != WHERE_DECK {
+        if c.where_ as i32 != WHERE_DECK {
             continue;
         }
 
@@ -311,7 +311,7 @@ pub fn begin_game(g: &mut Game, ctl: &mut dyn Control) {
 
                 /* XXX Move card to discard */
                 g.deck[x].owner = -1;
-                g.deck[x].where_ = WHERE_DISCARD;
+                g.deck[x].where_ = WHERE_DISCARD as i8;
 
                 /* Card is known to player */
                 g.deck[x].misc |= 1 << i;
@@ -346,12 +346,12 @@ pub fn begin_game(g: &mut Game, ctl: &mut dyn Control) {
                 let c = &g.deck[j as usize];
 
                 /* Skip unowned cards */
-                if c.owner != i {
+                if c.owner as i32 != i {
                     continue;
                 }
 
                 /* Skip cards not in hand */
-                if c.where_ != WHERE_HAND {
+                if c.where_ as i32 != WHERE_HAND {
                     continue;
                 }
 
@@ -407,7 +407,7 @@ pub fn begin_game(g: &mut Game, ctl: &mut dyn Control) {
         /* Loop over start worlds */
         for &x in start.iter().take(num_start) {
             /* Temporarily move card to discard pile */
-            g.deck[x as usize].where_ = WHERE_DISCARD;
+            g.deck[x as usize].where_ = WHERE_DISCARD as i8;
         }
 
         /* Loop over players */
@@ -454,7 +454,7 @@ pub fn begin_game(g: &mut Game, ctl: &mut dyn Control) {
         /* Loop over remaining start worlds */
         for &x in start.iter().take(num_start) {
             /* Move card back to deck */
-            g.deck[x as usize].where_ = WHERE_DECK;
+            g.deck[x as usize].where_ = WHERE_DECK as i8;
         }
 
         /* Check for "draw four" campaign flag */
@@ -1144,7 +1144,7 @@ pub fn get_score_bonus(g: &mut Game, who: i32, which: i32) -> i32 {
                     }
                 }
 
-                x = g.deck[x as usize].next;
+                x = g.deck[x as usize].next as i32;
             }
 
             /* Count types */
@@ -1182,7 +1182,7 @@ pub fn get_score_bonus(g: &mut Game, who: i32, which: i32) -> i32 {
             }
         }
 
-        x = g.deck[x as usize].next;
+        x = g.deck[x as usize].next as i32;
     }
 
     /* Return total bonus */
@@ -1213,7 +1213,7 @@ pub fn score_game_player(g: &mut Game, who: i32) {
             g.p[w].end_vp += b;
         }
 
-        x = g.deck[x as usize].next;
+        x = g.deck[x as usize].next as i32;
     }
 
     /* Loop over "first" goals */
@@ -1238,7 +1238,7 @@ pub fn score_game_player(g: &mut Game, who: i32) {
         }
 
         /* Get progress toward goal */
-        let count = g.p[w].goal_progress[iu];
+        let count = g.p[w].goal_progress[iu] as i32;
 
         /* Check for insufficient progress */
         if count < goal_minimum(i) {
@@ -1275,12 +1275,12 @@ fn find_oort_owner(g: &Game) -> i32 {
         }
 
         /* Skip the card if it is not active */
-        if c.where_ != WHERE_ACTIVE {
+        if c.where_ as i32 != WHERE_ACTIVE {
             break;
         }
 
         /* Remember owner of card */
-        oort_owner = c.owner;
+        oort_owner = c.owner as i32;
     }
 
     oort_owner

@@ -272,41 +272,49 @@ impl Net {
         let mut adj = 0.0;
 
         /* Loop over inputs */
-        for i in 0..self.num_inputs as usize + 1 {
-            let iv = self.input_value[i];
-            let pv = self.prev_input[i];
-            if iv != pv {
-                let w = &self.hidden_weight[i];
-                let hs = &mut self.hidden_sum;
-                if iv - pv == 1.0 {
-                    for j in 0..nh {
-                        hs[j] += w[j];
+        let ni = self.num_inputs as usize + 1;
+        let hs = &mut self.hidden_sum[..nh];
+        for ((iv, pv), w) in self.input_value[..ni]
+            .iter()
+            .zip(self.prev_input[..ni].iter_mut())
+            .zip(self.hidden_weight[..ni].iter())
+        {
+            let iv = *iv;
+            if iv != *pv {
+                let w = &w[..nh];
+                let d = iv - *pv;
+                if d == 1.0 {
+                    for (h, w) in hs.iter_mut().zip(w) {
+                        *h += *w;
                     }
-                } else if iv - pv == -1.0 {
-                    for j in 0..nh {
-                        hs[j] -= w[j];
+                } else if d == -1.0 {
+                    for (h, w) in hs.iter_mut().zip(w) {
+                        *h -= *w;
                     }
                 } else {
-                    for j in 0..nh {
-                        hs[j] += w[j] * (iv - pv);
+                    for (h, w) in hs.iter_mut().zip(w) {
+                        *h += *w * d;
                     }
                 }
-                self.prev_input[i] = iv;
+                *pv = iv;
             }
         }
 
         /* Normalize hidden node results */
-        for i in 0..nh {
-            self.hidden_result[i] = sigmoid(self.hidden_sum[i]);
+        for (r, h) in self.hidden_result[..nh].iter_mut().zip(&self.hidden_sum[..nh]) {
+            *r = sigmoid(*h);
         }
 
         self.prob_sum = 0.0;
 
         /* Then compute output nodes */
-        for i in 0..self.num_output as usize {
+        let no = self.num_output as usize;
+        let hr = &self.hidden_result[..nh + 1];
+        let ow = &self.output_weight[..nh + 1];
+        for i in 0..no {
             let mut sum = 0.0;
-            for j in 0..nh + 1 {
-                sum += self.hidden_result[j] * self.output_weight[j][i];
+            for (r, row) in hr.iter().zip(ow) {
+                sum += *r * row[i];
             }
             if i == 0 {
                 adj = -sum;
@@ -316,7 +324,7 @@ impl Net {
         }
 
         /* Then compute output probabilities */
-        for i in 0..self.num_output as usize {
+        for i in 0..no {
             self.win_prob[i] = self.net_result[i] / self.prob_sum;
         }
     }
@@ -388,14 +396,15 @@ impl Net {
         }
 
         /* Loop over inputs */
-        for i in 0..self.num_inputs as usize + 1 {
-            let iv = self.input_value[i];
+        let ni = self.num_inputs as usize + 1;
+        let hc = &hidden_corr[..nh];
+        for (iv, row) in self.input_value[..ni].iter().zip(self.hidden_delta[..ni].iter_mut()) {
+            let iv = *iv;
             if iv == 0.0 {
                 continue;
             }
-            let row = &mut self.hidden_delta[i];
-            for j in 0..nh {
-                row[j] += hidden_corr[j] * iv;
+            for (d, c) in row[..nh].iter_mut().zip(hc) {
+                *d += *c * iv;
             }
         }
 
@@ -419,10 +428,12 @@ impl Net {
             }
         }
 
-        for i in 0..self.num_inputs as usize + 1 {
-            for j in 0..self.num_hidden as usize {
-                self.hidden_weight[i][j] += self.hidden_delta[i][j];
-                self.hidden_delta[i][j] = 0.0;
+        let nh = self.num_hidden as usize;
+        let ni = self.num_inputs as usize + 1;
+        for (w, d) in self.hidden_weight[..ni].iter_mut().zip(self.hidden_delta[..ni].iter_mut()) {
+            for (w, d) in w[..nh].iter_mut().zip(d[..nh].iter_mut()) {
+                *w += *d;
+                *d = 0.0;
             }
         }
     }

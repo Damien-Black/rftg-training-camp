@@ -12,7 +12,7 @@ fn init_campaign(g: &mut Game) {
             let mut found = false;
             if let Some(d) = *want {
                 for k in 0..g.deck_size {
-                    if g.deck[k as usize].where_ != WHERE_DECK {
+                    if g.deck[k as usize].where_ as i32 != WHERE_DECK {
                         continue;
                     }
                     if g.deck[k as usize].d != d {
@@ -92,8 +92,8 @@ pub fn init_game(g: &mut Game) {
             g.deck_size += 1;
             c.start_owner = -1;
             c.owner = -1;
-            c.start_where = WHERE_DECK;
-            c.where_ = WHERE_DECK;
+            c.start_where = WHERE_DECK as i8;
+            c.where_ = WHERE_DECK as i8;
             c.misc = 0;
             c.d = i as u16;
             c.covering = -1;

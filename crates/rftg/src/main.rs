@@ -156,8 +156,21 @@ fn run_ai_game(ai: &mut Ai, setup: &Setup, seed: u32) -> Game {
     g
 }
 
+/// Stack size for threads that run the AI (its look-ahead recursion uses
+/// large frames; the default 8 MB main-thread stack is not always enough).
+const AI_STACK: usize = 256 << 20;
+
 fn main() -> Result<()> {
     let cli = Cli::parse();
+    std::thread::Builder::new()
+        .name("rftg-main".into())
+        .stack_size(AI_STACK)
+        .spawn(move || run(cli))?
+        .join()
+        .map_err(|_| anyhow::anyhow!("worker thread panicked"))?
+}
+
+fn run(cli: Cli) -> Result<()> {
     match cli.cmd {
         None => {
             println!("rftg {} — Race for the Galaxy AI", env!("CARGO_PKG_VERSION"));
@@ -176,9 +189,12 @@ fn main() -> Result<()> {
         }
         Some(Cmd::Sim { setup, games, seed, threads, verbose }) => {
             setup.validate()?;
+            // The AI's look-ahead recursion uses large stack frames.
+            let mut pool = rayon::ThreadPoolBuilder::new().stack_size(AI_STACK);
             if let Some(t) = threads {
-                rayon::ThreadPoolBuilder::new().num_threads(t).build_global()?;
+                pool = pool.num_threads(t);
             }
+            pool.build_global()?;
             let np = setup.players as usize;
             let start = Instant::now();
             let results: Vec<(Vec<i32>, Vec<i32>, i32)> = (0..games)
@@ -240,6 +256,7 @@ fn main() -> Result<()> {
                 rftg_ai::ai::ai_initialize(&mut ai, &mut g, i, factor);
             }
             let start = Instant::now();
+            let names = g.names.clone();
             for _ in 0..games {
                 // Like learner.c: the seed carries over from game to game.
                 init_game(&mut g);
@@ -258,6 +275,8 @@ fn main() -> Result<()> {
                     g.p[j as usize].choice_pos = 0;
                     g.logs[j as usize].truncate(0);
                 }
+                // Players may have been rotated; restore names (as learner.c).
+                g.names = names.clone();
             }
             for i in 0..g.num_players {
                 ai.shutdown(&mut g, i);

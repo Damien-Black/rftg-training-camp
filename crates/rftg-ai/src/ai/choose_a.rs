@@ -802,13 +802,13 @@ pub fn ai_explore_sample_aux(ai: &mut Ai, g: &mut Game, who: i32, draw: i32, kee
         let c = &g.deck[x as usize];
 
         /* Skip old cards if they can't be discarded */
-        if !(c.start_where == WHERE_HAND && c.start_owner == who && discard_any == 0) {
+        if !(c.start_where as i32 == WHERE_HAND && c.start_owner as i32 == who && discard_any == 0) {
             /* Add card to list */
             list[num] = x;
             num += 1;
         }
 
-        x = g.deck[x as usize].next;
+        x = g.deck[x as usize].next as i32;
     }
 
     /* Check for too many cards in hand */

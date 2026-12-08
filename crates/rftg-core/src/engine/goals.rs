@@ -53,7 +53,7 @@ pub fn check_goal_player(g: &mut Game, goal: i32, who: i32) -> i32 {
             while x != -1 {
                 let c = &g.deck[x as usize];
                 let d = c.d();
-                x = c.next;
+                x = c.next as i32;
 
                 /* Skip non-worlds */
                 if d.type_ != TYPE_WORLD {
@@ -85,7 +85,7 @@ pub fn check_goal_player(g: &mut Game, goal: i32, who: i32) -> i32 {
             while x != -1 {
                 let c = &g.deck[x as usize];
                 let d = c.d();
-                x = c.next;
+                x = c.next as i32;
 
                 for o in d.powers.iter() {
                     /* Check for trade power */
@@ -114,7 +114,7 @@ pub fn check_goal_player(g: &mut Game, goal: i32, who: i32) -> i32 {
             while x != -1 {
                 let c = &g.deck[x as usize];
                 let d = c.d();
-                x = c.next;
+                x = c.next as i32;
 
                 /* Skip worlds */
                 if d.type_ == TYPE_WORLD {
@@ -143,8 +143,8 @@ pub fn check_goal_player(g: &mut Game, goal: i32, who: i32) -> i32 {
             while x != -1 {
                 let c = &g.deck[x as usize];
                 let d = c.d();
-                let ng = c.num_goods;
-                x = c.next;
+                let ng = c.num_goods as i32;
+                x = c.next as i32;
 
                 /* Skip non-worlds */
                 if d.type_ != TYPE_WORLD {
@@ -168,7 +168,7 @@ pub fn check_goal_player(g: &mut Game, goal: i32, who: i32) -> i32 {
             while x != -1 {
                 let c = &g.deck[x as usize];
                 let d = c.d();
-                x = c.next;
+                x = c.next as i32;
 
                 /* Skip non-worlds */
                 if d.type_ != TYPE_WORLD {
@@ -242,7 +242,7 @@ pub fn check_goal_player(g: &mut Game, goal: i32, who: i32) -> i32 {
             while x != -1 {
                 let c = &g.deck[x as usize];
                 let d = c.d();
-                x = c.next;
+                x = c.next as i32;
 
                 /* Skip non-worlds */
                 if d.type_ != TYPE_WORLD {
@@ -272,7 +272,7 @@ pub fn check_goal_player(g: &mut Game, goal: i32, who: i32) -> i32 {
             while x != -1 {
                 let c = &g.deck[x as usize];
                 let d = c.d();
-                x = c.next;
+                x = c.next as i32;
 
                 /* Skip worlds */
                 if d.type_ == TYPE_WORLD {
@@ -291,7 +291,7 @@ pub fn check_goal_player(g: &mut Game, goal: i32, who: i32) -> i32 {
             while x != -1 {
                 let c = &g.deck[x as usize];
                 let d = c.d();
-                x = c.next;
+                x = c.next as i32;
 
                 /* Skip non-worlds */
                 if d.type_ != TYPE_WORLD {
@@ -320,7 +320,7 @@ pub fn check_goal_player(g: &mut Game, goal: i32, who: i32) -> i32 {
             while x != -1 {
                 let c = &g.deck[x as usize];
                 let d = c.d();
-                x = c.next;
+                x = c.next as i32;
 
                 for o in d.powers.iter() {
                     /* Check for explore phase */
@@ -345,7 +345,7 @@ pub fn check_goal_player(g: &mut Game, goal: i32, who: i32) -> i32 {
             while x != -1 {
                 let c = &g.deck[x as usize];
                 let d = c.d();
-                x = c.next;
+                x = c.next as i32;
 
                 for o in d.powers.iter() {
                     /* Check for consume phase */
@@ -389,7 +389,7 @@ pub fn check_goal_loss(g: &mut Game, ctl: &mut dyn Control, who: i32, goal: i32)
     let mut count = check_goal_player(g, goal, who);
 
     /* Save progress */
-    g.p[w].goal_progress[gl] = count;
+    g.p[w].goal_progress[gl] = count as i8;
 
     /* Check for under the minimum */
     if count < goal_minimum(goal) {
@@ -398,8 +398,8 @@ pub fn check_goal_loss(g: &mut Game, ctl: &mut dyn Control, who: i32, goal: i32)
 
     /* Loop over players */
     for i in 0..g.num_players as usize {
-        if g.p[i].goal_progress[gl] > most {
-            most = g.p[i].goal_progress[gl];
+        if g.p[i].goal_progress[gl] as i32 > most {
+            most = g.p[i].goal_progress[gl] as i32;
         }
     }
 
@@ -500,7 +500,7 @@ pub fn check_goals(g: &mut Game, ctl: &mut dyn Control) {
             count[j] = check_goal_player(g, i, j as i32);
 
             /* Save progress */
-            g.p[j].goal_progress[iu] = count[j];
+            g.p[j].goal_progress[iu] = count[j] as i8;
 
             /* Check for player meeting requirement */
             if count[j] >= goal_minimum(i) {
@@ -566,7 +566,7 @@ pub fn check_goals(g: &mut Game, ctl: &mut dyn Control) {
             count[j] = check_goal_player(g, i, j as i32);
 
             /* Save progress */
-            g.p[j].goal_progress[iu] = count[j];
+            g.p[j].goal_progress[iu] = count[j] as i8;
 
             /* Check for more than most */
             if count[j] > g.goal_most[iu] {
@@ -620,7 +620,7 @@ pub fn check_goals(g: &mut Game, ctl: &mut dyn Control) {
 
                 /* Award card to player with most */
                 for k in 0..np {
-                    g.p[k].goal_claimed[iu] = (j == k) as i32;
+                    g.p[k].goal_claimed[iu] = (j == k) as i8;
                 }
 
                 /* Message */
@@ -684,7 +684,7 @@ pub fn rotate_players(g: &mut Game, ctl: &mut dyn Control) {
 
         /* Check for wraparound */
         if c.owner < 0 {
-            c.owner = g.num_players - 1;
+            c.owner = (g.num_players - 1) as i8;
         }
     }
 

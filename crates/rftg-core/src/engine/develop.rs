@@ -15,7 +15,7 @@ pub fn place_card(g: &mut Game, ctl: &mut dyn Control, who: i32, which: i32) {
     g.deck[w].misc |= MISC_KNOWN_MASK;
 
     /* Count order played */
-    g.deck[w].order = g.p[who as usize].table_order;
+    g.deck[w].order = g.p[who as usize].table_order as i8;
     g.p[who as usize].table_order += 1;
 
     /* Add a good to windfall worlds */
@@ -706,7 +706,7 @@ pub fn phase_develop(g: &mut Game, ctl: &mut dyn Control) {
                 n += 1;
             }
 
-            x = g.deck[x as usize].next;
+            x = g.deck[x as usize].next as i32;
         }
 
         /* Check for no choices */

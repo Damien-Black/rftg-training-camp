@@ -308,7 +308,7 @@ pub fn phase_search(g: &mut Game, ctl: &mut dyn Control) {
         // Loop over cards
         for j in 0..g.deck_size {
             // Check for card set aside
-            if g.deck[j as usize].where_ == WHERE_ASIDE {
+            if g.deck[j as usize].where_ as i32 == WHERE_ASIDE {
                 // Move to discard
                 move_card(g, j, -1, WHERE_DISCARD);
             }
@@ -509,12 +509,12 @@ pub fn phase_explore(g: &mut Game, ctl: &mut dyn Control) {
             let c = &g.deck[x as usize];
 
             // Skip cards already in hand unless discarding any
-            if !(c.start_where == WHERE_HAND && c.start_owner == i && discard_any == 0) {
+            if !(c.start_where as i32 == WHERE_HAND && c.start_owner as i32 == i && discard_any == 0) {
                 list[num as usize] = x;
                 num += 1;
             }
 
-            x = g.deck[x as usize].next;
+            x = g.deck[x as usize].next as i32;
         }
 
         // Ask player to discard

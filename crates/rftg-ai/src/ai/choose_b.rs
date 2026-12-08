@@ -38,13 +38,13 @@ fn defend_lose_world(sim: &mut Game, who: i32, which: i32, opponent: i32) {
         /* Loop over goods */
         while x != -1 {
             /* Check for covering good */
-            if sim.deck[x as usize].covering == which {
+            if sim.deck[x as usize].covering as i32 == which {
                 /* Move good as well */
                 move_card(sim, x, opponent, WHERE_GOOD);
             }
 
             /* Advance (reads next after a possible move, as in C) */
-            x = sim.deck[x as usize].next;
+            x = sim.deck[x as usize].next as i32;
         }
     }
 }

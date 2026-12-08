@@ -135,10 +135,10 @@ pub fn discard_windfall(g: &mut Game, ctl: &mut dyn Control, who: i32, c_idx: i3
         let c = &g.deck[i as usize];
         let d = c.d();
 
-        if c.owner != who {
+        if c.owner as i32 != who {
             continue;
         }
-        if c.where_ != WHERE_ACTIVE {
+        if c.where_ as i32 != WHERE_ACTIVE {
             continue;
         }
         if d.flags & FLAG_WINDFALL == 0 {
@@ -218,7 +218,7 @@ pub fn produce_windfall(g: &mut Game, ctl: &mut dyn Control, who: i32, c_idx: i3
         let c = &g.deck[x as usize];
         let d = c.d();
         let cur = x;
-        x = c.next;
+        x = c.next as i32;
 
         if d.flags & FLAG_WINDFALL == 0 {
             continue;
@@ -269,7 +269,7 @@ fn count_active_where(g: &Game, who: i32, f: impl Fn(&Design) -> bool) -> i32 {
         if f(g.d(x)) {
             count += 1;
         }
-        x = g.deck[x as usize].next;
+        x = g.deck[x as usize].next as i32;
     }
     count
 }
@@ -461,7 +461,7 @@ pub fn produce_chosen(g: &mut Game, ctl: &mut dyn Control, who: i32, c_idx: i32,
     let mut x = g.p[w].head[WHERE_ACTIVE as usize];
     while x != -1 {
         let c = &g.deck[x as usize];
-        x = c.next;
+        x = c.next as i32;
         if get_produced(c) == 0 {
             continue;
         }
@@ -522,7 +522,7 @@ pub fn produce_action(g: &mut Game, ctl: &mut dyn Control, who: i32) -> i32 {
     let mut x = g.p[w].head[WHERE_ACTIVE as usize];
     while x != -1 {
         let c = &g.deck[x as usize];
-        x = c.next;
+        x = c.next as i32;
 
         if c.d().flags & FLAG_WINDFALL == 0 {
             continue;
@@ -758,15 +758,15 @@ pub fn phase_produce_start(g: &mut Game, ctl: &mut dyn Control) {
 
             let mut x = g.p[i as usize].head[WHERE_GOOD as usize];
             while x != -1 {
-                let y = g.deck[x as usize].covering;
+                let y = g.deck[x as usize].covering as i32;
 
                 if g.d(y).good_type != GOOD_RARE {
-                    x = g.deck[x as usize].next;
+                    x = g.deck[x as usize].next as i32;
                     continue;
                 }
 
                 if y == target {
-                    x = g.deck[x as usize].next;
+                    x = g.deck[x as usize].next as i32;
                     continue;
                 }
 
@@ -775,7 +775,7 @@ pub fn phase_produce_start(g: &mut Game, ctl: &mut dyn Control) {
                 g.deck[target as usize].num_goods += 1;
 
                 // Mark covered world
-                g.deck[x as usize].covering = target;
+                g.deck[x as usize].covering = target as i16;
 
                 if g.simulation == 0 {
                     let msg = format!(
@@ -787,7 +787,7 @@ pub fn phase_produce_start(g: &mut Game, ctl: &mut dyn Control) {
                     message_add(g, ctl, &msg);
                 }
 
-                x = g.deck[x as usize].next;
+                x = g.deck[x as usize].next as i32;
             }
         }
     }
@@ -809,7 +809,7 @@ pub fn phase_produce_end(g: &mut Game, ctl: &mut dyn Control) {
         let mut x = g.p[i].head[WHERE_ACTIVE as usize];
         while x != -1 {
             let c = &g.deck[x as usize];
-            x = c.next;
+            x = c.next as i32;
 
             if get_produced(c) == 0 {
                 continue;
@@ -1046,7 +1046,7 @@ pub fn phase_discard(g: &mut Game, ctl: &mut dyn Control) {
                 if c.start_owner < 0 {
                     continue;
                 }
-                if c.start_owner == i {
+                if c.start_owner as i32 == i {
                     continue;
                 }
                 if c.start_owner == c.owner {

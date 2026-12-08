@@ -462,10 +462,35 @@ pub fn gen_hash(k: &[u8]) -> u64 {
     c
 }
 
+/// Fixed-capacity byte buffer for building cache keys without allocating.
+/// (Worst case: 328 cards x 3 bytes + 6 players x 17 bytes + 4 < 1100.)
+struct KeyBuf {
+    len: usize,
+    buf: [u8; 1536],
+}
+
+impl KeyBuf {
+    #[inline]
+    fn new() -> Self {
+        KeyBuf { len: 0, buf: [0; 1536] }
+    }
+
+    #[inline]
+    fn push(&mut self, b: u8) {
+        self.buf[self.len] = b;
+        self.len += 1;
+    }
+
+    #[inline]
+    fn as_slice(&self) -> &[u8] {
+        &self.buf[..self.len]
+    }
+}
+
 /// ai.c:1694
 /// Returns the cache key; the entry exists in `ai.eval_hash` afterwards (score -1.0 if new).
 pub fn lookup_eval(ai: &mut Ai, g: &mut Game, who: i32) -> u64 {
-    let mut value: Vec<u8> = Vec::with_capacity(1024);
+    let mut value = KeyBuf::new();
 
     /* Loop over cards */
     for i in 0..g.deck_size as usize {
@@ -476,13 +501,13 @@ pub fn lookup_eval(ai: &mut Ai, g: &mut Game, who: i32) -> u64 {
         value.push(c.where_ as u8);
 
         /* Check for location not in draw or discard pile */
-        if c.where_ != WHERE_DECK && c.where_ != WHERE_DISCARD {
+        if c.where_ as i32 != WHERE_DECK && c.where_ as i32 != WHERE_DISCARD {
             /* Add owner to value */
             value.push(c.owner as u8);
         }
 
         /* Check for used as good */
-        if c.where_ == WHERE_GOOD {
+        if c.where_ as i32 == WHERE_GOOD {
             /* Add card being covered to value */
             value.push(c.covering as u8);
         }
@@ -528,7 +553,7 @@ pub fn lookup_eval(ai: &mut Ai, g: &mut Game, who: i32) -> u64 {
     value.push(g.game_over as u8);
 
     /* Get key for value */
-    let key = gen_hash(&value);
+    let key = gen_hash(value.as_slice());
 
     /* Look for key in hash table, create new entry if not found */
     ai.eval_hash.entry(key).or_insert(-1.0);
@@ -539,7 +564,7 @@ pub fn lookup_eval(ai: &mut Ai, g: &mut Game, who: i32) -> u64 {
 /// ai.c:1801
 /// Returns the cache key; the entry exists in `ai.opp_place_hash` afterwards (score -1.0 if new).
 pub fn lookup_opp_place(ai: &mut Ai, g: &mut Game, who: i32, opp: i32, which: i32, special: i32) -> u64 {
-    let mut value: Vec<u8> = Vec::with_capacity(1024);
+    let mut value = KeyBuf::new();
 
     /* Start at opponent's first card */
     let mut x = g.p[opp as usize].head[WHERE_ACTIVE as usize];
@@ -548,7 +573,7 @@ pub fn lookup_opp_place(ai: &mut Ai, g: &mut Game, who: i32, opp: i32, which: i3
     while x != -1 {
         /* Add card index to value */
         value.push(x as u8);
-        x = g.deck[x as usize].next;
+        x = g.deck[x as usize].next as i32;
     }
 
     /* Add evaluating player to value */
@@ -571,7 +596,7 @@ pub fn lookup_opp_place(ai: &mut Ai, g: &mut Game, who: i32, opp: i32, which: i3
     value.push(special as u8);
 
     /* Get key for value */
-    let key = gen_hash(&value);
+    let key = gen_hash(value.as_slice());
 
     /* Look for key in hash table, create new entry if not found */
     ai.opp_place_hash.entry(key).or_insert(-1.0);
@@ -642,7 +667,7 @@ pub fn eval_game_player(ai: &mut Ai, g: &mut Game, who: i32, n: i32, leader: &mu
             }
         }
 
-        x = g.deck[x as usize].next;
+        x = g.deck[x as usize].next as i32;
     }
 
     /* Advance input index */
@@ -662,12 +687,12 @@ pub fn eval_game_player(ai: &mut Ai, g: &mut Game, who: i32, n: i32, leader: &mu
     /* Loop over our active cards */
     while x != -1 {
         let c = &g.deck[x as usize];
-        let next = c.next;
+        let next = c.next as i32;
 
         /* Skip cards without goods */
         if c.num_goods != 0 {
             /* Count available goods */
-            count += c.num_goods;
+            count += c.num_goods as i32;
 
             /* Track type of good */
             good[c.d().good_type as usize] = 1;
@@ -729,7 +754,7 @@ pub fn eval_game_player(ai: &mut Ai, g: &mut Game, who: i32, n: i32, leader: &mu
     /* Loop over our active cards */
     while x != -1 {
         let d = g.deck[x as usize].d();
-        x = g.deck[x as usize].next;
+        x = g.deck[x as usize].next as i32;
 
         /* Skip non-developments */
         if d.type_ != TYPE_DEVELOPMENT {
@@ -763,7 +788,7 @@ pub fn eval_game_player(ai: &mut Ai, g: &mut Game, who: i32, n: i32, leader: &mu
     /* Loop over our active cards */
     while x != -1 {
         let d = g.deck[x as usize].d();
-        x = g.deck[x as usize].next;
+        x = g.deck[x as usize].next as i32;
 
         /* Skip non-worlds */
         if d.type_ != TYPE_WORLD {
@@ -947,9 +972,8 @@ pub fn eval_game(ai: &mut Ai, g: &mut Game, who: i32) -> f64 {
     }
 
     /* Clear inputs */
-    for i in 0..ai.eval.num_inputs as usize {
-        ai.eval.input_value[i] = -1.0;
-    }
+    let ni = ai.eval.num_inputs as usize;
+    ai.eval.input_value[..ni].fill(-1.0);
 
     /* Set input for game over */
     ai.eval.input_value[n as usize] = if g.game_over != 0 { 1.0 } else { -1.0 };
@@ -1024,7 +1048,7 @@ pub fn eval_game(ai: &mut Ai, g: &mut Game, who: i32) -> f64 {
     /* Loop over cards in hand */
     while x != -1 {
         let c = &g.deck[x as usize];
-        x = c.next;
+        x = c.next as i32;
 
         /* Count cards in hand */
         hand += 1;
@@ -1054,7 +1078,7 @@ pub fn eval_game(ai: &mut Ai, g: &mut Game, who: i32) -> f64 {
     /* Loop over saved cards */
     while x != -1 {
         let c = &g.deck[x as usize];
-        x = c.next;
+        x = c.next as i32;
 
         /* Set input for saved card */
         ai.eval.input_value[(n + ai.card_input[c.d().index as usize]) as usize] = 0.5;
@@ -1086,7 +1110,7 @@ pub fn eval_game(ai: &mut Ai, g: &mut Game, who: i32) -> f64 {
     while x != -1 {
         let cur = x;
         let d = g.deck[x as usize].d();
-        x = g.deck[x as usize].next;
+        x = g.deck[x as usize].next as i32;
 
         /* Check for development */
         if d.type_ == TYPE_DEVELOPMENT {

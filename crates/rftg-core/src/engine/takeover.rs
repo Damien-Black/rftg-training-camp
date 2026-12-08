@@ -100,18 +100,18 @@ pub fn settle_check_takeover(g: &mut Game, ctl: &mut dyn Control, who: i32, extr
             let c = g.deck[x as usize];
             let next = c.next;
             let d = c.d();
-            if c.start_where != WHERE_ACTIVE
+            if c.start_where as i32 != WHERE_ACTIVE
                 || d.type_ != TYPE_WORLD
                 || (d.flags & FLAG_MILITARY == 0 && conquer_peaceful == 0)
                 || (all_vuln == 0 && d.flags & FLAG_REBEL == 0)
                 || settle_legal(g, who, x, bonus, 0, 0, 1) == 0
             {
-                x = g.deck[x as usize].next;
+                x = g.deck[x as usize].next as i32;
                 continue;
             }
             list[n as usize] = x;
             n += 1;
-            x = g.deck[x as usize].next;
+            x = g.deck[x as usize].next as i32;
         }
     }
 
@@ -219,16 +219,16 @@ pub fn upgrade_chosen(g: &mut Game, ctl: &mut dyn Control, who: i32, replacement
     if g.deck[old as usize].num_goods != 0 {
         let mut x = g.p[who as usize].head[WHERE_GOOD as usize];
         while x != -1 {
-            if g.deck[x as usize].covering == old {
+            if g.deck[x as usize].covering as i32 == old {
                 move_card(g, x, -1, WHERE_DISCARD);
             }
-            x = g.deck[x as usize].next;
+            x = g.deck[x as usize].next as i32;
         }
         g.deck[old as usize].num_goods = 0;
     }
     if g.d(old).flags & FLAG_START_SAVE != 0 {
         for i in 0..g.deck_size {
-            if g.deck[i as usize].where_ == WHERE_SAVED {
+            if g.deck[i as usize].where_ as i32 == WHERE_SAVED {
                 move_card(g, i, -1, WHERE_DISCARD);
             }
         }
@@ -253,17 +253,17 @@ pub fn upgrade_available(g: &mut Game, who: i32) -> i32 {
             while y != -1 {
                 let b = g.deck[y as usize];
                 let bd = b.d();
-                if b.start_where == WHERE_ACTIVE
+                if b.start_where as i32 == WHERE_ACTIVE
                     && bd.type_ == TYPE_WORLD
                     && bd.flags & FLAG_MILITARY == 0
                     && upgrade_legal(g, x, y) != 0
                 {
                     return 1;
                 }
-                y = g.deck[y as usize].next;
+                y = g.deck[y as usize].next as i32;
             }
         }
-        x = g.deck[x as usize].next;
+        x = g.deck[x as usize].next as i32;
     }
     0
 }
@@ -287,7 +287,7 @@ pub fn upgrade_world(g: &mut Game, ctl: &mut dyn Control, who: i32) -> i32 {
             while y != -1 {
                 let b = g.deck[y as usize];
                 let bd = b.d();
-                if b.start_where == WHERE_ACTIVE
+                if b.start_where as i32 == WHERE_ACTIVE
                     && bd.type_ == TYPE_WORLD
                     && bd.flags & FLAG_MILITARY == 0
                     && upgrade_legal(g, x, y) != 0
@@ -301,10 +301,10 @@ pub fn upgrade_world(g: &mut Game, ctl: &mut dyn Control, who: i32) -> i32 {
                         n += 1;
                     }
                 }
-                y = g.deck[y as usize].next;
+                y = g.deck[y as usize].next as i32;
             }
         }
-        x = g.deck[x as usize].next;
+        x = g.deck[x as usize].next as i32;
     }
 
     if n == 0 {
@@ -521,7 +521,7 @@ pub fn settle_chosen(g: &mut Game, ctl: &mut dyn Control, who: i32, first: i32, 
                 list[n as usize] = x;
                 n += 1;
             }
-            x = g.deck[x as usize].next;
+            x = g.deck[x as usize].next as i32;
         }
         if ask_place(g, ctl, who, c_idx, &mut list, n).is_none() {
             return;
@@ -553,7 +553,7 @@ pub fn settle_chosen(g: &mut Game, ctl: &mut dyn Control, who: i32, first: i32, 
                 list[n as usize] = x;
                 n += 1;
             }
-            x = g.deck[x as usize].next;
+            x = g.deck[x as usize].next as i32;
         }
         if ask_place(g, ctl, who, c_idx, &mut list, n).is_none() {
             return;
@@ -591,7 +591,7 @@ pub fn settle_chosen(g: &mut Game, ctl: &mut dyn Control, who: i32, first: i32, 
                     n += 1;
                 }
             }
-            x = g.deck[x as usize].next;
+            x = g.deck[x as usize].next as i32;
         }
         if ask_place(g, ctl, who, c_idx, &mut list, n).is_none() {
             return;
@@ -627,7 +627,7 @@ pub fn settle_chosen(g: &mut Game, ctl: &mut dyn Control, who: i32, first: i32, 
                 list[n as usize] = x;
                 n += 1;
             }
-            x = g.deck[x as usize].next;
+            x = g.deck[x as usize].next as i32;
         }
         if ask_place(g, ctl, who, c_idx, &mut list, n).is_none() {
             return;
@@ -699,7 +699,7 @@ pub fn settle_action(g: &mut Game, ctl: &mut dyn Control, who: i32, world: i32) 
                     num += 1;
                     break;
                 }
-                x = g.deck[x as usize].next;
+                x = g.deck[x as usize].next as i32;
             }
         }
 
@@ -715,7 +715,7 @@ pub fn settle_action(g: &mut Game, ctl: &mut dyn Control, who: i32, world: i32) 
                     num += 1;
                     break;
                 }
-                x = g.deck[x as usize].next;
+                x = g.deck[x as usize].next as i32;
             }
         }
 
@@ -744,7 +744,7 @@ pub fn settle_action(g: &mut Game, ctl: &mut dyn Control, who: i32, world: i32) 
                         break;
                     }
                 }
-                x = g.deck[x as usize].next;
+                x = g.deck[x as usize].next as i32;
             }
         }
 
@@ -769,7 +769,7 @@ pub fn settle_action(g: &mut Game, ctl: &mut dyn Control, who: i32, world: i32) 
                     num += 1;
                     break;
                 }
-                x = g.deck[x as usize].next;
+                x = g.deck[x as usize].next as i32;
             }
         }
 
@@ -976,7 +976,7 @@ pub fn defend_takeover(g: &mut Game, ctl: &mut dyn Control, who: i32, world: i32
                 break;
             }
         }
-        x = g.deck[x as usize].start_next;
+        x = g.deck[x as usize].start_next as i32;
     }
 
     let n = get_powers(g, who, PHASE_SETTLE, &mut w_list);
@@ -1111,7 +1111,7 @@ pub fn resolve_takeover(g: &mut Game, ctl: &mut dyn Control, who: i32, world: i3
     }
 
     if defeated == 0 {
-        let owner = g.deck[world as usize].owner;
+        let owner = g.deck[world as usize].owner as i32;
         defense = strength_against(g, owner, world, -1, 1);
     }
     if defeated == 0 {
@@ -1124,7 +1124,7 @@ pub fn resolve_takeover(g: &mut Game, ctl: &mut dyn Control, who: i32, world: i3
     }
 
     if defeated == 0 && attack >= defense && simulated == 0 {
-        let owner = g.deck[world as usize].owner;
+        let owner = g.deck[world as usize].owner as i32;
         defend_takeover(g, ctl, owner, world, who, attack - defense);
         if g.game_over != 0 {
             return 0;
@@ -1132,7 +1132,7 @@ pub fn resolve_takeover(g: &mut Game, ctl: &mut dyn Control, who: i32, world: i3
     }
 
     if defeated == 0 {
-        let owner = g.deck[world as usize].owner;
+        let owner = g.deck[world as usize].owner as i32;
         defense = strength_against(g, owner, world, -1, 1);
     }
 
@@ -1146,7 +1146,7 @@ pub fn resolve_takeover(g: &mut Game, ctl: &mut dyn Control, who: i32, world: i3
     }
 
     if g.simulation == 0 && defeated == 0 {
-        let owner = g.deck[world as usize].owner;
+        let owner = g.deck[world as usize].owner as i32;
         let msg = format!("{} defends {} with {} military.\n", g.name(owner), wd.name, defense);
         message_add(g, ctl, &msg);
     }
@@ -1179,19 +1179,19 @@ pub fn resolve_takeover(g: &mut Game, ctl: &mut dyn Control, who: i32, world: i3
         }
         if wd.flags & FLAG_START_SAVE != 0 {
             for i in 0..g.deck_size {
-                if g.deck[i as usize].where_ == WHERE_SAVED {
+                if g.deck[i as usize].where_ as i32 == WHERE_SAVED {
                     move_card(g, i, -1, WHERE_DISCARD);
                 }
             }
         }
         if g.deck[world as usize].num_goods != 0 {
-            let so = g.deck[world as usize].start_owner;
+            let so = g.deck[world as usize].start_owner as i32;
             let mut x = g.p[so as usize].head[WHERE_GOOD as usize];
             while x != -1 {
-                if g.deck[x as usize].covering == world {
+                if g.deck[x as usize].covering as i32 == world {
                     move_card(g, x, -1, WHERE_DISCARD);
                 }
-                x = g.deck[x as usize].next;
+                x = g.deck[x as usize].next as i32;
             }
             g.deck[world as usize].num_goods = 0;
         }
@@ -1199,7 +1199,7 @@ pub fn resolve_takeover(g: &mut Game, ctl: &mut dyn Control, who: i32, world: i3
     }
 
     move_card(g, world, who, WHERE_ACTIVE);
-    g.deck[world as usize].order = g.p[w].table_order;
+    g.deck[world as usize].order = g.p[w].table_order as i8;
     g.p[w].table_order += 1;
 
     if g.simulation == 0 {
@@ -1208,19 +1208,19 @@ pub fn resolve_takeover(g: &mut Game, ctl: &mut dyn Control, who: i32, world: i3
     }
 
     if g.deck[world as usize].num_goods != 0 {
-        let so = g.deck[world as usize].start_owner;
+        let so = g.deck[world as usize].start_owner as i32;
         let mut x = g.p[so as usize].head[WHERE_GOOD as usize];
         while x != -1 {
-            if g.deck[x as usize].covering == world {
+            if g.deck[x as usize].covering as i32 == world {
                 move_card(g, x, who, WHERE_GOOD);
             }
-            x = g.deck[x as usize].next;
+            x = g.deck[x as usize].next as i32;
         }
     }
 
     if wd.flags & FLAG_START_SAVE != 0 {
         for i in 0..g.deck_size {
-            if g.deck[i as usize].where_ == WHERE_SAVED {
+            if g.deck[i as usize].where_ as i32 == WHERE_SAVED {
                 move_card(g, i, who, WHERE_SAVED);
                 g.deck[i as usize].misc &= !MISC_KNOWN_MASK;
                 g.deck[i as usize].misc |= 1 << who;
@@ -1374,7 +1374,7 @@ pub fn phase_settle(g: &mut Game, ctl: &mut dyn Control) {
                 list[n as usize] = x;
                 n += 1;
             }
-            x = g.deck[x as usize].next;
+            x = g.deck[x as usize].next as i32;
         }
         if g.simulation != 0 && n == 0 {
             continue;

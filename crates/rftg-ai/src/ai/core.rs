@@ -134,7 +134,7 @@ pub fn ai_quick_discard(ai: &mut Ai, g: &mut Game, who: i32, amt: i32) {
         }
 
         /* Check for no longer in hand */
-        if g.deck[x as usize].owner != who || g.deck[x as usize].where_ != WHERE_HAND {
+        if g.deck[x as usize].owner as i32 != who || g.deck[x as usize].where_ as i32 != WHERE_HAND {
             continue;
         }
 
@@ -344,7 +344,7 @@ fn cmp_consume(w: &PowerWhere, x: &PowerWhere) -> i32 {
 
 /// ai.c:531
 pub fn consume_ability(ai: &mut Ai, g: &mut Game, who: i32, produce: i32) -> i32 {
-    let mut w_list = [PowerWhere::default(); 100];
+    let mut w_list = power_buf();
     let mut n = 0usize;
     let mut consume_goods = [0i32; MAX_GOOD as usize];
     let mut produce_goods = [0i32; MAX_GOOD as usize];
@@ -375,7 +375,7 @@ pub fn consume_ability(ai: &mut Ai, g: &mut Game, who: i32, produce: i32) -> i32
 
         /* Check for goods on world */
         if produce == 0 && c.num_goods != 0 {
-            produce_goods[d.good_type as usize] += c.num_goods;
+            produce_goods[d.good_type as usize] += c.num_goods as i32;
         }
 
         /* Loop over powers on card */
@@ -430,9 +430,7 @@ pub fn consume_ability(ai: &mut Ai, g: &mut Game, who: i32, produce: i32) -> i32
                 }
 
                 /* Add power to list */
-                w_list[n].c_idx = x;
-                w_list[n].o_idx = i as i32;
-                w_list[n].o = o;
+                w_list.push(PowerWhere { c_idx: x, o_idx: i as i32, o });
                 n += 1;
 
                 /* Check for specific type required */
@@ -495,7 +493,7 @@ pub fn consume_ability(ai: &mut Ai, g: &mut Game, who: i32, produce: i32) -> i32
             }
         }
 
-        x = g.deck[x as usize].next;
+        x = g.deck[x as usize].next as i32;
     }
 
     /* Assume produce phase bonus is used */

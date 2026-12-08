@@ -44,7 +44,7 @@ pub fn predict_action_player(ai: &mut Ai, g: &mut Game, who: i32, n: i32, leader
             }
         }
 
-        x = g.deck[x as usize].next;
+        x = g.deck[x as usize].next as i32;
     }
 
     /* Advance input index */
@@ -74,7 +74,7 @@ pub fn predict_action_player(ai: &mut Ai, g: &mut Game, who: i32, n: i32, leader
     /* Loop over player's active cards */
     while x != -1 {
         let c = g.deck[x as usize];
-        let next = c.next;
+        let next = c.next as i32;
 
         /* Skip cards without goods */
         if c.num_goods == 0 {
@@ -460,9 +460,9 @@ pub fn dump_game(ai: &mut Ai, g: &mut Game, sim: &mut Game) {
         );
         println!("Skipped develop: {}, Skipped settle: {}", p.skip_develop, p.skip_settle);
         for j in 0..g.deck_size as usize {
-            if sim.deck[j].owner == i
-                && sim.deck[j].where_ == WHERE_ACTIVE
-                && g.deck[j].where_ != WHERE_ACTIVE
+            if sim.deck[j].owner as i32 == i
+                && sim.deck[j].where_ as i32 == WHERE_ACTIVE
+                && g.deck[j].where_ as i32 != WHERE_ACTIVE
             {
                 println!("New active: {}", sim.deck[j].d().name);
             }
@@ -520,7 +520,7 @@ pub fn claim_card(ai: &mut Ai, g: &mut Game, who: i32, which: i32) -> i32 {
     let w = which as usize;
 
     /* Check for card already claimed by player */
-    if g.deck[w].owner == who && g.deck[w].where_ == WHERE_HAND {
+    if g.deck[w].owner as i32 == who && g.deck[w].where_ as i32 == WHERE_HAND {
         /* Do nothing */
         return 0;
     }
@@ -536,13 +536,13 @@ pub fn claim_card(ai: &mut Ai, g: &mut Game, who: i32, which: i32) -> i32 {
         }
 
         /* Check for card used as good */
-        if g.deck[w].where_ == WHERE_GOOD {
+        if g.deck[w].where_ as i32 == WHERE_GOOD {
             /* Mark replacement with covered card */
             g.deck[replace as usize].covering = g.deck[w].covering;
         }
 
         /* Replace claimed card */
-        let (owner, where_) = (g.deck[w].owner, g.deck[w].where_);
+        let (owner, where_) = (g.deck[w].owner as i32, g.deck[w].where_ as i32);
         move_card(g, replace, owner, where_);
     }
 
@@ -603,7 +603,7 @@ pub fn ai_prepare_discard(ai: &mut Ai, g: &mut Game, who: i32) {
         /* One more card in list */
         n += 1;
 
-        x = g.deck[x as usize].next;
+        x = g.deck[x as usize].next as i32;
     }
 
     /* Sort quick discard list */

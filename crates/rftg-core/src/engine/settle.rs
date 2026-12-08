@@ -359,7 +359,7 @@ pub fn settle_legal(g: &mut Game, who: i32, world: i32, mil_bonus: i32, mil_only
 
     // Compute owner's military strength for defense on takeovers
     if takeover != 0 {
-        let owner = g.deck[world as usize].owner;
+        let owner = g.deck[world as usize].owner as i32;
         defense = strength_against(g, owner, world, -1, 1);
     }
 
@@ -421,7 +421,7 @@ pub fn settle_needed(g: &mut Game, who: i32, which: i32, special: &mut [i32], nu
     let t = g.d(which);
 
     // Check for takeover attempt
-    let takeover = g.deck[which as usize].owner != who;
+    let takeover = g.deck[which as usize].owner as i32 != who;
 
     let mut cost = t.cost;
     let good = t.good_type;
@@ -705,7 +705,7 @@ pub fn settle_callback(g: &mut Game, ctl: &mut dyn Control, who: i32, which: i32
     let t = g.d(which);
 
     // Check for takeover attempt
-    let takeover = g.deck[which as usize].owner != who;
+    let takeover = g.deck[which as usize].owner as i32 != who;
 
     let mut cost = t.cost;
     let good = t.good_type;
@@ -1237,7 +1237,7 @@ pub fn pay_settle(g: &mut Game, ctl: &mut dyn Control, who: i32, world: i32, mil
     let d = g.d(world);
 
     // Set flag if this is an intended takeover
-    let takeover = g.deck[world as usize].owner != who;
+    let takeover = g.deck[world as usize].owner as i32 != who;
 
     // Set flag if world is conquerable
     let conquer = (d.flags & FLAG_MILITARY) > 0;
@@ -1427,7 +1427,7 @@ pub fn pay_settle(g: &mut Game, ctl: &mut dyn Control, who: i32, world: i32, mil
 /// engine.c:5680
 pub fn takeover_callback(g: &mut Game, ctl: &mut dyn Control, special: i32, world: i32) -> i32 {
     // Get owner of disputed card
-    let owner = g.deck[world as usize].owner;
+    let owner = g.deck[world as usize].owner as i32;
 
     // Check for target world having rebel flag
     let rebel = (g.d(world).flags & FLAG_REBEL) as i32;
@@ -1468,7 +1468,7 @@ pub fn takeover_callback(g: &mut Game, ctl: &mut dyn Control, special: i32, worl
 
         if o.code & P3_TAKEOVER_PRESTIGE != 0 {
             // Note: C reads c_ptr->owner after a possible discard above
-            let sowner = g.deck[special as usize].owner;
+            let sowner = g.deck[special as usize].owner as i32;
 
             spend_prestige(g, ctl, sowner, 1);
 

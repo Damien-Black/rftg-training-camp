@@ -10,10 +10,10 @@ const NGOOD: usize = MAX_GOOD as usize;
 pub fn first_good(g: &mut Game, who: i32, which: i32) -> i32 {
     let mut x = g.p[who as usize].head[WHERE_GOOD as usize];
     while x != -1 {
-        if g.deck[x as usize].covering == which {
+        if g.deck[x as usize].covering as i32 == which {
             return x;
         }
-        x = g.deck[x as usize].next;
+        x = g.deck[x as usize].next as i32;
     }
     panic!("Tried to get good where none exists");
 }
@@ -115,7 +115,7 @@ pub fn trade_action(g: &mut Game, ctl: &mut dyn Control, who: i32, no_bonus: i32
     while x != -1 {
         let c = g.deck[x as usize];
         let cur = x;
-        x = c.next;
+        x = c.next as i32;
 
         if c.num_goods == 0 {
             continue;
@@ -205,7 +205,7 @@ pub fn goods_legal(g: &mut Game, who: i32, c_idx: i32, o_idx: i32, min: i32, max
             goods_left -= 1;
         } else if g.deck[g_list[i] as usize].num_goods > 1 {
             multi = i as i32;
-            goods_left = g.deck[g_list[i] as usize].num_goods - 1;
+            goods_left = g.deck[g_list[i] as usize].num_goods as i32 - 1;
         }
     }
 
@@ -513,7 +513,7 @@ pub fn ante_card(g: &mut Game, ctl: &mut dyn Control, who: i32) {
     while x != -1 {
         let cost = g.d(x).cost;
         let cur = x;
-        x = g.deck[x as usize].next;
+        x = g.deck[x as usize].next as i32;
 
         if cost < 1 {
             continue;
@@ -832,7 +832,7 @@ pub fn consume_chosen(g: &mut Game, ctl: &mut dyn Control, who: i32, c_idx: i32,
     while x != -1 {
         let c = g.deck[x as usize];
         let cur = x;
-        x = c.next;
+        x = c.next as i32;
 
         if c.num_goods == 0 {
             continue;
@@ -840,7 +840,7 @@ pub fn consume_chosen(g: &mut Game, ctl: &mut dyn Control, who: i32, c_idx: i32,
 
         let good = c.d().good_type;
 
-        types[good as usize] += c.num_goods;
+        types[good as usize] += c.num_goods as i32;
 
         if !((good == GOOD_ANY)
             || (o.code & P4_CONSUME_ANY) != 0
@@ -864,7 +864,7 @@ pub fn consume_chosen(g: &mut Game, ctl: &mut dyn Control, who: i32, c_idx: i32,
             n += 1;
         }
 
-        num_goods += c.num_goods;
+        num_goods += c.num_goods as i32;
     }
 
     for t in types.iter() {
@@ -960,15 +960,15 @@ pub fn consume_action(g: &mut Game, ctl: &mut dyn Control, who: i32) -> i32 {
     let mut x = g.p[w].head[WHERE_ACTIVE as usize];
     while x != -1 {
         let c = &g.deck[x as usize];
-        x = c.next;
+        x = c.next as i32;
 
         if c.num_goods == 0 {
             continue;
         }
 
-        goods += c.num_goods;
+        goods += c.num_goods as i32;
 
-        types[c.d().good_type as usize] += c.num_goods;
+        types[c.d().good_type as usize] += c.num_goods as i32;
     }
 
     for t in types.iter() {
@@ -990,7 +990,7 @@ pub fn consume_action(g: &mut Game, ctl: &mut dyn Control, who: i32) -> i32 {
     for i in 0..n as usize {
         let wp = w_list[i];
         let o = wp.o;
-        let c_num_goods = g.deck[wp.c_idx as usize].num_goods;
+        let c_num_goods = g.deck[wp.c_idx as usize].num_goods as i32;
 
         let mut need = 1;
 

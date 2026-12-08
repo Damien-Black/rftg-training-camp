@@ -7,4 +7,5 @@ license.workspace = true
 
 [dependencies]
 smallvec.workspace = true
+arrayvec.workspace = true
 thiserror.workspace = true

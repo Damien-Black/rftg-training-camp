@@ -18,10 +18,15 @@ pub struct PowerWhere {
 /// Maximum number of powers that `get_powers` can return.
 pub const MAX_POWER_WHERE: usize = 100;
 
-/// Shorthand for an empty power list buffer.
+/// A list of power locations (C `power_where w_list[100]`). Unlike the C
+/// array it tracks its length; it dereferences to a slice of the filled
+/// entries. Creating one is free (no zero-fill).
+pub type PowerList = arrayvec::ArrayVec<PowerWhere, MAX_POWER_WHERE>;
+
+/// An empty power list.
 #[inline]
-pub fn power_buf() -> [PowerWhere; MAX_POWER_WHERE] {
-    [PowerWhere::default(); MAX_POWER_WHERE]
+pub fn power_buf() -> PowerList {
+    PowerList::new()
 }
 
 /// C `message_add`.
@@ -54,12 +59,12 @@ pub fn takeovers_enabled(g: &mut Game) -> i32 {
 
 /// engine.c:199
 pub fn count_draw(g: &mut Game) -> i32 {
-    g.deck[..g.deck_size as usize].iter().filter(|c| c.where_ == WHERE_DECK).count() as i32
+    g.deck[..g.deck_size as usize].iter().filter(|c| c.where_ as i32 == WHERE_DECK).count() as i32
 }
 
 /// engine.c:221
 pub fn draw_empty(g: &mut Game) -> i32 {
-    (!g.deck[..g.deck_size as usize].iter().any(|c| c.where_ == WHERE_DECK)) as i32
+    (!g.deck[..g.deck_size as usize].iter().any(|c| c.where_ as i32 == WHERE_DECK)) as i32
 }
 
 /// engine.c:243
@@ -68,7 +73,7 @@ pub fn count_player_area(g: &mut Game, who: i32, where_: i32) -> i32 {
     let mut x = g.p[who as usize].head[where_ as usize];
     while x != -1 {
         n += 1;
-        x = g.deck[x as usize].next;
+        x = g.deck[x as usize].next as i32;
     }
     n
 }
@@ -80,7 +85,7 @@ pub fn player_has(g: &mut Game, who: i32, d: usize) -> i32 {
         if g.deck[x as usize].d as usize == d {
             return 1;
         }
-        x = g.deck[x as usize].next;
+        x = g.deck[x as usize].next as i32;
     }
     0
 }
@@ -93,7 +98,7 @@ pub fn count_active_flags(g: &mut Game, who: i32, flags: u32) -> i32 {
         if g.d(x).flags & flags == flags {
             count += 1;
         }
-        x = g.deck[x as usize].start_next;
+        x = g.deck[x as usize].start_next as i32;
     }
     count
 }
@@ -132,10 +137,10 @@ pub fn refresh_draw(g: &mut Game, ctl: &mut dyn Control) {
     }
     for i in 0..g.deck_size as usize {
         let c = &mut g.deck[i];
-        if c.where_ != WHERE_DISCARD {
+        if c.where_ as i32 != WHERE_DISCARD {
             continue;
         }
-        c.where_ = WHERE_DECK;
+        c.where_ = WHERE_DECK as i8;
         c.misc &= !MISC_KNOWN_MASK;
     }
 }
@@ -154,7 +159,7 @@ pub fn random_draw(g: &mut Game, ctl: &mut dyn Control) -> i32 {
     let mut i = 0usize;
     let size = g.deck_size as usize;
     while i < size {
-        if g.deck[i].where_ == WHERE_DECK {
+        if g.deck[i].where_ as i32 == WHERE_DECK {
             if n == 0 {
                 break;
             }
@@ -194,10 +199,10 @@ pub fn campaign_draw(g: &mut Game, ctl: &mut dyn Control, who: i32) -> i32 {
 /// engine.c:484
 pub fn first_draw(g: &mut Game, ctl: &mut dyn Control) -> i32 {
     let size = g.deck_size as usize;
-    let mut i = (0..size).find(|&i| g.deck[i].where_ == WHERE_DECK).unwrap_or(size);
+    let mut i = (0..size).find(|&i| g.deck[i].where_ as i32 == WHERE_DECK).unwrap_or(size);
     if i == size {
         refresh_draw(g, ctl);
-        i = (0..size).find(|&i| g.deck[i].where_ == WHERE_DECK).unwrap_or(size);
+        i = (0..size).find(|&i| g.deck[i].where_ as i32 == WHERE_DECK).unwrap_or(size);
         if i == size {
             return -1;
         }
@@ -217,12 +222,12 @@ pub fn move_card(g: &mut Game, which: i32, owner: i32, where_: i32) {
         let p = &mut g.p[c.owner as usize];
         let x = p.head[c.where_ as usize];
         if x == which {
-            p.head[c.where_ as usize] = c.next;
+            p.head[c.where_ as usize] = c.next as i32;
             g.deck[w].next = -1;
         } else {
             let mut x = x;
-            while g.deck[x as usize].next != which {
-                x = g.deck[x as usize].next;
+            while g.deck[x as usize].next as i32 != which {
+                x = g.deck[x as usize].next as i32;
             }
             g.deck[x as usize].next = c.next;
             g.deck[w].next = -1;
@@ -230,11 +235,11 @@ pub fn move_card(g: &mut Game, which: i32, owner: i32, where_: i32) {
     }
     if owner != -1 {
         let p = &mut g.p[owner as usize];
-        g.deck[w].next = p.head[where_ as usize];
+        g.deck[w].next = p.head[where_ as usize] as i16;
         p.head[where_ as usize] = which;
     }
-    g.deck[w].owner = owner;
-    g.deck[w].where_ = where_;
+    g.deck[w].owner = owner as i8;
+    g.deck[w].where_ = where_ as i8;
 }
 
 /// engine.c:602
@@ -245,12 +250,12 @@ pub fn move_start(g: &mut Game, which: i32, owner: i32, where_: i32) {
         let p = &mut g.p[c.start_owner as usize];
         let x = p.start_head[c.start_where as usize];
         if x == which {
-            p.start_head[c.start_where as usize] = c.start_next;
+            p.start_head[c.start_where as usize] = c.start_next as i32;
             g.deck[w].start_next = -1;
         } else {
             let mut x = x;
-            while g.deck[x as usize].start_next != which {
-                x = g.deck[x as usize].start_next;
+            while g.deck[x as usize].start_next as i32 != which {
+                x = g.deck[x as usize].start_next as i32;
             }
             g.deck[x as usize].start_next = c.start_next;
             g.deck[w].start_next = -1;
@@ -258,11 +263,11 @@ pub fn move_start(g: &mut Game, which: i32, owner: i32, where_: i32) {
     }
     if owner != -1 {
         let p = &mut g.p[owner as usize];
-        g.deck[w].start_next = p.start_head[where_ as usize];
+        g.deck[w].start_next = p.start_head[where_ as usize] as i16;
         p.start_head[where_ as usize] = which;
     }
-    g.deck[w].start_owner = owner;
-    g.deck[w].start_where = where_;
+    g.deck[w].start_owner = owner as i8;
+    g.deck[w].start_where = where_ as i8;
 }
 
 /// engine.c:662
@@ -277,7 +282,7 @@ pub fn draw_card(g: &mut Game, ctl: &mut dyn Control, who: i32, reason: Option<&
         if which == -1 {
             return -1;
         }
-        g.deck[which as usize].where_ = WHERE_DISCARD;
+        g.deck[which as usize].where_ = WHERE_DISCARD as i8;
         return which;
     }
     let which = campaign_draw(g, ctl, who);
@@ -655,7 +660,7 @@ pub fn get_player_area(g: &mut Game, who: i32, list: &mut [i32], where_: i32) ->
     while x != -1 {
         list[n] = x;
         n += 1;
-        x = g.deck[x as usize].next;
+        x = g.deck[x as usize].next as i32;
     }
     n as i32
 }
@@ -665,7 +670,7 @@ pub fn has_good(g: &mut Game, who: i32, type_: i32) -> i32 {
     let mut x = g.p[who as usize].head[WHERE_ACTIVE as usize];
     while x != -1 {
         let c = &g.deck[x as usize];
-        x = c.next;
+        x = c.next as i32;
         if c.num_goods == 0 {
             continue;
         }
@@ -687,7 +692,7 @@ pub fn count_goods(g: &mut Game, who: i32, type_: i32) -> i32 {
     let mut x = g.p[who as usize].head[WHERE_ACTIVE as usize];
     while x != -1 {
         let c = &g.deck[x as usize];
-        x = c.next;
+        x = c.next as i32;
         let gt = c.d().good_type;
         if gt != GOOD_ANY && gt != type_ {
             continue;
@@ -695,7 +700,7 @@ pub fn count_goods(g: &mut Game, who: i32, type_: i32) -> i32 {
         if c.misc & MISC_UNPAID != 0 {
             continue;
         }
-        n += c.num_goods;
+        n += c.num_goods as i32;
     }
     n
 }
@@ -707,7 +712,7 @@ pub fn get_goods(g: &mut Game, who: i32, goods: &mut [i32], type_: i32) -> i32 {
     while x != -1 {
         let c = &g.deck[x as usize];
         let cur = x;
-        x = c.next;
+        x = c.next as i32;
         if c.num_goods == 0 {
             continue;
         }
@@ -759,7 +764,8 @@ pub fn player_discard(g: &mut Game, ctl: &mut dyn Control, who: i32, discard: i3
 }
 
 /// engine.c:1667
-pub fn get_powers(g: &mut Game, who: i32, phase: i32, w_list: &mut [PowerWhere]) -> i32 {
+pub fn get_powers(g: &mut Game, who: i32, phase: i32, w_list: &mut PowerList) -> i32 {
+    w_list.clear();
     let mut n = 0usize;
     let mut x = g.p[who as usize].start_head[WHERE_ACTIVE as usize];
     while x != -1 {
@@ -772,13 +778,13 @@ pub fn get_powers(g: &mut Game, who: i32, phase: i32, w_list: &mut [PowerWhere])
             if o.phase != phase {
                 continue;
             }
-            if o.phase == PHASE_SETTLE && (o.code & P3_DISCARD) != 0 && c.where_ != WHERE_ACTIVE {
+            if o.phase == PHASE_SETTLE && (o.code & P3_DISCARD) != 0 && c.where_ as i32 != WHERE_ACTIVE {
                 continue;
             }
-            w_list[n] = PowerWhere { c_idx: x, o_idx: i as i32, o: *o };
+            w_list.push(PowerWhere { c_idx: x, o_idx: i as i32, o: *o });
             n += 1;
         }
-        x = c.start_next;
+        x = c.start_next as i32;
     }
     n as i32
 }
@@ -792,9 +798,9 @@ pub fn add_good(g: &mut Game, ctl: &mut dyn Control, which: i32) {
     if draw_empty(g) != 0 {
         refresh_draw(g, ctl);
     }
-    let owner = g.deck[which as usize].owner;
+    let owner = g.deck[which as usize].owner as i32;
     move_card(g, good, owner, WHERE_GOOD);
-    g.deck[good as usize].covering = which;
+    g.deck[good as usize].covering = which as i16;
     g.deck[which as usize].num_goods += 1;
 }
 

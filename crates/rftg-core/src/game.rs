@@ -5,8 +5,6 @@
 //! outside the game (see [`Control`](crate::control::Control)). This makes
 //! copying a game for simulation cheap and allocation-free.
 
-use std::sync::Arc;
-
 use smallvec::SmallVec;
 
 use crate::cards::{design, library, Campaign, Design};
@@ -20,18 +18,18 @@ pub const NW: usize = MAX_WHERE as usize;
 /// One physical card.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Card {
-    pub owner: i32,
-    pub where_: i32,
-    pub start_owner: i32,
-    pub start_where: i32,
+    pub owner: i8,
+    pub where_: i8,
+    pub start_owner: i8,
+    pub start_where: i8,
     pub misc: i32,
     /// Design index into the global library.
     pub d: u16,
-    pub covering: i32,
-    pub num_goods: i32,
-    pub order: i32,
-    pub next: i32,
-    pub start_next: i32,
+    pub covering: i16,
+    pub num_goods: i8,
+    pub order: i8,
+    pub next: i16,
+    pub start_next: i16,
 }
 
 impl Default for Card {
@@ -78,8 +76,8 @@ pub struct Player {
     pub hand_military_spent: i32,
     pub military_spent: i32,
     pub end_discard: i32,
-    pub goal_claimed: [i32; NG],
-    pub goal_progress: [i32; NG],
+    pub goal_claimed: [i8; NG],
+    pub goal_progress: [i8; NG],
     pub prestige: i32,
     pub prestige_turn: i32,
     pub vp: i32,
@@ -168,9 +166,9 @@ pub struct Game {
     pub debug_game: i32,
     pub debug_rotate: i32,
     pub sim_who: i32,
-    pub human_name: Option<Arc<str>>,
-    /// Player names (shared; cheap to copy).
-    pub names: [Arc<str>; NP],
+    pub human_name: Option<Name>,
+    /// Player names (inline, so copying a game never allocates).
+    pub names: [Name; NP],
     pub p: [Player; NP],
     /// Choice logs, one per player.
     pub logs: [ChoiceLog; NP],
@@ -203,7 +201,6 @@ pub struct Game {
 impl Default for Game {
     /// A zero-initialized game, like a C global `game` struct.
     fn default() -> Self {
-        let empty: Arc<str> = Arc::from("");
         Game {
             camp: None,
             camp_status: None,
@@ -215,7 +212,7 @@ impl Default for Game {
             debug_rotate: 0,
             sim_who: 0,
             human_name: None,
-            names: std::array::from_fn(|_| empty.clone()),
+            names: [Name::default(); NP],
             p: [Player::default(); NP],
             logs: Default::default(),
             num_players: 0,
@@ -257,7 +254,7 @@ impl Game {
             ..Default::default()
         };
         for i in 0..NP {
-            g.names[i] = Arc::from(format!("Player {i}"));
+            g.names[i] = Name::new(&format!("Player {i}"));
         }
         g
     }
@@ -280,8 +277,8 @@ impl Game {
             debug_game: self.debug_game,
             debug_rotate: self.debug_rotate,
             sim_who: self.sim_who,
-            human_name: self.human_name.clone(),
-            names: self.names.clone(),
+            human_name: self.human_name,
+            names: self.names,
             p: self.p,
             logs: std::array::from_fn(|i| ChoiceLog::empty_at(self.p[i].choice_size)),
             num_players: self.num_players,
@@ -380,6 +377,56 @@ impl Game {
         self.p[who].choice_size = data.len() as i32;
         self.p[who].choice_pos = 0;
         self.p[who].choice_unread_pos = 0;
+    }
+}
+
+/// A short inline string (player name), up to 47 bytes. `Copy`, so game
+/// states stay plain data.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub struct Name {
+    len: u8,
+    buf: [u8; 47],
+}
+
+impl Default for Name {
+    fn default() -> Self {
+        Name { len: 0, buf: [0; 47] }
+    }
+}
+
+impl Name {
+    /// Create a name, truncating at a character boundary if needed.
+    pub fn new(s: &str) -> Self {
+        let mut end = s.len().min(47);
+        while !s.is_char_boundary(end) {
+            end -= 1;
+        }
+        let mut buf = [0u8; 47];
+        buf[..end].copy_from_slice(&s.as_bytes()[..end]);
+        Name { len: end as u8, buf }
+    }
+
+    pub fn as_str(&self) -> &str {
+        std::str::from_utf8(&self.buf[..self.len as usize]).unwrap_or("")
+    }
+}
+
+impl std::ops::Deref for Name {
+    type Target = str;
+    fn deref(&self) -> &str {
+        self.as_str()
+    }
+}
+
+impl std::fmt::Debug for Name {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        std::fmt::Debug::fmt(self.as_str(), f)
+    }
+}
+
+impl std::fmt::Display for Name {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
     }
 }
 
@@ -562,5 +609,19 @@ mod tests {
     fn game_is_small() {
         // Sim copies should stay cheap.
         assert!(std::mem::size_of::<Game>() < 32 * 1024, "{}", std::mem::size_of::<Game>());
+    }
+}
+
+#[cfg(test)]
+mod size_tests {
+    #[test]
+    fn print_sizes() {
+        println!(
+            "Rust game {} card {} player {} log {}",
+            std::mem::size_of::<super::Game>(),
+            std::mem::size_of::<super::Card>(),
+            std::mem::size_of::<super::Player>(),
+            std::mem::size_of::<super::ChoiceLog>()
+        );
     }
 }
