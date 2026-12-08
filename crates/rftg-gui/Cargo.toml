@@ -1,0 +1,13 @@
+[package]
+name = "rftg-gui"
+description = "Desktop GUI to play Race for the Galaxy against the neural-network AI"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rftg-core.workspace = true
+rftg-ai.workspace = true
+eframe = "0.33"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+anyhow.workspace = true

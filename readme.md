@@ -14,3 +14,25 @@ Rio Grande Games holds the copyrights for the images. Permission to distribute t
 
 ## README
 For more information, see [README](src/README).
+
+## RUST VERSION
+`crates/` contains a Rust port of the engine, the neural-network AI and the training loop. Tests check it bit-for-bit against the original C: with the same seed, games, AI decisions and trained network files come out identical. You need only a Rust toolchain ([rustup.rs](https://rustup.rs)): no GTK and no autotools.
+
+```sh
+cargo run --release                          # play against the AI (desktop GUI)
+cargo run --release -- sim -e 2 -p 4 -g 200  # AI-vs-AI simulation on all cores
+cargo run --release -- train -e 0 -p 2 -n 1000 -o my-nets  # self-play training
+cargo run --release -- --help
+```
+
+Networks are searched for in `--net-dir` / `$RFTG_NET_DIR`, then `network/` next to the executable, then `./network`, then `src/network`. The first folder that has them wins, so running `train` repeatedly from the same folder continues training the nets it wrote there. Card images come from `src/images.data` (or `--images`). Layout:
+
+| crate | contents |
+|---|---|
+| `rftg-core` | rules engine, card database (embedded `cards.txt`/`campaign.txt`) |
+| `rftg-ai` | neural nets and AI decision making/training |
+| `rftg-gui` | desktop GUI (egui) |
+| `rftg` | the `rftg` executable |
+| `rftg-parity` | compiles the original C and checks that it matches the Rust version (`cargo test -p rftg-parity --release`) |
+
+Design notes are in [docs/rust-port](docs/rust-port).

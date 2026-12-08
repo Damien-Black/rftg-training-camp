@@ -11,6 +11,7 @@ rust-version = "1.85"
 [workspace.dependencies]
 rftg-core = { path = "crates/rftg-core" }
 rftg-ai = { path = "crates/rftg-ai" }
+rftg-gui = { path = "crates/rftg-gui" }
 smallvec = { version = "1.13", features = ["union", "const_generics"] }
 arrayvec = "0.7"
 thiserror = "2"

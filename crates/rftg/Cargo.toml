@@ -9,6 +9,7 @@ default-run = "rftg"
 [dependencies]
 rftg-core.workspace = true
 rftg-ai.workspace = true
+rftg-gui.workspace = true
 clap.workspace = true
 anyhow.workspace = true
 rayon.workspace = true

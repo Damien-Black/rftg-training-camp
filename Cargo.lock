@@ -2565,6 +2565,7 @@ dependencies = [
  "rayon",
  "rftg-ai",
  "rftg-core",
+ "rftg-gui",
 ]
 
 [[package]]
@@ -2589,6 +2590,7 @@ dependencies = [
 name = "rftg-gui"
 version = "0.9.6"
 dependencies = [
+ "anyhow",
  "eframe",
  "image",
  "rftg-ai",

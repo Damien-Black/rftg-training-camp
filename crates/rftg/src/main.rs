@@ -1,6 +1,7 @@
 //! `rftg` — Race for the Galaxy with a neural-network AI.
 //!
-//! Subcommands: `sim` (parallel AI-vs-AI simulation), `train` (self-play
+//! With no subcommand (or `play`) it opens the desktop GUI. Other
+//! subcommands: `sim` (parallel AI-vs-AI simulation), `train` (self-play
 //! training, compatible with the original `learner`), `bench`, `cards`.
 
 mod nets;
@@ -83,6 +84,15 @@ impl Setup {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Play against the AI in a desktop window (the default)
+    Play {
+        /// Directory containing rftg.{eval,role}.*.net files
+        #[arg(long, env = "RFTG_NET_DIR")]
+        net_dir: Option<PathBuf>,
+        /// Card image bundle (images.data)
+        #[arg(long, env = "RFTG_IMAGES")]
+        images: Option<PathBuf>,
+    },
     /// Simulate AI-vs-AI games in parallel and report statistics
     Sim {
         #[command(flatten)]
@@ -162,6 +172,16 @@ const AI_STACK: usize = 256 << 20;
 
 fn main() -> Result<()> {
     let cli = Cli::parse();
+    // The GUI must own the main thread (macOS requires it); its game
+    // runs on its own large-stack worker thread.
+    if let None | Some(Cmd::Play { .. }) = cli.cmd {
+        let (net_dir, images) = match cli.cmd {
+            Some(Cmd::Play { net_dir, images }) => (net_dir, images),
+            _ => (std::env::var_os("RFTG_NET_DIR").map(PathBuf::from), None),
+        };
+        let net_dirs = nets::search_dirs(net_dir.as_deref())?;
+        return rftg_gui::run(rftg_gui::GuiOptions { net_dirs, images, setup: None });
+    }
     std::thread::Builder::new()
         .name("rftg-main".into())
         .stack_size(AI_STACK)
@@ -172,11 +192,7 @@ fn main() -> Result<()> {
 
 fn run(cli: Cli) -> Result<()> {
     match cli.cmd {
-        None => {
-            println!("rftg {} — Race for the Galaxy AI", env!("CARGO_PKG_VERSION"));
-            println!("Try `rftg sim -e 2 -p 4 -g 100` or `rftg --help`.");
-            Ok(())
-        }
+        None | Some(Cmd::Play { .. }) => unreachable!("handled in main"),
         Some(Cmd::Cards { expansion }) => {
             for d in library().designs.iter() {
                 let n = d.expand[expansion as usize];
