@@ -108,15 +108,6 @@ pub fn simulate_game(orig: &Game, who: i32) -> Game {
     sim
 }
 
-/// ai.c:256
-pub(crate) fn cmp_quick_discard(q: &QuickDiscard, r: &QuickDiscard) -> i32 {
-    if r.score > q.score {
-        1
-    } else {
-        -1
-    }
-}
-
 /// ai.c:271
 pub fn ai_quick_discard(ai: &mut Ai, g: &mut Game, who: i32, amt: i32) {
     let mut n = 0;

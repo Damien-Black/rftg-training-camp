@@ -9,12 +9,11 @@ use std::path::PathBuf;
 
 use rustc_hash::FxHashMap;
 
-pub(crate) use rftg_core::cards::{design, library, num_design, Design, Power, VpBonus, GOAL_NAME};
+pub(crate) use rftg_core::cards::{design, num_design, Power};
 pub(crate) use rftg_core::consts::*;
 pub(crate) use rftg_core::control::Control;
 pub(crate) use rftg_core::engine::*;
 pub(crate) use rftg_core::game::*;
-pub(crate) use rftg_core::init::*;
 pub(crate) use rftg_core::qsort::qsort;
 
 pub(crate) use crate::net::Net;

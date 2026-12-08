@@ -3,7 +3,7 @@
 //! Function names and structure deliberately mirror the C original so the two
 //! can be compared side by side; see `docs/rust-port/PORTING.md`.
 
-pub(crate) use crate::cards::{design, library, num_design, Design, Power, VpBonus, GOAL_NAME};
+pub(crate) use crate::cards::{design, library, Design, Power, VpBonus, GOAL_NAME};
 pub(crate) use crate::consts::*;
 pub(crate) use crate::control::Control;
 pub(crate) use crate::game::*;

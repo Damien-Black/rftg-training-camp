@@ -651,7 +651,7 @@ pub fn send_choice(
 
 /// engine.c:1446 — controllers answer synchronously, so there is nothing to
 /// wait for.
-pub fn wait_for_all(g: &mut Game, ctl: &mut dyn Control) {}
+pub fn wait_for_all(_g: &mut Game, _ctl: &mut dyn Control) {}
 
 /// engine.c:1469
 pub fn get_player_area(g: &mut Game, who: i32, list: &mut [i32], where_: i32) -> i32 {
