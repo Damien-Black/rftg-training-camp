@@ -223,8 +223,9 @@ pub fn complete_turn(ai: &mut Ai, g: &mut Game, partial: i32) {
         /* Set game phase */
         g.cur_action = i;
 
-        /* Skip unselected actions */
-        if g.action_selected[i as usize] == 0 {
+        /* Skip unselected actions. (C reads action_selected[-1] when called
+         * at game start; no phase matches -1, so skipping is equivalent.) */
+        if i < 0 || g.action_selected[i as usize] == 0 {
             i += 1;
             continue;
         }

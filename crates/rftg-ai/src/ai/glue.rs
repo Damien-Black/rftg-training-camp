@@ -121,6 +121,14 @@ pub fn ai_make_choice(ai: &mut Ai, g: &mut Game, who: i32, type_: i32, list: &mu
         }
     }
 
+    /* In C the engine passes the same count pointer as both `nl` and `ns`
+     * for these choices, so the special count always equals the list count. */
+    if rftg_core::engine::choice_counts_aliased(type_) {
+        if let (Some(n), Some(s)) = (nl.as_deref(), ns.as_deref_mut()) {
+            *s = *n;
+        }
+    }
+
     /* Append choice to log: [type, rv, nl, list..., ns, special...] */
     let l = nl.as_deref().map(|&n| &list[..n as usize]);
     let s = ns.as_deref().map(|&n| &special[..n as usize]);

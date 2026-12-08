@@ -40,6 +40,7 @@ int rftg_c_play_ai(int expanded, int num_players, int advanced,
 
 	load();
 
+	memset(&my_game, 0, sizeof(my_game));
 	my_game.num_players = num_players;
 	my_game.expanded = expanded;
 	my_game.advanced = advanced;
@@ -68,13 +69,18 @@ int rftg_c_play_ai(int expanded, int num_players, int advanced,
 
 	for (i = 0; i < num_players; i++)
 	{
+		int k;
+
 		my_game.p[i].control->game_over(&my_game, i);
-		out_sizes[i] = my_game.p[i].choice_size;
-		if (out_sizes[i] > log_cap) abort();
-		for (j = 0; j < out_sizes[i]; j++)
-			out_logs[i * log_cap + j] = logs[i][j];
-		out_vp[i] = my_game.p[i].end_vp;
-		out_winner[i] = my_game.p[i].winner;
+
+		/* Players may have been rotated: report by original seat. */
+		k = my_game.p[i].name[7] - '0';
+		out_sizes[k] = my_game.p[i].choice_size;
+		if (out_sizes[k] > log_cap) abort();
+		for (j = 0; j < out_sizes[k]; j++)
+			out_logs[k * log_cap + j] = my_game.p[i].choice_log[j];
+		out_vp[k] = my_game.p[i].end_vp;
+		out_winner[k] = my_game.p[i].winner;
 	}
 
 	return my_game.round;

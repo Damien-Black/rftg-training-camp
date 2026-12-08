@@ -141,11 +141,45 @@ pub fn play_game(g: &mut Game, ctl: &mut dyn Control) {
 /// Extract a [`GameResult`] from a finished Rust game.
 pub fn result_of(g: &Game) -> GameResult {
     let np = g.num_players as usize;
+    // Players may have been rotated: report by original seat ("Player k").
+    let mut seat = vec![0usize; np];
+    for i in 0..np {
+        let k: usize = g.names[i].trim_start_matches("Player ").parse().unwrap_or(i);
+        seat[k] = i;
+    }
     GameResult {
-        logs: (0..np).map(|i| g.logs[i].as_slice()[..g.p[i].choice_size as usize].to_vec()).collect(),
-        vp: (0..np).map(|i| g.p[i].end_vp).collect(),
-        winner: (0..np).map(|i| g.p[i].winner).collect(),
+        logs: (0..np).map(|k| g.logs[seat[k]].as_slice()[..g.p[seat[k]].choice_size as usize].to_vec()).collect(),
+        vp: (0..np).map(|k| g.p[seat[k]].end_vp).collect(),
+        winner: (0..np).map(|k| g.p[seat[k]].winner).collect(),
         round: g.round,
         digest: digest(g),
     }
+}
+
+/// Play one AI game with the Rust port (fresh AI state, nets from the
+/// original source tree).
+pub fn rust_play_ai(expanded: i32, num_players: i32, advanced: bool, seed: u32, factor: f64) -> GameResult {
+    let dir = std::path::PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../../src/network"));
+    let mut ai = rftg_ai::Ai::new(rftg_ai::NetConfig { dirs: vec![dir], save_dir: None });
+    rust_play_ai_with(&mut ai, expanded, num_players, advanced, seed, factor)
+}
+
+/// Play one AI game with the Rust port using an existing AI.
+pub fn rust_play_ai_with(
+    ai: &mut rftg_ai::Ai,
+    expanded: i32,
+    num_players: i32,
+    advanced: bool,
+    seed: u32,
+    factor: f64,
+) -> GameResult {
+    let mut g = Game::new(num_players, expanded, advanced, seed);
+    for i in 0..num_players {
+        rftg_ai::ai::ai_initialize(ai, &mut g, i, factor);
+    }
+    play_game(&mut g, ai);
+    for i in 0..num_players {
+        ai.game_over(&mut g, i);
+    }
+    result_of(&g)
 }

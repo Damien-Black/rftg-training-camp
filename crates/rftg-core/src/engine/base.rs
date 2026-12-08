@@ -910,3 +910,12 @@ pub fn action_legal_adv(g: &mut Game, who: i32, act0: i32, act1: i32) -> i32 {
     }
     1
 }
+
+/// Whether the C engine passes one shared count variable as both the list
+/// and the special count for this choice type (`&num, ..., &num`).
+///
+/// Controllers must then report equal counts: any change a decision maker
+/// makes to one count is visible in the other in C.
+pub fn choice_counts_aliased(type_: i32) -> bool {
+    matches!(type_, CHOICE_SETTLE | CHOICE_TAKEOVER_PREVENT | CHOICE_CONSUME | CHOICE_PRODUCE)
+}

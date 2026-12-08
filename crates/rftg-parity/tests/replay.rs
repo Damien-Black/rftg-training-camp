@@ -24,5 +24,42 @@ fn check(expanded: i32, players: i32, advanced: bool, seeds: std::ops::Range<u32
 
 #[test]
 fn replay_base_2p() {
-    check(0, 2, false, 1..4);
+    check(0, 2, false, 1..21);
+}
+
+#[test]
+fn replay_base_4p() {
+    check(0, 4, false, 1..11);
+}
+
+#[test]
+fn replay_advanced_2p() {
+    check(0, 2, true, 1..11);
+    check(2, 2, true, 1..6);
+}
+
+#[test]
+fn replay_tgs() {
+    check(1, 3, false, 1..11);
+    check(1, 5, false, 1..6);
+}
+
+#[test]
+fn replay_rvi() {
+    check(2, 4, false, 1..11);
+    check(2, 6, false, 1..6);
+}
+
+#[test]
+fn replay_bow() {
+    check(3, 2, false, 1..6);
+    check(3, 4, false, 1..11);
+    check(3, 6, false, 1..6);
+}
+
+#[test]
+fn replay_aa_xi_rvio() {
+    check(4, 3, false, 1..8);
+    check(5, 3, false, 1..8);
+    check(6, 3, false, 1..8);
 }
