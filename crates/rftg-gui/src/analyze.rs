@@ -35,6 +35,10 @@ pub struct Progress {
     pub cancel: AtomicBool,
 }
 
+fn round3(x: f64) -> f64 {
+    (x * 1000.0).round() / 1000.0
+}
+
 /// One choice-log record.
 #[derive(Clone, Debug, PartialEq)]
 struct Choice {
@@ -169,7 +173,7 @@ impl Feeder<'_> {
                         .collect::<Vec<_>>()
                         .join(" + "),
                     // The AI's rating is win probability + 0.1 + tie-breakers.
-                    score: (r.score - 0.1).clamp(0.0, 1.0),
+                    score: round3((r.score - 0.1).clamp(0.0, 1.0)),
                 })
                 .collect();
             v.sort_by(|a, b| b.score.total_cmp(&a.score));
@@ -178,7 +182,7 @@ impl Feeder<'_> {
         clear_eval_cache(&mut self.analyst);
         let mut sim = simulate_game(g, who);
         eval_game(&mut self.analyst, &mut sim, who);
-        let win_prob = self.analyst.eval.win_prob[0].clamp(0.0, 1.0);
+        let win_prob = round3(self.analyst.eval.win_prob[0].clamp(0.0, 1.0));
         Opinion {
             text,
             choice,

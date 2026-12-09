@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use anyhow::{bail, Result};
+use anyhow::{Result, bail};
 
 /// Directory of the networks shipped with the source tree (baked in at build
 /// time so `cargo run` works from anywhere inside the repository).

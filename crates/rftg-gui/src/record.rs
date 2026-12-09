@@ -28,8 +28,9 @@ goods, VP chips, current score, military, prestige, revealed actions, claimed go
 decision (the player made a choice), end (final position). A decision lists `kind`, `prompt`, the `options` offered, `shown` cards, and `you_chose`. \
 After the game is analyzed, decisions also carry `ai_would_choose` (the choice of the neural-network AI playing the same seat with the same information), \
 `agree` (whether the player's choice matched it), `win_prob` (the AI's estimate of the player's chance to win at that moment, before choosing) and, for \
-role (action) choices, `option_scores`: the AI's approximate win chance after each role it considered, best first (roles pruned early by its search \
-are underestimated). Missing analysis fields mean the game has not been analyzed yet. `analysis` summarizes the analysis run (`partial` = the game \
+role (action) choices, `option_scores`: the AI's rating of each role it considered, best first, roughly a win chance after playing out the round \
+(roles pruned early by its search are underestimated); compare option_scores with each other only, they are not on the same scale as `win_prob`. \
+Missing analysis fields mean the game has not been analyzed yet. `analysis` summarizes the analysis run (`partial` = the game \
 was unfinished). `result` holds final scores. Ignore `replay`: it is opaque data the program uses to re-run the game, and it encodes hidden cards the \
 player could not see.";
 

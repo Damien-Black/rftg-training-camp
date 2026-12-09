@@ -182,6 +182,10 @@ fn size_budget() {
         let n = rec.to_json().len();
         eprintln!("4-player record: {n} bytes, {} steps", rec.steps.len());
         assert!(n < 350_000, "record too large: {n} bytes");
+        // Handy for trying the CLI / viewer on a real record.
+        if let Ok(path) = std::env::var("RFTG_SAVE_RECORD") {
+            rec.save(std::path::Path::new(&path)).expect("save");
+        }
     });
 }
 

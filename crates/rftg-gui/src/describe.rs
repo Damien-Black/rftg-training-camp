@@ -187,6 +187,7 @@ fn card_options(req: &DecisionRequest, g: &Game) -> Vec<String> {
             let n = card_name(g, e.card);
             match e.zone {
                 Zone::Hand => n,
+                Zone::Table if e.extra => format!("{n} (offered)"),
                 Zone::Table => format!("{n} (your tableau)"),
                 Zone::Opponent => {
                     let owner = g.deck[e.card as usize].owner as i32;

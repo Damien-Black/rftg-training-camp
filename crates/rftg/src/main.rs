@@ -9,18 +9,22 @@ mod nets;
 use std::path::PathBuf;
 use std::time::Instant;
 
-use anyhow::{bail, Result};
+use anyhow::{Result, bail};
 use clap::{Args, Parser, Subcommand};
 use rayon::prelude::*;
 use rftg_ai::Ai;
 use rftg_core::consts::*;
 use rftg_core::engine::*;
-use rftg_core::game::{exp_info, Game, EXP_INFO};
+use rftg_core::game::{EXP_INFO, Game, exp_info};
 use rftg_core::init::init_game;
-use rftg_core::{library, Control};
+use rftg_core::{Control, library};
 
 #[derive(Parser)]
-#[command(name = "rftg", version, about = "Race for the Galaxy with neural-network AI")]
+#[command(
+    name = "rftg",
+    version,
+    about = "Race for the Galaxy with neural-network AI"
+)]
 struct Cli {
     #[command(subcommand)]
     cmd: Option<Cmd>,
@@ -58,7 +62,11 @@ impl Setup {
         }
         let max = EXP_INFO[self.expansion as usize].max_players;
         if self.players < 2 || self.players > max {
-            bail!("{} supports 2..={} players", EXP_INFO[self.expansion as usize].name, max);
+            bail!(
+                "{} supports 2..={} players",
+                EXP_INFO[self.expansion as usize].name,
+                max
+            );
         }
         if self.advanced && self.players != 2 {
             bail!("the advanced game is for 2 players only");
@@ -137,6 +145,14 @@ enum Cmd {
         #[arg(short, long, default_value_t = 20)]
         games: u32,
     },
+    /// Analyze a recorded game with the AI coach (writes the file back)
+    Analyze {
+        /// Game record (.json) exported from the GUI
+        file: PathBuf,
+        /// Directory containing rftg.{eval,role}.*.net files
+        #[arg(long, env = "RFTG_NET_DIR")]
+        net_dir: Option<PathBuf>,
+    },
     /// List cards available in an expansion
     Cards {
         #[arg(short, long, default_value_t = 0)]
@@ -166,6 +182,54 @@ fn run_ai_game(ai: &mut Ai, setup: &Setup, seed: u32) -> Game {
     g
 }
 
+/// `rftg analyze`: run the coach on a saved game and write it back.
+fn analyze_file(file: &std::path::Path, net_dir: Option<&std::path::Path>) -> Result<()> {
+    use rftg_gui::analyze::{Progress, analyze};
+    use rftg_gui::record::GameRecord;
+    use std::sync::Arc;
+    use std::sync::atomic::Ordering;
+
+    let rec = GameRecord::load(file)?;
+    let dirs = nets::search_dirs(net_dir)?;
+    let progress = Arc::new(Progress::default());
+    let p2 = progress.clone();
+    let ticker = std::thread::spawn(move || {
+        let mut last = usize::MAX;
+        while !p2.cancel.load(Ordering::Relaxed) {
+            let (d, t) = (
+                p2.done.load(Ordering::Relaxed),
+                p2.total.load(Ordering::Relaxed),
+            );
+            if d != last {
+                eprint!("\ranalyzing decision {d}/{t}");
+                last = d;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        eprintln!();
+    });
+    let start = Instant::now();
+    let res = analyze(&rec, &dirs, &progress);
+    progress.cancel.store(true, Ordering::Relaxed);
+    let _ = ticker.join();
+    let out = res?;
+    out.save(file)?;
+    let info = out.analysis.as_ref().expect("analysis info");
+    println!(
+        "Agreed with the AI on {} of {} decisions{} ({:.1}s). Written to {}",
+        info.agreed,
+        info.decisions,
+        if info.partial {
+            " (unfinished game)"
+        } else {
+            ""
+        },
+        start.elapsed().as_secs_f64(),
+        file.display()
+    );
+    Ok(())
+}
+
 /// Stack size for threads that run the AI (its look-ahead recursion uses
 /// large frames; the default 8 MB main-thread stack is not always enough).
 const AI_STACK: usize = 256 << 20;
@@ -180,7 +244,11 @@ fn main() -> Result<()> {
             _ => (std::env::var_os("RFTG_NET_DIR").map(PathBuf::from), None),
         };
         let net_dirs = nets::search_dirs(net_dir.as_deref())?;
-        return rftg_gui::run(rftg_gui::GuiOptions { net_dirs, images, setup: None });
+        return rftg_gui::run(rftg_gui::GuiOptions {
+            net_dirs,
+            images,
+            setup: None,
+        });
     }
     std::thread::Builder::new()
         .name("rftg-main".into())
@@ -193,17 +261,28 @@ fn main() -> Result<()> {
 fn run(cli: Cli) -> Result<()> {
     match cli.cmd {
         None | Some(Cmd::Play { .. }) => unreachable!("handled in main"),
+        Some(Cmd::Analyze { file, net_dir }) => analyze_file(&file, net_dir.as_deref()),
         Some(Cmd::Cards { expansion }) => {
             for d in library().designs.iter() {
                 let n = d.expand[expansion as usize];
                 if n > 0 {
-                    let kind = if d.type_ == TYPE_WORLD { "world" } else { "devel" };
+                    let kind = if d.type_ == TYPE_WORLD {
+                        "world"
+                    } else {
+                        "devel"
+                    };
                     println!("{n} x {:<40} {kind} cost {} vp {}", d.name, d.cost, d.vp);
                 }
             }
             Ok(())
         }
-        Some(Cmd::Sim { setup, games, seed, threads, verbose }) => {
+        Some(Cmd::Sim {
+            setup,
+            games,
+            seed,
+            threads,
+            verbose,
+        }) => {
             setup.validate()?;
             // The AI's look-ahead recursion uses large stack frames.
             let mut pool = rayon::ThreadPoolBuilder::new().stack_size(AI_STACK);
@@ -262,7 +341,14 @@ fn run(cli: Cli) -> Result<()> {
             }
             Ok(())
         }
-        Some(Cmd::Train { setup, games, seed, factor, out, verbose }) => {
+        Some(Cmd::Train {
+            setup,
+            games,
+            seed,
+            factor,
+            out,
+            verbose,
+        }) => {
             setup.validate()?;
             std::fs::create_dir_all(&out)?;
             let mut ai = setup.new_ai(factor, Some(out.clone()))?;
@@ -297,7 +383,11 @@ fn run(cli: Cli) -> Result<()> {
             for i in 0..g.num_players {
                 ai.shutdown(&mut g, i);
             }
-            eprintln!("trained {games} games in {:.1}s; nets written to {}", start.elapsed().as_secs_f64(), out.display());
+            eprintln!(
+                "trained {games} games in {:.1}s; nets written to {}",
+                start.elapsed().as_secs_f64(),
+                out.display()
+            );
             Ok(())
         }
         Some(Cmd::Bench { setup, games }) => {
@@ -308,7 +398,11 @@ fn run(cli: Cli) -> Result<()> {
                 run_ai_game(&mut ai, &setup, 1000 + i);
             }
             let secs = start.elapsed().as_secs_f64();
-            println!("{games} games, single thread: {:.3}s ({:.1} games/s)", secs, games as f64 / secs);
+            println!(
+                "{games} games, single thread: {:.3}s ({:.1} games/s)",
+                secs,
+                games as f64 / secs
+            );
             Ok(())
         }
     }
