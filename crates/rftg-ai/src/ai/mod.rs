@@ -84,6 +84,19 @@ impl Default for SampleScore {
     }
 }
 
+/// The AI's rating of one role choice (or advanced-game pair of roles),
+/// averaged over the opponent action combinations it searched. The rating is
+/// the `eval_game` score: win probability + 0.1 plus small tie-breakers (VP,
+/// hand size, +0.2 for a won game). Filled only when
+/// [`Ai::capture_role_scores`] is set; options pruned early by the search get
+/// lower-bound ratings.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RoleScore {
+    /// Chosen action(s); `actions[1]` is -1 except in the advanced game.
+    pub actions: [i32; 2],
+    pub score: f64,
+}
+
 /// C `action_prob`.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct ActionProb {
@@ -155,6 +168,11 @@ pub struct Ai {
     pub loaded_a: i32,
     /// `static int saved` in `ai_shutdown`.
     pub saved: i32,
+    /// Copy the per-role scores of the next action choice into
+    /// `role_scores` (read-only: does not change any decision).
+    pub capture_role_scores: bool,
+    /// Scores captured by the last action choice (see `capture_role_scores`).
+    pub role_scores: Vec<RoleScore>,
 }
 
 impl Default for Ai {
@@ -221,6 +239,8 @@ impl Ai {
             loaded_e: 0,
             loaded_a: 0,
             saved: 0,
+            capture_role_scores: false,
+            role_scores: Vec::new(),
         }
     }
 }

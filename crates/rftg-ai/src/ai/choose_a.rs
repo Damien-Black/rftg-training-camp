@@ -255,6 +255,14 @@ pub fn ai_choose_action(ai: &mut Ai, g: &mut Game, who: i32, action: &mut [i32],
         panic!("No action selected!\n");
     }
 
+    /* Optional read-only copy of the scores (coach analysis) */
+    if ai.capture_role_scores && prob_used > 0.0 {
+        ai.role_scores = (0..num_output)
+            .filter(|&i| scores[i] > 0.0)
+            .map(|i| RoleScore { actions: [ai.role_out[i], -1], score: scores[i] / prob_used })
+            .collect();
+    }
+
     /* Select best action */
     action[0] = ai.role_out[best as usize];
 

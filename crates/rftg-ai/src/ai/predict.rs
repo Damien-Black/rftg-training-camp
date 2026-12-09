@@ -874,6 +874,28 @@ pub fn ai_choose_action_advanced(ai: &mut Ai, g: &mut Game, who: i32, action: &m
         }
     }
 
+    /* Optional read-only copy of the scores (coach analysis) */
+    if ai.capture_role_scores && used > 0.0 {
+        ai.role_scores = if one == 1 {
+            /* Single role: best combination that includes it */
+            (0..ROLE_OUT_EXP3 as usize)
+                .filter_map(|j| {
+                    let r = ai.role_out[j];
+                    (0..num_output)
+                        .filter(|&i| scores[i] > 0.0 && (ai.adv_combo[i][0] == r || ai.adv_combo[i][1] == r))
+                        .map(|i| scores[i] / used)
+                        .fold(None, |m: Option<f64>, x| Some(m.map_or(x, |m| m.max(x))))
+                        .map(|score| RoleScore { actions: [r, -1], score })
+                })
+                .collect()
+        } else {
+            (0..num_output)
+                .filter(|&i| scores[i] > 0.0)
+                .map(|i| RoleScore { actions: ai.adv_combo[i], score: scores[i] / used })
+                .collect()
+        };
+    }
+
     /* Check for needing only one action so far */
     if one == 1 {
         /* Clear individual action scores */
