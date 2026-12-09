@@ -18,42 +18,11 @@ use crate::GuiOptions;
 use crate::control::{AiPool, GameHandle, GameSetup, ToUi, spawn_game};
 use crate::decision::{DecisionRequest, Selection, Widget, Zone};
 use crate::images::{ImageBundle, ImageKey};
+use crate::labels::{ACTION_LABEL, action_name};
 
 const CARD_W: f32 = 84.0;
 const CARD_RATIO: f32 = 520.0 / 372.0;
 const ZOOM_W: f32 = 300.0;
-
-const ACTION_LABEL: [&str; 10] = [
-    "Search",
-    "Explore +5",
-    "Explore +1,+1",
-    "Develop",
-    "Develop (2nd)",
-    "Settle",
-    "Settle (2nd)",
-    "Consume-Trade",
-    "Consume-x2",
-    "Produce",
-];
-
-/// Display name of a chosen action value (with prestige flag).
-fn action_name(a: i32) -> String {
-    if a < 0 {
-        return String::new();
-    }
-    let raw = (a & ACT_MASK) as usize;
-    let base = match raw {
-        4 => "Develop",
-        6 => "Settle",
-        r if r < 10 => ACTION_LABEL[r],
-        _ => "?",
-    };
-    if a & ACT_PRESTIGE != 0 {
-        format!("Prestige {base}")
-    } else {
-        base.to_string()
-    }
-}
 
 /// State of the "New game" dialog.
 struct NewGameDialog {

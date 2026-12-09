@@ -314,3 +314,35 @@ pub(crate) fn settle_label(o: &Power) -> String {
     }
     .to_string()
 }
+
+pub(crate) const ACTION_LABEL: [&str; 10] = [
+    "Search",
+    "Explore +5",
+    "Explore +1,+1",
+    "Develop",
+    "Develop (2nd)",
+    "Settle",
+    "Settle (2nd)",
+    "Consume-Trade",
+    "Consume-x2",
+    "Produce",
+];
+
+/// Display name of a chosen action value (with prestige flag).
+pub(crate) fn action_name(a: i32) -> String {
+    if a < 0 {
+        return String::new();
+    }
+    let raw = (a & ACT_MASK) as usize;
+    let base = match raw {
+        4 => "Develop",
+        6 => "Settle",
+        r if r < 10 => ACTION_LABEL[r],
+        _ => "?",
+    };
+    if a & ACT_PRESTIGE != 0 {
+        format!("Prestige {base}")
+    } else {
+        base.to_string()
+    }
+}

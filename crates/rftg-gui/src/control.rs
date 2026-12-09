@@ -24,7 +24,7 @@ pub const AI_STACK: usize = 256 << 20;
 pub const PLAYER_NAMES: [&str; 6] = ["Blue", "Red", "Green", "Yellow", "Cyan", "Purple"];
 
 /// Parameters of a new game (the C "New game" dialog).
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct GameSetup {
     pub name: String,
     pub players: i32,
