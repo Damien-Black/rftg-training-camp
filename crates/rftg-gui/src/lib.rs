@@ -5,6 +5,7 @@
 //! port of gui.c's `gui_choose_*` functions) and answered from the egui UI
 //! in [`app`].
 
+pub mod analyze;
 pub mod app;
 pub mod control;
 pub mod decision;
