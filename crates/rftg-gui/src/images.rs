@@ -95,6 +95,12 @@ impl ImageBundle {
             i += size;
             raw.entry(key).or_insert_with(|| bytes.to_vec());
         }
+        // The bundle has no art for some cards (the promo home worlds) and
+        // stores the card back in their place; drop those so the GUI draws
+        // the named text card instead of an anonymous back.
+        if let Some(back) = raw.get(&ImageKey::Back).cloned() {
+            raw.retain(|k, v| !matches!(k, ImageKey::Card(_)) || *v != back);
+        }
         Some(ImageBundle { raw })
     }
 
@@ -131,9 +137,28 @@ mod tests {
             return;
         };
         assert!(b.raw.contains_key(&ImageKey::Back));
-        assert!(b.raw.contains_key(&ImageKey::Card(0)));
-        let (w, h, px) = b.decode(ImageKey::Card(0), Some(186)).expect("decode");
+        assert!(b.raw.contains_key(&ImageKey::Card(6)));
+        let (w, h, px) = b.decode(ImageKey::Card(6), Some(186)).expect("decode");
         assert_eq!(px.len(), (w * h * 4) as usize);
         assert!(w <= 186 && h > w);
+    }
+
+    fn record(out: &mut Vec<u8>, head: &[u8], body: &[u8]) {
+        out.extend_from_slice(head);
+        out.extend_from_slice(format!("{:<8}", body.len()).as_bytes());
+        out.extend_from_slice(body);
+    }
+
+    #[test]
+    fn card_back_placeholders_are_dropped() {
+        let mut data = b"RFTG".to_vec();
+        record(&mut data, b"\x02", b"back");
+        record(&mut data, b"\x010004", b"back");
+        record(&mut data, b"\x010006", b"world");
+        data.push(0);
+        let b = ImageBundle::parse(&data).expect("parse");
+        assert!(b.raw.contains_key(&ImageKey::Back));
+        assert!(!b.raw.contains_key(&ImageKey::Card(4)));
+        assert!(b.raw.contains_key(&ImageKey::Card(6)));
     }
 }
