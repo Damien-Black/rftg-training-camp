@@ -235,6 +235,42 @@ fn analyze_full_game() {
     });
 }
 
+/// Rebel vs Imperium, 4 players, takeovers off, promo start worlds on: a game
+/// saved to JSON and loaded again replays and analyzes without diverging.
+#[test]
+fn promo_game_round_trips_through_file_and_analysis() {
+    big_stack(|| {
+        for seed in [11u32, 12, 13] {
+            let s = GameSetup {
+                players: 4,
+                expansion: 2,
+                disable_takeovers: true,
+                promo: true,
+                seed,
+                ..Default::default()
+            };
+            let (rec, _, _) = play(&s, seed as u64);
+            let json = serde_json::to_string(&rec).unwrap();
+            let rec: GameRecord = serde_json::from_str(&json).unwrap();
+
+            let mut r = rec.replay.setup.make_game();
+            for (j, l) in rec.replay.logs.iter().enumerate() {
+                r.set_log(j, l);
+            }
+            run_engine(&mut r, &mut Replay);
+            let res = rec.result.as_ref().unwrap();
+            for i in 0..r.num_players {
+                let vp = res.scores.iter().find(|(n, _)| n == r.name(i)).unwrap().1;
+                assert_eq!(vp, r.p[i as usize].end_vp, "replayed VP differs");
+            }
+
+            let out = analyze(&rec, &net_dirs(), &Progress::default()).expect("analysis");
+            let info = out.analysis.as_ref().expect("analysis info");
+            assert!(info.done && !info.partial, "seed {seed}: analysis incomplete");
+        }
+    });
+}
+
 #[test]
 fn analyze_partial_game() {
     big_stack(|| {
