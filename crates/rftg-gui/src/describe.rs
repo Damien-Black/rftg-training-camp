@@ -3,7 +3,7 @@
 use rftg_core::consts::*;
 use rftg_core::game::Game;
 
-use crate::decision::{DecisionRequest, OptVal, Widget, Zone};
+use crate::decision::{DecisionRequest, OptVal, Selection, Widget, Zone};
 use crate::labels::{ACTION_LABEL, action_name};
 
 /// Short name of a choice type.
@@ -47,7 +47,11 @@ fn card_name(g: &Game, c: i32) -> String {
 }
 
 fn names(g: &Game, cards: &[i32]) -> String {
-    cards.iter().map(|&c| card_name(g, c)).collect::<Vec<_>>().join(", ")
+    cards
+        .iter()
+        .map(|&c| card_name(g, c))
+        .collect::<Vec<_>>()
+        .join(", ")
 }
 
 fn or_nothing(s: String) -> String {
@@ -65,7 +69,11 @@ pub fn describe_answer(
     let l = list.unwrap_or(&[]);
     let s = special.unwrap_or(&[]);
     if req.type_ == CHOICE_ACTION {
-        let acts: Vec<String> = l.iter().filter(|&&a| a >= 0).map(|&a| action_name(a)).collect();
+        let acts: Vec<String> = l
+            .iter()
+            .filter(|&&a| a >= 0)
+            .map(|&a| action_name(a))
+            .collect();
         return or_nothing(acts.join(" + "));
     }
     if let Widget::Options { labels } = &req.widget {
@@ -82,7 +90,11 @@ pub fn describe_answer(
     }
     match req.type_ {
         CHOICE_PLACE | CHOICE_ANTE | CHOICE_KEEP => {
-            if rv >= 0 { card_name(g, rv) } else { "nothing".into() }
+            if rv >= 0 {
+                card_name(g, rv)
+            } else {
+                "nothing".into()
+            }
         }
         CHOICE_TAKEOVER => {
             if rv < 0 {
@@ -132,10 +144,20 @@ pub fn describe_answer(
 pub fn describe_options(req: &DecisionRequest) -> Vec<String> {
     let g = &req.game;
     match &req.widget {
-        Widget::Actions { buttons, prestige_toggle, .. } => {
+        Widget::Actions {
+            buttons,
+            prestige_toggle,
+            ..
+        } => {
             let mut v: Vec<String> = buttons
                 .iter()
-                .map(|&a| ACTION_LABEL.get(a as usize).copied().unwrap_or("?").to_string())
+                .map(|&a| {
+                    ACTION_LABEL
+                        .get(a as usize)
+                        .copied()
+                        .unwrap_or("?")
+                        .to_string()
+                })
                 .collect();
             if *prestige_toggle {
                 v.push("(may boost one action with prestige)".into());
@@ -144,22 +166,35 @@ pub fn describe_options(req: &DecisionRequest) -> Vec<String> {
         }
         Widget::Options { labels } => labels.clone(),
         Widget::Number => (1..=7).map(|n| n.to_string()).collect(),
-        Widget::Cards => req
-            .eligible
-            .iter()
-            .map(|e| {
-                let n = card_name(g, e.card);
-                match e.zone {
-                    Zone::Hand => n,
-                    Zone::Table => format!("{n} (your tableau)"),
-                    Zone::Opponent => {
-                        let owner = g.deck[e.card as usize].owner as i32;
-                        format!("{n} ({}'s tableau)", g.name(owner))
-                    }
-                }
-            })
-            .collect(),
+        Widget::Cards => {
+            let mut v = card_options(req, g);
+            let none = Selection {
+                cards: Vec::new(),
+                ..req.initial.clone()
+            };
+            if req.is_legal(&none) {
+                v.push("nothing".into());
+            }
+            v
+        }
     }
+}
+
+fn card_options(req: &DecisionRequest, g: &Game) -> Vec<String> {
+    req.eligible
+        .iter()
+        .map(|e| {
+            let n = card_name(g, e.card);
+            match e.zone {
+                Zone::Hand => n,
+                Zone::Table => format!("{n} (your tableau)"),
+                Zone::Opponent => {
+                    let owner = g.deck[e.card as usize].owner as i32;
+                    format!("{n} ({}'s tableau)", g.name(owner))
+                }
+            }
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -173,8 +208,22 @@ mod tests {
         let g = GameSetup::default().make_game();
         let mut list = [0i32; 2];
         let mut special = [0i32; 0];
-        let req = DecisionRequest::new(g, 0, CHOICE_ACTION, &mut list, Some(1), &mut special, None, 0, 0, 0);
-        assert_eq!(describe_answer(&req, 0, Some(&[ACT_DEVELOP]), None), "Develop");
+        let req = DecisionRequest::new(
+            g,
+            0,
+            CHOICE_ACTION,
+            &mut list,
+            Some(1),
+            &mut special,
+            None,
+            0,
+            0,
+            0,
+        );
+        assert_eq!(
+            describe_answer(&req, 0, Some(&[ACT_DEVELOP]), None),
+            "Develop"
+        );
         assert_eq!(
             describe_answer(&req, 0, Some(&[ACT_DEVELOP | ACT_PRESTIGE]), None),
             "Prestige Develop"

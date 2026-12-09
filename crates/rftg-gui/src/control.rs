@@ -16,6 +16,7 @@ use rftg_core::game::{EXP_INFO, Game, Name};
 use rftg_core::init::{apply_campaign, init_game};
 
 use crate::decision::{Answer, DecisionRequest};
+use crate::recorder::Recorder;
 
 /// Stack size of the game thread (the AI's look-ahead recursion needs it).
 pub const AI_STACK: usize = 256 << 20;
@@ -143,6 +144,8 @@ pub struct GuiControl<H: Human> {
     pub cancelled: bool,
     /// Number of human decisions answered.
     pub decisions: usize,
+    /// The game record being built (shared with the UI).
+    pub recorder: Arc<Mutex<Recorder>>,
 }
 
 impl<H: Human> GuiControl<H> {
@@ -152,6 +155,7 @@ impl<H: Human> GuiControl<H> {
         tx: Option<Sender<ToUi>>,
         notify: Arc<dyn Fn() + Send + Sync>,
         g: &Game,
+        setup: GameSetup,
     ) -> Self {
         let human_seat = (0..g.num_players)
             .find(|&i| g.p[i as usize].ai == 0)
@@ -166,6 +170,7 @@ impl<H: Human> GuiControl<H> {
             rotations: 0,
             cancelled: false,
             decisions: 0,
+            recorder: Arc::new(Mutex::new(Recorder::new(setup, g))),
         }
     }
 
@@ -179,6 +184,10 @@ impl<H: Human> GuiControl<H> {
         }
     }
 
+    fn rec(&self) -> std::sync::MutexGuard<'_, Recorder> {
+        self.recorder.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
     fn snapshot(&mut self, g: &Game) {
         if self.tx.is_some() {
             self.send(ToUi::Snapshot(Box::new(g.clone())));
@@ -190,6 +199,7 @@ impl<H: Human> Control for GuiControl<H> {
     fn notify_rotation(&mut self, g: &mut Game, who: i32) {
         if who == 0 {
             self.rotations += 1;
+            self.rec().on_rotation();
             self.human_seat = (self.human_seat - 1).rem_euclid(g.num_players.max(1));
         }
         self.ai.notify_rotation(g, who);
@@ -237,16 +247,19 @@ impl<H: Human> Control for GuiControl<H> {
             arg2,
             arg3,
         );
-        let answer = match req.auto.clone() {
-            Some(a) => a,
-            None => match self.human.decide(req) {
-                Some(a) => a,
-                None => {
-                    self.cancelled = true;
-                    g.game_over = 1;
-                    return;
+        let (answer, asked) = match req.auto.clone() {
+            Some(a) => (a, None),
+            None => {
+                let asked = req.clone();
+                match self.human.decide(req) {
+                    Some(a) => (a, Some(asked)),
+                    None => {
+                        self.cancelled = true;
+                        g.game_over = 1;
+                        return;
+                    }
                 }
-            },
+            }
         };
         self.decisions += 1;
         g.log_choice(
@@ -256,6 +269,11 @@ impl<H: Human> Control for GuiControl<H> {
             answer.list.as_deref(),
             answer.special.as_deref(),
         );
+        let mut rec = self.rec();
+        if let Some(req) = asked {
+            rec.on_decision(&req, &answer);
+        }
+        rec.sync_logs(g);
     }
 
     fn has_explore_sample(&self, who: i32) -> bool {
@@ -274,11 +292,13 @@ impl<H: Human> Control for GuiControl<H> {
 
     fn private_message(&mut self, g: &Game, who: i32, msg: &str, tag: &str) {
         if g.p[who as usize].ai == 0 {
+            self.rec().on_message(g, msg, tag);
             self.send(ToUi::Log(msg.to_string(), tag.to_string()));
         }
     }
 
     fn message(&mut self, g: &Game, msg: &str, tag: &str) {
+        self.rec().on_message(g, msg, tag);
         self.send(ToUi::Log(msg.to_string(), tag.to_string()));
         self.snapshot(g);
     }
@@ -303,6 +323,9 @@ pub fn play_game<H: Human>(g: &mut Game, ctl: &mut GuiControl<H>) -> bool {
     }
     score_game(g, ctl);
     declare_winner(g, ctl);
+    if !ctl.cancelled {
+        ctl.rec().finish(g);
+    }
     !ctl.cancelled
 }
 
@@ -311,6 +334,8 @@ pub struct GameHandle {
     pub rx: Receiver<ToUi>,
     pub tx: Sender<Answer>,
     pub thread: Option<JoinHandle<()>>,
+    /// The game record being built.
+    pub recorder: Arc<Mutex<Recorder>>,
 }
 
 /// AIs kept between games so networks are not reloaded every time.
@@ -323,6 +348,9 @@ pub fn spawn_game(
     pool: AiPool,
     notify: Arc<dyn Fn() + Send + Sync>,
 ) -> std::io::Result<GameHandle> {
+    let g0 = setup.make_game();
+    let recorder = Arc::new(Mutex::new(Recorder::new(setup.clone(), &g0)));
+    let thread_rec = recorder.clone();
     let (to_ui, rx) = channel();
     let (tx, from_ui) = channel();
     let thread = std::thread::Builder::new()
@@ -344,13 +372,21 @@ pub fn spawn_game(
                         ai.factor = 0.0;
                         ai
                     });
-                let mut g = setup.make_game();
+                let mut g = g0;
                 let human = ChannelHuman {
                     tx: to_ui.clone(),
                     rx: from_ui,
                     notify: notify.clone(),
                 };
-                let mut ctl = GuiControl::new(ai, human, Some(to_ui.clone()), notify.clone(), &g);
+                let mut ctl = GuiControl::new(
+                    ai,
+                    human,
+                    Some(to_ui.clone()),
+                    notify.clone(),
+                    &g,
+                    setup.clone(),
+                );
+                ctl.recorder = thread_rec;
                 ctl.snapshot(&g);
                 let finished = play_game(&mut g, &mut ctl);
                 if finished {
@@ -375,5 +411,6 @@ pub fn spawn_game(
         rx,
         tx,
         thread: Some(thread),
+        recorder,
     })
 }

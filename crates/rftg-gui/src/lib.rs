@@ -8,10 +8,11 @@
 pub mod app;
 pub mod control;
 pub mod decision;
-pub mod images;
 pub mod describe;
+pub mod images;
 mod labels;
 pub mod record;
+pub mod recorder;
 
 use std::path::PathBuf;
 

@@ -243,8 +243,8 @@ impl GameRecord {
     }
 
     pub fn load(path: &Path) -> anyhow::Result<GameRecord> {
-        let s = std::fs::read_to_string(path)
-            .with_context(|| format!("reading {}", path.display()))?;
+        let s =
+            std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
         Self::from_json(&s).with_context(|| format!("loading {}", path.display()))
     }
 }
@@ -293,11 +293,21 @@ fn player_view(g: &Game, scored: &Game, who: i32, me: bool) -> PlayerView {
             .collect(),
         tableau: table.iter().map(|&c| card_name(g, c)).collect(),
         vp_chips: p.vp,
-        score: if g.game_over != 0 { p.end_vp } else { scored.p[w].end_vp },
+        score: if g.game_over != 0 {
+            p.end_vp
+        } else {
+            scored.p[w].end_vp
+        },
         military: total_military(&mut gc, who),
-        prestige: EXP_INFO[g.expanded as usize].has_prestige.then_some(p.prestige),
+        prestige: EXP_INFO[g.expanded as usize]
+            .has_prestige
+            .then_some(p.prestige),
         actions: if revealed {
-            p.action.iter().filter(|&&a| a >= 0).map(|&a| action_name(a)).collect()
+            p.action
+                .iter()
+                .filter(|&&a| a >= 0)
+                .map(|&a| action_name(a))
+                .collect()
         } else {
             Vec::new()
         },
@@ -418,7 +428,9 @@ mod tests {
     #[test]
     fn view_hides_opponent_hands() {
         let g = mid_game();
-        let me = (0..g.num_players).find(|&i| g.p[i as usize].ai == 0).unwrap();
+        let me = (0..g.num_players)
+            .find(|&i| g.p[i as usize].ai == 0)
+            .unwrap();
         let v = view_of(&g, me);
         assert!(v.you.you);
         assert_eq!(v.you.name, g.name(me));
@@ -463,14 +475,21 @@ mod tests {
             ai_would_choose: Some("Explore +5".into()),
             agree: Some(false),
             win_prob: Some(0.4),
-            option_scores: Some(vec![OptionScore { option: "Explore +5".into(), score: 0.45 }]),
+            option_scores: Some(vec![OptionScore {
+                option: "Explore +5".into(),
+                score: 0.45,
+            }]),
         });
         GameRecord::new(
             GameSetup::default(),
             "Player".into(),
             vec!["Player".into(), "Red".into()],
             vec![step(0, StepKind::Start), s2],
-            ReplayInfo { build: BUILD.into(), setup: GameSetup::default(), logs: vec![vec![1, 2], vec![]] },
+            ReplayInfo {
+                build: BUILD.into(),
+                setup: GameSetup::default(),
+                logs: vec![vec![1, 2], vec![]],
+            },
         )
     }
 
@@ -481,7 +500,10 @@ mod tests {
         let back = GameRecord::from_json(&s).expect("parse");
         assert_eq!(back, rec);
         // One compact line per step.
-        let step_lines = s.lines().filter(|l| l.trim_start().starts_with("{\"i\":")).count();
+        let step_lines = s
+            .lines()
+            .filter(|l| l.trim_start().starts_with("{\"i\":"))
+            .count();
         assert_eq!(step_lines, 2);
         assert!(s.contains("\"format\": \"rftg-training-log\""));
     }
@@ -490,7 +512,9 @@ mod tests {
     fn load_rejects_garbage() {
         assert!(GameRecord::from_json("not json").is_err());
         assert!(GameRecord::from_json("{}").is_err());
-        let s = sample_record().to_json().replace("rftg-training-log", "something-else");
+        let s = sample_record()
+            .to_json()
+            .replace("rftg-training-log", "something-else");
         assert!(GameRecord::from_json(&s).is_err());
     }
 }
