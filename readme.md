@@ -35,6 +35,14 @@ Networks are searched for in `--net-dir` / `$RFTG_NET_DIR`, then `network/` next
 | `rftg` | the `rftg` executable |
 | `rftg-parity` | compiles the original C and checks that it matches the Rust version (`cargo test -p rftg-parity`) |
 
+### Reviewing your games
+Every game you play in the GUI is recorded from your point of view: your hand, every tableau and score, the game log, and each decision you made along with the options you had. Opponents' hidden cards are never recorded.
+
+- **Game ▸ Export game log…** saves it as JSON. Finished or abandoned games are also saved automatically to `/tmp/rftg-coach/` (macOS clears `/tmp` on restart, so export the games you want to keep).
+- **Game ▸ Open game log…** (or `cargo run -- play --replay <file>`) opens the replay viewer. Step with ←/→ (Shift for ±5), Home/End, or the buttons.
+- **Analyze game** (in the viewer, or `cargo run -- analyze <file>`) replays the game and asks the AI, at each of your decisions, what it would have done from your seat with the same information. It also estimates your win chance and rates every role when you chose an action. The results are written back into the file; **⚑ Next disagreement** jumps to the next spot where you and the AI differed. A file replays exactly only with the build that recorded it; if it doesn't, analysis stops with an explanation.
+- The JSON starts with a `readme` field explaining every field, so you can hand the file straight to an AI assistant and ask for coaching.
+
 Plain `cargo run`/`cargo build` produce optimized builds; `cargo run --release` adds whole-program optimization (about 15% faster). For an unoptimized debugging build with overflow checks, use `cargo debug` (for example `cargo debug -- sim -g 1`).
 
 Design notes are in [docs/rust-port](docs/rust-port).
