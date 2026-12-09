@@ -39,7 +39,7 @@ impl ReplayState {
 }
 
 /// Design index by card name.
-fn design_of(cache: &mut HashMap<String, Option<usize>>, name: &str) -> Option<usize> {
+pub(super) fn design_of(cache: &mut HashMap<String, Option<usize>>, name: &str) -> Option<usize> {
     *cache
         .entry(name.to_string())
         .or_insert_with(|| library().designs.iter().position(|d| d.name == name))

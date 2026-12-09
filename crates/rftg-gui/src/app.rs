@@ -14,6 +14,7 @@ use rftg_core::engine::*;
 use rftg_core::game::{EXP_INFO, GOOD_PRINTABLE, Game, PLAIN_ACTNAME};
 use rftg_core::library;
 
+mod coach_ui;
 mod replay_ui;
 
 use crate::GuiOptions;
@@ -72,6 +73,8 @@ pub struct RftgApp {
     replay: Option<replay_ui::ReplayState>,
     /// Card design index by name (replay viewer).
     design_cache: HashMap<String, Option<usize>>,
+    /// Card shown in the coach modal (right-click on a card).
+    coach_card: Option<usize>,
 }
 
 fn time_seed() -> u32 {
@@ -113,6 +116,7 @@ impl RftgApp {
             notice: None,
             replay: None,
             design_cache: HashMap::new(),
+            coach_card: None,
         };
         // A replay file opens the viewer; a preset setup starts a game right
         // away; otherwise ask.
@@ -289,12 +293,12 @@ impl RftgApp {
     fn card(&mut self, ui: &mut Ui, design: usize, look: CardLook) -> egui::Response {
         let w = if look.width > 0.0 { look.width } else { CARD_W };
         let size = Vec2::new(w, w * CARD_RATIO);
-        let sense = if look.eligible {
-            Sense::click()
-        } else {
-            Sense::hover()
-        };
-        let (rect, resp) = ui.allocate_exact_size(size, sense);
+        // Every card senses clicks: right-click opens the coach modal. Left
+        // clicks only count on eligible cards (see `card_row`).
+        let (rect, resp) = ui.allocate_exact_size(size, Sense::click());
+        if resp.secondary_clicked() {
+            self.coach_card = Some(design);
+        }
         let ctx = ui.ctx().clone();
         let tex = self.texture(&ctx, ImageKey::Card(design), false);
         let painter = ui.painter_at(rect.expand(4.0));
@@ -442,7 +446,7 @@ impl RftgApp {
                     },
                     width,
                 };
-                if self.card(ui, card.d as usize, look).clicked() {
+                if self.card(ui, card.d as usize, look).clicked() && eligible {
                     clicked = Some(c);
                 }
             }
@@ -1061,6 +1065,7 @@ impl eframe::App for RftgApp {
             self.table_area(ctx);
         }
         self.dialog(ctx);
+        self.coach_ui(ctx);
         if self.handle.is_some() && self.request.is_none() && !self.over {
             ctx.request_repaint_after(std::time::Duration::from_millis(200));
         }

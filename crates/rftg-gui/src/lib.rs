@@ -7,6 +7,7 @@
 
 pub mod analyze;
 pub mod app;
+pub mod coach;
 pub mod control;
 pub mod decision;
 pub mod describe;
