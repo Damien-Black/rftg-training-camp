@@ -498,7 +498,7 @@ mod tests {
         assert!(lib.campaigns.len() >= 36);
         let n_powers: usize = lib.designs.iter().map(|d| d.powers.len()).sum();
         let n_bonus: usize = lib.designs.iter().map(|d| d.bonuses.len()).sum();
-        assert_eq!(n_powers, 499);
+        assert_eq!(n_powers, 510);
         assert_eq!(n_bonus, 133);
     }
 

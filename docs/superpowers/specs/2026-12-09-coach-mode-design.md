@@ -240,9 +240,14 @@ bad entry.
   basis carry a `caveat`.
 - A fan card list whose author says it is partly AI-generated was dropped
   as a source.
-- The six "New Worlds" promo cards are placeholders in `cards.txt`: 0-cost,
-  0-VP worlds with no powers and no START flag, shuffled into the draw deck.
-  The notes describe them as the engine has them.
+- The six "New Worlds" promo cards were placeholders in `cards.txt` (0-cost,
+  0-VP worlds with no powers and no START flag, shuffled into the draw deck).
+  Keldon added their real definitions in 0.9.2 and blanked them six days
+  later in 0.9.3, presumably because the promo wasn't public yet (it was
+  released in 2017). Those 0.9.2 definitions are now restored in both
+  `src/cards.txt` and `crates/rftg-core/data/cards.txt`. They agree with the
+  public descriptions we could find (BGA start-world list, BGA forum
+  comments); no source with full card text was reachable.
 
 ## Left to the builder
 

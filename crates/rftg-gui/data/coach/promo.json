@@ -3,368 +3,372 @@
   "cards": [
     {
       "name": "Gateway Station",
-      "summary": "In this engine it is a free world with no points and no powers. Its kind is 'any', so it can fill a missing kind for goals and gene/rare world counts. It never actually produces a good.",
+      "summary": "A blue start world with a Novelty windfall slot and a once-per-phase Consume power: spend any 2 goods for 1 VP and 3 cards. It does nothing until you have two goods, so it is the slowest of the six promo start worlds.",
       "strategies": [
-        "six-cost",
-        "genes"
+        "start-world",
+        "produce-consume",
+        "novelty"
       ],
       "how_to_play": [
-        "Usually best as payment fodder. Settle it for free when a goal is within reach: the missing kind for System Diversity, one more world for Production Leader, or the 8th card for Expansion Leader.",
-        "Pan-Galactic League's Produce draw counts it as a gene world, so it gives an extra card every Produce phase.",
-        "Don't plan a produce/consume engine around it. It has no Produce power and stays empty.",
-        "It's a decent late-game filler when you're ahead and want to reach 12 tableau cards."
+        "It starts the game with a Novelty good on it (every windfall world gets one when placed), so your first Consume or Trade can use it right away.",
+        "Keep it only when the other start world is weak and your hand has goods to feed it: a cheap production world or a power that refills windfall worlds. Without those, keep the other one.",
+        "Opening: settle or develop toward a second goods source on turns 1-2. Gateway Station gives you nothing until you have 2 goods in one Consume phase.",
+        "Once it runs, a Produce + Consume pair returns 3 cards and 1 VP, which pays for big worlds and 6-cost developments. Call Consume when an opponent calls Produce so you don't spend both roles yourself.",
+        "The power uses goods of any kind, so it pairs well with a mixed tableau. It still fires once per phase, so add another consume power to use any extra goods."
       ],
       "combos": [
         {
-          "card": "Pan-Galactic League",
-          "why": "Its per-gene-world Produce draw counts this 'any' kind world."
+          "card": "Expanding Colony",
+          "why": "Puts a good on a Novelty windfall world (this one) each Produce and adds its own consume power."
         },
         {
-          "card": "Terraforming Robots",
-          "why": "Draws a card each time you place a world, so this free world pays you back a card."
+          "card": "Galactic Engineers",
+          "why": "Its Produce power refills any windfall world, including this one."
         },
         {
-          "card": "Galactic Survey: SETI",
-          "why": "Scores 1 VP for every world, so a free world is worth a point at game end."
+          "card": "Free Trade Association",
+          "why": "Refills Novelty windfall worlds like this one each Produce and scores Novelty worlds."
         },
         {
-          "card": "Prospecting Guild",
-          "why": "Also scores 1 VP for every world in your tableau."
+          "card": "Spice World",
+          "why": "A cheap Novelty producer whose Trade bonus lets you sell a Novelty good for extra cards when that beats consuming."
         },
         {
-          "card": "Improved Logistics",
-          "why": "Lets you place this free world as your second world in the same Settle phase."
+          "card": "Consumer Markets",
+          "why": "Uses any extra Novelty goods for VP and draws cards for Novelty production."
         }
       ],
       "synergies": [
-        "Goal chasing: System Diversity, Production Leader, Expansion Leader.",
-        "Cards that draw after you place a world, or that score per world."
+        "Cheap production worlds of any kind (2-cost producers come online fast).",
+        "Developments that put goods on windfall worlds during Produce.",
+        "Other consume powers to use the goods past the first two."
       ],
       "skip_when": [
-        "No goal or per-world bonus benefits, and you need the card to pay for something better.",
-        "You're behind and filling your tableau would only speed up the game."
+        "Your hand has no cheap production world or windfall-refill power: it will sit idle for several turns.",
+        "The other start world fits your hand at all. Most players rate this the weakest promo start world.",
+        "Your hand points to military or a fast Develop rush, where a slow produce/consume engine is a poor fit."
       ],
       "setup_notes": [
-        "In this app's engine the card is a placeholder: a 0-cost, 0-VP world of the 'any' kind with no powers, no Produce power and no START flag. It never gets a good. It goes into the draw deck when promo cards are on and is never dealt as a start world. The printed promo start world has real powers, but the engine ignores them.",
-        "Goals on: it counts as a production world for Production Leader, as a wild kind toward System Diversity, usually as blue/brown for Largest Industry, and as a tableau card toward Expansion Leader.",
-        "It does not count for 6-cost bonuses that score a specific kind of production world (for example Mining League's Rare bonus), because its kind is 'any'.",
-        "Takeovers off doesn't change anything: the card has no military or takeover role."
+        "It is a windfall world with no Produce power. It only gets a good from a card that refills windfall worlds (or any other effect that places goods).",
+        "With goals on, a strong Gateway engine helps the produce/consume goals that reward many goods or many production worlds.",
+        "Takeovers off: no effect; the card has no military role."
       ],
       "sources": [
         {
-          "title": "New Worlds promo rules and card list (RulesPal)",
-          "url": "https://rulespal.com/race-for-the-galaxy-new-worlds-promo-cards/rulebook"
+          "title": "BGA forum: are there metrics for start world win statistics (one player's start-world ratings)",
+          "url": "https://forum.boardgamearena.com/viewtopic.php?t=18941"
         },
         {
-          "title": "Race for the Galaxy: New Worlds promo (BGG Store listing)",
-          "url": "https://boardgamegeekstore.com/products/race-for-the-galaxy-new-worlds-promo"
-        },
-        {
-          "title": "General RftG strategy and rules help (BGA game help), plus own analysis of the engine entry",
-          "url": "https://en.boardgamearena.com/doc/Gamehelpraceforthegalaxy"
+          "title": "Board Game Arena RftG game help (New Worlds promo start worlds list)",
+          "url": "https://en.doc.boardgamearena.com/Gamehelpraceforthegalaxy"
         }
       ]
     },
     {
       "name": "Abandoned Mine Squatters",
-      "summary": "In this engine it is a free world with no points and no powers. Its kind is 'any', so it can fill a missing kind for goals and gene/rare world counts. It never actually produces a good.",
+      "summary": "A red military start world worth 0 VP that produces a Rare good and gives +1 Military. It starts a military game and a Rare produce/trade engine at once.",
       "strategies": [
-        "six-cost",
-        "genes"
+        "start-world",
+        "military",
+        "rare",
+        "produce-consume"
       ],
       "how_to_play": [
-        "Usually best as payment fodder. Settle it for free when a goal is within reach: the missing kind for System Diversity, one more world for Production Leader, or the 8th card for Expansion Leader.",
-        "Pan-Galactic League's Produce draw counts it as a gene world, so it gives an extra card every Produce phase.",
-        "Don't plan a produce/consume engine around it. It has no Produce power and stays empty.",
-        "It's a decent late-game filler when you're ahead and want to reach 12 tableau cards."
+        "Keep it when your hand has cheap military worlds (cost 1-2 defense) or Rare cards. The +1 Military conquers a 1-defense world on turn 1 with no help.",
+        "Opening: Settle a military world on turn 1-2, then call Produce and Consume: Trade. A Rare good sells for 3 cards, more with a Rare trade bonus.",
+        "Add Military early (Space Marines, other military worlds) so you can reach 4-5 defense worlds by mid-game.",
+        "It is worth 0 VP, so you need points from worlds and a 6-cost development."
       ],
       "combos": [
         {
-          "card": "Pan-Galactic League",
-          "why": "Its per-gene-world Produce draw counts this 'any' kind world."
+          "card": "Mining Conglomerate",
+          "why": "Adds to Rare trades, uses Rare goods for VP, and draws cards when you have the most Rare production."
         },
         {
-          "card": "Terraforming Robots",
-          "why": "Draws a card each time you place a world, so this free world pays you back a card."
+          "card": "Space Port",
+          "why": "Its big Rare trade bonus makes each Rare good from this world sell for a large handful of cards."
         },
         {
-          "card": "Galactic Survey: SETI",
-          "why": "Scores 1 VP for every world, so a free world is worth a point at game end."
+          "card": "Mining League",
+          "why": "6-cost payoff that scores Rare production worlds and turns pairs of Rare goods into VP."
         },
         {
-          "card": "Prospecting Guild",
-          "why": "Also scores 1 VP for every world in your tableau."
+          "card": "Space Marines",
+          "why": "Cheap +2 Military that, with this world's +1, conquers 3-defense worlds early."
         },
         {
-          "card": "Improved Logistics",
-          "why": "Lets you place this free world as your second world in the same Settle phase."
+          "card": "Rebel Miners",
+          "why": "A cheap Rare military production world that adds to your Rare engine."
         }
       ],
       "synergies": [
-        "Goal chasing: System Diversity, Production Leader, Expansion Leader.",
-        "Cards that draw after you place a world, or that score per world."
+        "Low-defense military worlds, especially Rare ones.",
+        "Rare trade and consume bonuses.",
+        "Military 6-cost developments such as New Galactic Order."
       ],
       "skip_when": [
-        "No goal or per-world bonus benefits, and you need the card to pay for something better.",
-        "You're behind and filling your tableau would only speed up the game."
+        "Your hand is all developments and non-military worlds; the other start world probably fits better.",
+        "The blue start world is a strong engine world for your hand (for example Industrial Robots with a Develop-heavy hand)."
       ],
       "setup_notes": [
-        "In this app's engine the card is a placeholder: a 0-cost, 0-VP world of the 'any' kind with no powers, no Produce power and no START flag. It never gets a good. It goes into the draw deck when promo cards are on and is never dealt as a start world. The printed promo start world has real powers, but the engine ignores them.",
-        "Goals on: it counts as a production world for Production Leader, as a wild kind toward System Diversity, usually as blue/brown for Largest Industry, and as a tableau card toward Expansion Leader.",
-        "It does not count for 6-cost bonuses that score a specific kind of production world (for example Mining League's Rare bonus), because its kind is 'any'.",
-        "Takeovers off doesn't change anything: the card has no military or takeover role."
+        "Goals on: the +1 Military plus military worlds counts toward the military goal, and it counts as a production world.",
+        "Takeovers off: no change. Its value is the Military and Rare production, not takeovers."
       ],
       "sources": [
         {
-          "title": "New Worlds promo rules and card list (RulesPal)",
-          "url": "https://rulespal.com/race-for-the-galaxy-new-worlds-promo-cards/rulebook"
+          "title": "BGA forum: are there metrics for start world win statistics (one player's start-world ratings)",
+          "url": "https://forum.boardgamearena.com/viewtopic.php?t=18941"
         },
         {
-          "title": "Race for the Galaxy: New Worlds promo (BGG Store listing)",
-          "url": "https://boardgamegeekstore.com/products/race-for-the-galaxy-new-worlds-promo"
-        },
-        {
-          "title": "General RftG strategy and rules help (BGA game help), plus own analysis of the engine entry",
-          "url": "https://en.boardgamearena.com/doc/Gamehelpraceforthegalaxy"
+          "title": "Board Game Arena RftG game help (New Worlds promo start worlds list)",
+          "url": "https://en.doc.boardgamearena.com/Gamehelpraceforthegalaxy"
         }
       ]
     },
     {
       "name": "Terraforming Colonists",
-      "summary": "In this engine it is a free, blank world: no points, no good, no powers. Its only jobs are to fill a tableau slot (which helps end the game sooner) and to trigger cards that reward placing worlds or score per world.",
+      "summary": "A blue start world that draws a card after you place a world and lets you discard a card in Produce to put a good on an empty windfall world of any kind. It turns windfall worlds into reusable goods sources.",
       "strategies": [
-        "six-cost"
+        "start-world",
+        "produce-consume",
+        "explore"
       ],
       "how_to_play": [
-        "Usually best as payment fodder: discard it to pay for a real development or world.",
-        "Settle it for free only when you're ahead and want to push toward the 12-card game end, or when nothing better is in hand on a Settle turn.",
-        "It gets better if you own a draw-on-settle card (Terraforming Robots) or a 6-cost development that scores per world.",
-        "Don't call Settle just to place it. Let it ride on a Settle phase someone else calls, or one you'd call anyway."
+        "Keep it when your hand has a cheap windfall world or two plus a way to use goods (a consume power or a trade bonus). Its Produce power does nothing until you own a windfall world.",
+        "Opening: Settle a windfall world first. You get a card back for settling, and the world's free good can be traded or consumed right away. After that, discard a weak card each Produce to refill it.",
+        "Settle-heavy plans gain the most. Each world you place draws a card, which offsets the cost of the next one.",
+        "Your hand pays for the refill, so use it on cards you would not play, and skip it when your hand is short."
       ],
       "combos": [
         {
-          "card": "Terraforming Robots",
-          "why": "Draws a card each time you place a world, so this free world pays you back a card."
+          "card": "Terraforming Guild",
+          "why": "Scores windfall worlds and Terraforming cards (this start world counts), draws after settling, and refills another windfall world."
         },
         {
-          "card": "Galactic Survey: SETI",
-          "why": "Scores 1 VP for every world, so a free world is worth a point at game end."
+          "card": "Galactic Engineers",
+          "why": "A second windfall refill plus a trade bonus, so two windfall worlds both make goods."
         },
         {
           "card": "Prospecting Guild",
-          "why": "Also scores 1 VP for every world in your tableau."
+          "why": "Scores every world and every Terraforming card, including this one."
         },
         {
-          "card": "Improved Logistics",
-          "why": "Lets you place this free world as your second world in the same Settle phase."
+          "card": "Tourist World",
+          "why": "Turns 2 goods into 3 VP, a good outlet once you refill two windfall worlds a round."
+        },
+        {
+          "card": "Asteroid Belt",
+          "why": "A cheap Rare windfall world that is easy to place early and refill."
         }
       ],
       "synergies": [
-        "Any card that draws after you place a world.",
-        "6-cost developments that give +1 VP per world.",
-        "Rush plans that want the tableau to fill quickly."
+        "Cheap windfall worlds of any kind, military or not.",
+        "Consume powers that take any kind of good.",
+        "Settle-focused tableaus that place many worlds."
       ],
       "skip_when": [
-        "You need cards to pay for something worth points; it's almost always the right discard.",
-        "You're behind and filling your tableau would only speed up a game you're losing."
+        "Your opening hand has no windfall worlds and no consume or trade outlet.",
+        "The other start world clearly fits your hand, for example a red military start with several cheap military worlds."
       ],
       "setup_notes": [
-        "In this app's engine the card is a placeholder: a 0-cost, 0-VP world with no powers and no START flag. It goes into the draw deck when promo cards are on and is never dealt as a start world. The printed promo start world has real powers, but the engine ignores them.",
-        "Engine vs. printed card: the printed card has a Settle draw and a Produce power. Here it has neither, so don't count on them.",
-        "Goals on: it counts as a tableau card toward Expansion Leader (first to 8 cards).",
-        "Takeovers off doesn't change anything: the card has no military or takeover role."
+        "Carries the Terraforming keyword, so it scores on Terraforming Guild and Prospecting Guild.",
+        "Takeovers off: no effect; the card has no military or takeover role."
       ],
       "sources": [
         {
-          "title": "New Worlds promo rules and card list (RulesPal)",
-          "url": "https://rulespal.com/race-for-the-galaxy-new-worlds-promo-cards/rulebook"
+          "title": "BGA forum: are there metrics for start world win statistics (one player's start-world ratings)",
+          "url": "https://forum.boardgamearena.com/viewtopic.php?t=18941"
         },
         {
-          "title": "Race for the Galaxy: New Worlds promo (BGG Store listing)",
-          "url": "https://boardgamegeekstore.com/products/race-for-the-galaxy-new-worlds-promo"
-        },
-        {
-          "title": "General RftG strategy and rules help (BGA game help), plus own analysis of the engine entry",
-          "url": "https://en.boardgamearena.com/doc/Gamehelpraceforthegalaxy"
+          "title": "Board Game Arena RftG game help (New Worlds promo start worlds list)",
+          "url": "https://en.doc.boardgamearena.com/Gamehelpraceforthegalaxy"
         }
       ]
     },
     {
       "name": "Galactic Trade Emissaries",
-      "summary": "In this engine it is a free, blank world: no points, no good, no powers. Its only jobs are to fill a tableau slot (which helps end the game sooner) and to trigger cards that reward placing worlds or score per world.",
+      "summary": "A red, non-military start world that lets you pay for non-Alien military worlds at 1 less instead of conquering them, and draws a card in every Consume phase. Flexible and card-rich; often rated the best of the six.",
       "strategies": [
-        "six-cost"
+        "start-world",
+        "military",
+        "explore"
       ],
       "how_to_play": [
-        "Usually best as payment fodder: discard it to pay for a real development or world.",
-        "Settle it for free only when you're ahead and want to push toward the 12-card game end, or when nothing better is in hand on a Settle turn.",
-        "It gets better if you own a draw-on-settle card (Terraforming Robots) or a 6-cost development that scores per world.",
-        "Don't call Settle just to place it. Let it ride on a Settle phase someone else calls, or one you'd call anyway."
+        "Keep it in most hands. It is strong with costly military worlds that you can't conquer early, since you can pay for them instead.",
+        "Opening: look for a military world worth paying for (high VP or a good power) and settle it on turns 1-3 at a discount. With 0 starting Military, paying is often your only way to get them early.",
+        "It also draws a card whenever anyone calls Consume, which adds up over the game. It's another reason to keep a goods engine running.",
+        "If you add Military later, you can choose to conquer or pay for each military world."
       ],
       "combos": [
         {
-          "card": "Terraforming Robots",
-          "why": "Draws a card each time you place a world, so this free world pays you back a card."
+          "card": "Rebel Outpost",
+          "why": "A 5-VP military world you can buy for 4 cards instead of needing 5 Military."
         },
         {
-          "card": "Galactic Survey: SETI",
-          "why": "Scores 1 VP for every world, so a free world is worth a point at game end."
+          "card": "Rebel Underground",
+          "why": "A high-VP Rebel military world that draws in Produce, affordable early by paying."
         },
         {
-          "card": "Prospecting Guild",
-          "why": "Also scores 1 VP for every world in your tableau."
+          "card": "Hive World",
+          "why": "A Gene military production world you can buy cheaply to start a goods engine."
         },
         {
-          "card": "Improved Logistics",
-          "why": "Lets you place this free world as your second world in the same Settle phase."
+          "card": "Pirate World",
+          "why": "A military Novelty windfall with a big trade bonus; pay for it and sell its good in the next Consume."
+        },
+        {
+          "card": "Rebel Alliance",
+          "why": "Has its own bigger discount for paying for Rebel military worlds, and scores Rebel cards at game end."
         }
       ],
       "synergies": [
-        "Any card that draws after you place a world.",
-        "6-cost developments that give +1 VP per world.",
-        "Rush plans that want the tableau to fill quickly."
+        "Non-Alien military worlds with high VP or strong powers.",
+        "Consume-heavy opponents or your own produce/consume engine (more Consume phases mean more free cards).",
+        "Settle discounts in general."
       ],
       "skip_when": [
-        "You need cards to pay for something worth points; it's almost always the right discard.",
-        "You're behind and filling your tableau would only speed up a game you're losing."
+        "Rarely. Pick the other start world only if it fits your hand much better, for example Abandoned Mine Squatters with several 1-2 defense Rare military worlds.",
+        "Your hand has no military worlds and no consume plan; it still draws in Consume, but its main power goes unused."
       ],
       "setup_notes": [
-        "In this app's engine the card is a placeholder: a 0-cost, 0-VP world with no powers and no START flag. It goes into the draw deck when promo cards are on and is never dealt as a start world. The printed promo start world has real powers, but the engine ignores them.",
-        "Engine vs. printed card: the printed card has a Settle discount power. Here it has none.",
-        "Goals on: it counts as a tableau card toward Expansion Leader (first to 8 cards).",
-        "Takeovers off doesn't change anything: the card has no military or takeover role."
+        "The pay-for-military power does not work on Alien military worlds.",
+        "Takeovers off: no change; it has no takeover powers, and it isn't a military world."
       ],
       "sources": [
         {
-          "title": "New Worlds promo rules and card list (RulesPal)",
-          "url": "https://rulespal.com/race-for-the-galaxy-new-worlds-promo-cards/rulebook"
+          "title": "BGA forum: are there metrics for start world win statistics (one player's start-world ratings)",
+          "url": "https://forum.boardgamearena.com/viewtopic.php?t=18941"
         },
         {
-          "title": "Race for the Galaxy: New Worlds promo (BGG Store listing)",
+          "title": "Board Game Arena RftG game help (New Worlds promo start worlds list)",
+          "url": "https://en.doc.boardgamearena.com/Gamehelpraceforthegalaxy"
+        },
+        {
+          "title": "BGG Store: New Worlds promo (six start worlds, dealt with the RvI start-world rule)",
           "url": "https://boardgamegeekstore.com/products/race-for-the-galaxy-new-worlds-promo"
-        },
-        {
-          "title": "General RftG strategy and rules help (BGA game help), plus own analysis of the engine entry",
-          "url": "https://en.boardgamearena.com/doc/Gamehelpraceforthegalaxy"
         }
       ]
     },
     {
       "name": "Industrial Robots",
-      "summary": "In this engine it is a free, blank world: no points, no good, no powers. Its only jobs are to fill a tableau slot (which helps end the game sooner) and to trigger cards that reward placing worlds or score per world.",
+      "summary": "A blue start world that draws a card after you place a development and draws a card every Produce phase. It is a steady card engine for a Develop-focused tableau.",
       "strategies": [
+        "start-world",
+        "develop",
         "six-cost"
       ],
       "how_to_play": [
-        "Usually best as payment fodder: discard it to pay for a real development or world.",
-        "Settle it for free only when you're ahead and want to push toward the 12-card game end, or when nothing better is in hand on a Settle turn.",
-        "It gets better if you own a draw-on-settle card (Terraforming Robots) or a 6-cost development that scores per world.",
-        "Don't call Settle just to place it. Let it ride on a Settle phase someone else calls, or one you'd call anyway."
+        "Keep it when your hand has cheap developments and a 6-cost development to aim for. Every development you play draws a card, so a Develop rush snowballs.",
+        "Opening: develop on turns 1-2 with cheap developments (cost reducers and draw powers first), then build toward a 6-cost development.",
+        "The Produce draw comes whenever anyone calls Produce, so you gain cards even without a goods engine. Watch for opponents calling Produce.",
+        "It plays like Galactic Developers: a slow but steady snowball, not a fast start."
       ],
       "combos": [
         {
-          "card": "Terraforming Robots",
-          "why": "Draws a card each time you place a world, so this free world pays you back a card."
+          "card": "Investment Credits",
+          "why": "Cheap Develop discount; playing it also draws a card here."
         },
         {
-          "card": "Galactic Survey: SETI",
-          "why": "Scores 1 VP for every world, so a free world is worth a point at game end."
+          "card": "Public Works",
+          "why": "Stacks a second draw after each development."
         },
         {
-          "card": "Prospecting Guild",
-          "why": "Also scores 1 VP for every world in your tableau."
+          "card": "Interstellar Bank",
+          "why": "Another Develop-phase draw that keeps your hand full for 6-cost developments."
         },
         {
-          "card": "Improved Logistics",
-          "why": "Lets you place this free world as your second world in the same Settle phase."
+          "card": "Galactic Federation",
+          "why": "6-cost payoff that cuts Develop costs and scores developments."
+        },
+        {
+          "card": "Replicant Robots",
+          "why": "Settle discount so the worlds you need are cheap while you focus on developing."
         }
       ],
       "synergies": [
-        "Any card that draws after you place a world.",
-        "6-cost developments that give +1 VP per world.",
-        "Rush plans that want the tableau to fill quickly."
+        "Cheap developments, especially Develop discounts and draw powers.",
+        "6-cost developments that score developments.",
+        "Any plan where opponents call Produce often."
       ],
       "skip_when": [
-        "You need cards to pay for something worth points; it's almost always the right discard.",
-        "You're behind and filling your tableau would only speed up a game you're losing."
+        "Your hand is mostly worlds and military; a red start world gets more from it.",
+        "The red option is Galactic Trade Emissaries or Star Nomad Raiders with a hand that suits it."
       ],
       "setup_notes": [
-        "In this app's engine the card is a placeholder: a 0-cost, 0-VP world with no powers and no START flag. It goes into the draw deck when promo cards are on and is never dealt as a start world. The printed promo start world has real powers, but the engine ignores them.",
-        "Goals on: it counts as a tableau card toward Expansion Leader (first to 8 cards).",
-        "Takeovers off doesn't change anything: the card has no military or takeover role."
+        "Takeovers off: no effect; the card has no military role."
       ],
       "sources": [
         {
-          "title": "New Worlds promo rules and card list (RulesPal)",
-          "url": "https://rulespal.com/race-for-the-galaxy-new-worlds-promo-cards/rulebook"
+          "title": "BGA forum: are there metrics for start world win statistics (one player's start-world ratings)",
+          "url": "https://forum.boardgamearena.com/viewtopic.php?t=18941"
         },
         {
-          "title": "Race for the Galaxy: New Worlds promo (BGG Store listing)",
-          "url": "https://boardgamegeekstore.com/products/race-for-the-galaxy-new-worlds-promo"
-        },
-        {
-          "title": "General RftG strategy and rules help (BGA game help), plus own analysis of the engine entry",
-          "url": "https://en.boardgamearena.com/doc/Gamehelpraceforthegalaxy"
+          "title": "Board Game Arena RftG game help (New Worlds promo start worlds list)",
+          "url": "https://en.doc.boardgamearena.com/Gamehelpraceforthegalaxy"
         }
       ]
     },
     {
       "name": "Star Nomad Raiders",
-      "summary": "In this engine it is a free, blank world: no points, no good, no powers. Its only jobs are to fill a tableau slot (which helps end the game sooner) and to trigger cards that reward placing worlds or score per world.",
+      "summary": "A red military start world with +1 Military and +2 cards on any good you trade. It turns early windfall goods into big hands, a strong start for an early-cards plan.",
       "strategies": [
-        "six-cost"
+        "start-world",
+        "military",
+        "trade"
       ],
       "how_to_play": [
-        "Usually best as payment fodder: discard it to pay for a real development or world.",
-        "Settle it for free only when you're ahead and want to push toward the 12-card game end, or when nothing better is in hand on a Settle turn.",
-        "It gets better if you own a draw-on-settle card (Terraforming Robots) or a 6-cost development that scores per world.",
-        "Don't call Settle just to place it. Let it ride on a Settle phase someone else calls, or one you'd call anyway."
+        "Keep it when your hand has a cheap windfall or production world, especially a military one the +1 Military can take on turn 1.",
+        "Opening: settle a goods world, then call Consume: Trade. Even a 2-value Novelty good sells for 4 cards, which funds your next big play.",
+        "It has no good of its own, so the first goal is one or two goods worlds. After that, trade whenever cards matter more than VP.",
+        "Late game, switch to consuming for VP if you have consume powers; the trade bonus is mainly an early engine."
       ],
       "combos": [
         {
-          "card": "Terraforming Robots",
-          "why": "Draws a card each time you place a world, so this free world pays you back a card."
+          "card": "Former Penal Colony",
+          "why": "A 2-defense military Novelty windfall: this +1 plus one more Military takes it, and its good sells for 4 cards."
         },
         {
-          "card": "Galactic Survey: SETI",
-          "why": "Scores 1 VP for every world, so a free world is worth a point at game end."
+          "card": "Pirate World",
+          "why": "Its own trade bonus stacks with this one for a huge hand from a single good."
         },
         {
-          "card": "Prospecting Guild",
-          "why": "Also scores 1 VP for every world in your tableau."
+          "card": "Smuggling Lair",
+          "why": "A 1-defense Rare military windfall world: conquer it turn 1 and trade the good."
         },
         {
-          "card": "Improved Logistics",
-          "why": "Lets you place this free world as your second world in the same Settle phase."
+          "card": "Galactic Engineers",
+          "why": "Adds to every trade and refills a windfall world each Produce, so you keep trading."
+        },
+        {
+          "card": "Space Marines",
+          "why": "Cheap +2 Military, reaching 3-defense windfall worlds early."
         }
       ],
       "synergies": [
-        "Any card that draws after you place a world.",
-        "6-cost developments that give +1 VP per world.",
-        "Rush plans that want the tableau to fill quickly."
+        "Low-defense military windfall worlds.",
+        "Trade bonuses and windfall-refill powers.",
+        "Military 6-cost developments once the hand is full."
       ],
       "skip_when": [
-        "You need cards to pay for something worth points; it's almost always the right discard.",
-        "You're behind and filling your tableau would only speed up a game you're losing."
+        "Your hand has no goods worlds at all and the blue start world gives a clearer plan.",
+        "Galactic Trade Emissaries is the other option and your hand has expensive military worlds to pay for."
       ],
       "setup_notes": [
-        "In this app's engine the card is a placeholder: a 0-cost, 0-VP world with no powers and no START flag. It goes into the draw deck when promo cards are on and is never dealt as a start world. The printed promo start world has real powers, but the engine ignores them.",
-        "Engine vs. printed card: despite the name, this engine entry has no MILITARY flag and no military power.",
-        "Goals on: it counts as a tableau card toward Expansion Leader (first to 8 cards).",
-        "Takeovers off doesn't change anything: the card has no military or takeover role."
+        "Goals on: the +1 Military counts toward the military goal.",
+        "Takeovers off: no change; it has no takeover powers."
       ],
       "sources": [
         {
-          "title": "New Worlds promo rules and card list (RulesPal)",
-          "url": "https://rulespal.com/race-for-the-galaxy-new-worlds-promo-cards/rulebook"
+          "title": "BGA forum: are there metrics for start world win statistics (one player's start-world ratings)",
+          "url": "https://forum.boardgamearena.com/viewtopic.php?t=18941"
         },
         {
-          "title": "Race for the Galaxy: New Worlds promo (BGG Store listing)",
-          "url": "https://boardgamegeekstore.com/products/race-for-the-galaxy-new-worlds-promo"
+          "title": "Board Game Arena RftG game help (New Worlds promo start worlds list)",
+          "url": "https://en.doc.boardgamearena.com/Gamehelpraceforthegalaxy"
         },
         {
-          "title": "General RftG strategy and rules help (BGA game help), plus own analysis of the engine entry",
-          "url": "https://en.boardgamearena.com/doc/Gamehelpraceforthegalaxy"
+          "title": "General RftG strategy tips (boardgaming.com)",
+          "url": "https://boardgaming.com/gametips/race-for-the-galaxy"
         }
       ]
     }

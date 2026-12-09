@@ -166,6 +166,48 @@ fn scripted_games_all_expansions() {
     });
 }
 
+/// With promo cards on, the six "New Worlds" promo start worlds are dealt as
+/// start worlds (and played through without errors).
+#[test]
+fn promo_start_worlds_are_dealt() {
+    big_stack(|| {
+        let lib = rftg_core::library();
+        let promo: std::collections::HashSet<i32> = (0..lib.designs.len() as i32)
+            .filter(|&d| lib.designs[d as usize].flags & FLAG_PROMO != 0)
+            .collect();
+        assert_eq!(promo.len(), 6);
+        for &d in &promo {
+            assert!(lib.designs[d as usize].flags & FLAG_START != 0);
+        }
+        let mut seen = std::collections::HashSet::new();
+        for seed in 0..30u32 {
+            let setup = GameSetup {
+                players: 4,
+                expansion: 2,
+                disable_takeovers: true,
+                promo: true,
+                seed: 500 + seed,
+                ..Default::default()
+            };
+            let mut g = setup.make_game();
+            let mut ctl = Scripted {
+                rng: Rng(seed as u64),
+                stats: Stats::default(),
+                rotations: 0,
+            };
+            run_engine(&mut g, &mut ctl);
+            check_final(&g);
+            for i in 0..g.num_players as usize {
+                let d = g.deck[g.p[i].start as usize].d as i32;
+                if promo.contains(&d) {
+                    seen.insert(d);
+                }
+            }
+        }
+        assert_eq!(seen, promo, "every promo start world should be kept by someone");
+    });
+}
+
 #[test]
 fn scripted_campaign_games() {
     big_stack(|| {
