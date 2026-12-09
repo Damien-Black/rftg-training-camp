@@ -8,7 +8,7 @@ use rftg_core::consts::*;
 use rftg_core::library;
 
 use super::{CARD_RATIO, RftgApp, replay_ui::design_of};
-use crate::coach::{self, power_text};
+use crate::coach::{self, power_text, stats};
 use crate::images::ImageKey;
 
 const IMAGE_W: f32 = 260.0;
@@ -45,7 +45,11 @@ impl RftgApp {
                 .iter()
                 .filter_map(|n| design_of(&mut self.design_cache, n))
                 .collect();
-            return CoachContext { yours, expansion, takeovers_off };
+            return CoachContext {
+                yours,
+                expansion,
+                takeovers_off,
+            };
         }
         if let Some(g) = &self.game {
             let me = Self::human_seat(g);
@@ -72,7 +76,9 @@ impl RftgApp {
 
     /// Draws the coach modal if a card was right-clicked.
     pub(super) fn coach_ui(&mut self, ctx: &egui::Context) {
-        let Some(design) = self.coach_card else { return };
+        let Some(design) = self.coach_card else {
+            return;
+        };
         let cx = self.coach_context();
         let mut next = Some(design);
         let resp = egui::Modal::new(egui::Id::new("coach")).show(ctx, |ui| {
@@ -101,7 +107,13 @@ impl RftgApp {
     }
 
     /// The modal's content; returns a combo card the user clicked.
-    fn coach_body(&mut self, ui: &mut Ui, design: usize, cx: &CoachContext, h: f32) -> Option<usize> {
+    fn coach_body(
+        &mut self,
+        ui: &mut Ui,
+        design: usize,
+        cx: &CoachContext,
+        h: f32,
+    ) -> Option<usize> {
         let d = &library().designs[design];
         let mut jump = None;
         ui.horizontal(|ui| {
@@ -116,7 +128,10 @@ impl RftgApp {
                 let ctx = ui.ctx().clone();
                 match self.texture(&ctx, ImageKey::Card(design), true) {
                     Some(id) => {
-                        ui.add(egui::Image::new((id, Vec2::new(IMAGE_W, IMAGE_W * CARD_RATIO))));
+                        ui.add(egui::Image::new((
+                            id,
+                            Vec2::new(IMAGE_W, IMAGE_W * CARD_RATIO),
+                        )));
                     }
                     None => {
                         ui.weak("(no card image)");
@@ -132,14 +147,17 @@ impl RftgApp {
             ui.separator();
             // Right: rules and notes.
             ui.vertical(|ui| {
-                ScrollArea::vertical().max_height(h).auto_shrink([false, true]).show(ui, |ui| {
-                    ui.vertical(|ui| {
-                        ui.set_max_width(ui.available_width());
-                        self.rules_section(ui, design, cx);
-                        ui.add_space(10.0);
-                        jump = self.notes_section(ui, design, cx);
+                ScrollArea::vertical()
+                    .max_height(h)
+                    .auto_shrink([false, true])
+                    .show(ui, |ui| {
+                        ui.vertical(|ui| {
+                            ui.set_max_width(ui.available_width());
+                            self.rules_section(ui, design, cx);
+                            ui.add_space(10.0);
+                            jump = self.notes_section(ui, design, cx);
+                        });
                     });
-                });
             });
         });
         jump
@@ -152,17 +170,22 @@ impl RftgApp {
         if lines.is_empty() {
             ui.label("No special powers.");
         }
-        egui::Grid::new("coach_powers").num_columns(2).spacing([12.0, 4.0]).show(ui, |ui| {
-            for l in &lines {
-                ui.label(RichText::new(power_text::phase_name(l.phase)).strong());
-                let mut t = RichText::new(&l.text);
-                if l.takeover && cx.takeovers_off {
-                    t = RichText::new(format!("{} (takeovers are off)", l.text)).weak().strikethrough();
+        egui::Grid::new("coach_powers")
+            .num_columns(2)
+            .spacing([12.0, 4.0])
+            .show(ui, |ui| {
+                for l in &lines {
+                    ui.label(RichText::new(power_text::phase_name(l.phase)).strong());
+                    let mut t = RichText::new(&l.text);
+                    if l.takeover && cx.takeovers_off {
+                        t = RichText::new(format!("{} (takeovers are off)", l.text))
+                            .weak()
+                            .strikethrough();
+                    }
+                    ui.add(egui::Label::new(t).wrap());
+                    ui.end_row();
                 }
-                ui.add(egui::Label::new(t).wrap());
-                ui.end_row();
-            }
-        });
+            });
         for n in power_text::flag_notes(d) {
             ui.label(n);
         }
@@ -178,7 +201,11 @@ impl RftgApp {
         ui.horizontal(|ui| {
             section(ui, "Coach notes");
             for s in &n.strategies {
-                ui.label(RichText::new(s).small().background_color(ui.visuals().faint_bg_color));
+                ui.label(
+                    RichText::new(s)
+                        .small()
+                        .background_color(ui.visuals().faint_bg_color),
+                );
             }
         });
         ui.add(egui::Label::new(RichText::new(&n.summary).italics()).wrap());
@@ -194,44 +221,13 @@ impl RftgApp {
                 let have = cx.yours.contains(&cd);
                 let in_deck = coach::copies_at(&library().designs[cd], cx.expansion) > 0;
                 ui.horizontal(|ui| {
-                    let ctx = ui.ctx().clone();
-                    let thumb = self.texture(&ctx, ImageKey::Card(cd), false);
-                    let full = self.texture(&ctx, ImageKey::Card(cd), true);
-                    let resp = match thumb {
-                        Some(id) => ui.add(
-                            egui::Image::new((id, Vec2::new(COMBO_W, COMBO_W * CARD_RATIO)))
-                                .sense(egui::Sense::click()),
-                        ),
-                        None => ui.add(egui::Button::new(&c.card)),
-                    };
-                    let resp = resp.on_hover_ui(|ui| match full {
-                        Some(id) => {
-                            ui.add(egui::Image::new((id, Vec2::new(300.0, 300.0 * CARD_RATIO))));
-                        }
-                        None => {
-                            ui.label(&c.card);
-                        }
-                    });
-                    if resp.clicked() {
+                    if self.card_thumb(ui, cd) {
                         jump = Some(cd);
                     }
                     ui.vertical(|ui| {
-                        let mut name = RichText::new(&c.card).strong();
-                        if have {
-                            name = RichText::new(format!("★ {}", c.card)).strong().color(HIGHLIGHT);
-                        } else if !in_deck {
-                            name = name.weak();
+                        if card_link(ui, &c.card, have, in_deck) {
+                            jump = Some(cd);
                         }
-                        ui.horizontal(|ui| {
-                            if ui.link(name).clicked() {
-                                jump = Some(cd);
-                            }
-                            if have {
-                                ui.label(RichText::new("you have it").small().color(HIGHLIGHT));
-                            } else if !in_deck {
-                                ui.weak("(not in this game's deck)");
-                            }
-                        });
                         ui.add(egui::Label::new(&c.why).wrap());
                     });
                 });
@@ -239,11 +235,19 @@ impl RftgApp {
         }
         bullets(ui, "Works well with", &n.synergies);
         bullets(ui, "Skip it when", &n.skip_when);
-        bullets(ui, "Notes for your usual setup (Rebel vs Imperium, takeovers off)", &n.setup_notes);
+        bullets(
+            ui,
+            "Notes for your usual setup (Rebel vs Imperium, takeovers off)",
+            &n.setup_notes,
+        );
+
+        if let Some(d) = self.stats_section(ui, design, cx) {
+            jump = Some(d);
+        }
 
         if let Some(c) = &n.caveat {
             ui.add_space(6.0);
-            ui.add(egui::Label::new(RichText::new(format!("ⓘ {c}")).small().weak()).wrap());
+            ui.add(egui::Label::new(RichText::new(format!("Note: {c}")).small().weak()).wrap());
         }
         if !n.sources.is_empty() {
             ui.add_space(6.0);
@@ -254,6 +258,148 @@ impl RftgApp {
         }
         jump
     }
+
+    /// Small clickable card image with a full-size hover; true if clicked.
+    fn card_thumb(&mut self, ui: &mut Ui, design: usize) -> bool {
+        let ctx = ui.ctx().clone();
+        let name = &library().designs[design].name;
+        let thumb = self.texture(&ctx, ImageKey::Card(design), false);
+        let full = self.texture(&ctx, ImageKey::Card(design), true);
+        let resp = match thumb {
+            Some(id) => ui.add(
+                egui::Image::new((id, Vec2::new(COMBO_W, COMBO_W * CARD_RATIO)))
+                    .sense(egui::Sense::click()),
+            ),
+            None => ui.add(egui::Button::new(name)),
+        };
+        resp.on_hover_ui(|ui| match full {
+            Some(id) => {
+                ui.add(egui::Image::new((id, Vec2::new(300.0, 300.0 * CARD_RATIO))));
+            }
+            None => {
+                ui.label(name);
+            }
+        })
+        .clicked()
+    }
+
+    /// Win rates from online games; returns a partner card the user clicked.
+    fn stats_section(&mut self, ui: &mut Ui, design: usize, cx: &CoachContext) -> Option<usize> {
+        let s = stats::stats()?;
+        let e = s.entry(design)?;
+        let mut jump = None;
+        let pct = |x: f32| format!("{:.0}%", x * 100.0);
+        ui.add_space(6.0);
+        ui.label(RichText::new(format!("In {} online games", thousands(s.file.games))).strong());
+        let kind = if e.start_world {
+            "start worlds"
+        } else {
+            "cards"
+        };
+        ui.add(
+            egui::Label::new(format!(
+                "Its owner won {} of {} games (chance alone: {}). Allowing for how good those \
+                 players were, it is {}: {:.2}× their usual wins, #{} of {} {kind}.",
+                pct(e.stats.win_rate),
+                thousands(e.stats.tableaux),
+                pct(e.stats.expected),
+                stats::verdict(e.stats.skill_adjusted),
+                e.stats.skill_adjusted,
+                e.rank,
+                e.of,
+            ))
+            .wrap(),
+        );
+        if !e.partners.is_empty() {
+            ui.add_space(4.0);
+            ui.label("Won more together than either card alone explains:");
+            let cell_w = 240.0;
+            let cols = ((ui.available_width() / cell_w) as usize).max(1);
+            for row in e.partners.chunks(cols) {
+                ui.horizontal(|ui| {
+                    for &(pd, p) in row {
+                        let have = cx.yours.contains(&pd);
+                        let in_deck = coach::copies_at(&library().designs[pd], cx.expansion) > 0;
+                        ui.allocate_ui(Vec2::new(cell_w - 8.0, COMBO_W * CARD_RATIO), |ui| {
+                            ui.set_min_width(cell_w - 8.0);
+                            ui.horizontal_top(|ui| {
+                                if self.card_thumb(ui, pd) {
+                                    jump = Some(pd);
+                                }
+                                ui.vertical(|ui| {
+                                    ui.set_max_width(cell_w - COMBO_W - 24.0);
+                                    if card_link(ui, &p.card, have, in_deck) {
+                                        jump = Some(pd);
+                                    }
+                                    ui.add(
+                                        egui::Label::new(
+                                            RichText::new(format!(
+                                                "{} wins with both, {} with this card alone ({} games)",
+                                                pct(p.win_rate),
+                                                pct(p.without),
+                                                thousands(p.together)
+                                            ))
+                                            .small(),
+                                        )
+                                        .wrap(),
+                                    );
+                                });
+                            });
+                        });
+                    }
+                });
+            }
+        }
+        let players = s.file.players_by_count.get("2").copied().unwrap_or(0) as f32
+            / s.file.games.max(1) as f32;
+        ui.add(
+            egui::Label::new(
+                RichText::new(format!(
+                    "Note: Rebel vs Imperium games on Keldon's and the Flex servers, 2009–2012 ({} two-player), \
+                     from RFTGStats. Winners play more cards, so cards that come out late look stronger \
+                     than they are; the records don't say whether takeovers were on. A hint, not a verdict.",
+                    pct(players)
+                ))
+                .small()
+                .weak(),
+            )
+            .wrap(),
+        );
+        jump
+    }
+}
+
+/// A card name as a link, starred and green if you have it, dimmed if it isn't
+/// in this game's deck; true if clicked.
+fn card_link(ui: &mut Ui, name: &str, have: bool, in_deck: bool) -> bool {
+    let mut text = RichText::new(name).strong();
+    if have {
+        text = RichText::new(format!("★ {name}")).strong().color(HIGHLIGHT);
+    } else if !in_deck {
+        text = text.weak();
+    }
+    ui.horizontal_wrapped(|ui| {
+        let clicked = ui.link(text).clicked();
+        if have {
+            ui.label(RichText::new("you have it").small().color(HIGHLIGHT));
+        } else if !in_deck {
+            ui.weak("(not in this game's deck)");
+        }
+        clicked
+    })
+    .inner
+}
+
+fn thousands(n: u32) -> String {
+    let s = n.to_string();
+    let mut out = String::new();
+    for (i, c) in s.chars().enumerate() {
+        if i > 0 && (s.len() - i).is_multiple_of(3) {
+            out.push(',');
+        }
+        out.push(c);
+    }
+    out
 }
 
 fn section(ui: &mut Ui, title: &str) {

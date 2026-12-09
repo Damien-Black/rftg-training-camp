@@ -266,7 +266,10 @@ fn promo_game_round_trips_through_file_and_analysis() {
 
             let out = analyze(&rec, &net_dirs(), &Progress::default()).expect("analysis");
             let info = out.analysis.as_ref().expect("analysis info");
-            assert!(info.done && !info.partial, "seed {seed}: analysis incomplete");
+            assert!(
+                info.done && !info.partial,
+                "seed {seed}: analysis incomplete"
+            );
         }
     });
 }

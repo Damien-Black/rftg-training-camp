@@ -6,6 +6,7 @@
 //! how they were produced.
 
 pub mod power_text;
+pub mod stats;
 
 use std::collections::HashMap;
 use std::sync::OnceLock;
@@ -17,8 +18,14 @@ use serde::Deserialize;
 const FILES: &[(&str, &str)] = &[
     ("promo", include_str!("../../data/coach/promo.json")),
     ("base", include_str!("../../data/coach/base.json")),
-    ("gathering-storm", include_str!("../../data/coach/gathering-storm.json")),
-    ("rebel-vs-imperium", include_str!("../../data/coach/rebel-vs-imperium.json")),
+    (
+        "gathering-storm",
+        include_str!("../../data/coach/gathering-storm.json"),
+    ),
+    (
+        "rebel-vs-imperium",
+        include_str!("../../data/coach/rebel-vs-imperium.json"),
+    ),
 ];
 
 /// `cards.txt` section headers that start each card set.
@@ -125,7 +132,9 @@ pub fn copies_at(d: &Design, expansion: i32) -> i32 {
 pub fn find_design(name: &str, set: Option<&str>, expansion: i32) -> Option<usize> {
     let designs = &library().designs;
     let sets = design_sets();
-    let hits: Vec<usize> = (0..designs.len()).filter(|&i| designs[i].name == name).collect();
+    let hits: Vec<usize> = (0..designs.len())
+        .filter(|&i| designs[i].name == name)
+        .collect();
     if let Some(&i) = set.and_then(|s| hits.iter().find(|&&i| sets.get(i) == Some(&s))) {
         return Some(i);
     }
@@ -239,7 +248,10 @@ mod tests {
     fn only_rvi_goals_are_mentioned() {
         let rvi: Vec<&str> = rftg_core::cards::GOAL_NAME[..=GOAL_FIRST_8_ACTIVE as usize]
             .iter()
-            .chain(&rftg_core::cards::GOAL_NAME[GOAL_MOST_MILITARY as usize..=GOAL_MOST_REBEL as usize])
+            .chain(
+                &rftg_core::cards::GOAL_NAME
+                    [GOAL_MOST_MILITARY as usize..=GOAL_MOST_REBEL as usize],
+            )
             .copied()
             .collect();
         let other: Vec<&str> = rftg_core::cards::GOAL_NAME
@@ -249,7 +261,10 @@ mod tests {
             .collect();
         for (set, json) in FILES {
             for g in &other {
-                assert!(!json.contains(g), "{set}.json mentions {g}, which isn't an RvI goal");
+                assert!(
+                    !json.contains(g),
+                    "{set}.json mentions {g}, which isn't an RvI goal"
+                );
             }
         }
     }

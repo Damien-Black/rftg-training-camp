@@ -2397,7 +2397,7 @@
         "An opponent is clearly collecting the brown worlds."
       ],
       "setup_notes": [
-        "Counts toward the Galactic Status goal (first 6-cost development)."
+        "Counts toward the Galactic Status goal (first 6-cost development with a variable score)."
       ],
       "sources": [
         {
@@ -2458,7 +2458,7 @@
         "You have no blue worlds or start world support and another 6-cost fits your tableau better."
       ],
       "setup_notes": [
-        "Counts toward the Galactic Status goal (first 6-cost development)."
+        "Counts toward the Galactic Status goal (first 6-cost development with a variable score)."
       ],
       "sources": [
         {
@@ -2581,7 +2581,7 @@
         "A color-specific 6-cost would score far more for your worlds."
       ],
       "setup_notes": [
-        "Counts toward the Galactic Status goal (first 6-cost) and adds an Explore power for Research Leader."
+        "Counts toward the Galactic Status goal (first 6-cost development with a variable score) and adds an Explore power for Research Leader."
       ],
       "sources": [
         {
@@ -2639,7 +2639,7 @@
         "The game is one or two rounds from ending and you lack developments to play after it."
       ],
       "setup_notes": [
-        "With goals on, it advances Greatest Infrastructure (most developments) and can grab Galactic Status (first 6-cost development).",
+        "With goals on, it advances Greatest Infrastructure (most developments) and can grab Galactic Status (first 6-cost development with a variable score).",
         "Some players consider it overpowered in 2-player Rebel vs Imperium; prioritize it when a develop plan is open."
       ],
       "sources": [
@@ -3898,7 +3898,7 @@
         "You are on a peaceful produce-consume plan and another 6-cost development fits your tableau better."
       ],
       "setup_notes": [
-        "As a 6-cost development it can claim the Galactic Status goal (first 6-cost development) when goals are on.",
+        "As a 6-cost development it can claim the Galactic Status goal (first 6-cost development with a variable score) when goals are on.",
         "Its military also pushes you toward Greatest Military (most military, minimum 6)."
       ],
       "sources": [
@@ -4408,7 +4408,7 @@
       ],
       "setup_notes": [
         "Engine scoring: trade powers do not count toward this card; only Phase IV consume powers do.",
-        "Holds the Galactic Status goal for whoever first puts out a 6-cost development."
+        "As a 6-cost development with a variable score, it claims the Galactic Status goal if it is out and nobody has one yet."
       ],
       "sources": [
         {
@@ -4800,7 +4800,7 @@
         "You have none of the named cards and little consume power."
       ],
       "setup_notes": [
-        "Holds the Galactic Status goal for whoever first puts out a 6-cost development."
+        "As a 6-cost development with a variable score, it claims the Galactic Status goal if it is out and nobody has one yet."
       ],
       "sources": [
         {

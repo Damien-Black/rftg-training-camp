@@ -32,8 +32,9 @@ pub fn card_lines(d: &Design) -> Vec<PowerLine> {
     if d.bonuses.len() > 1 {
         out.push(PowerLine {
             phase: -1,
-            text: "Each card in your tableau scores once, for the first line below that it matches."
-                .into(),
+            text:
+                "Each card in your tableau scores once, for the first line below that it matches."
+                    .into(),
             takeover: false,
         });
     }
@@ -122,7 +123,10 @@ pub fn flag_notes(d: &Design) -> Vec<String> {
         v.push("Blue start world (dealt to one of the players at setup).".into());
     }
     if d.flags & FLAG_STARTHAND_3 != 0 {
-        v.push("Start with 3 fewer cards to choose from… see setup: your starting hand is 3 cards.".into());
+        v.push(
+            "Start with 3 fewer cards to choose from… see setup: your starting hand is 3 cards."
+                .into(),
+        );
     }
     if d.flags & FLAG_START_SAVE != 0 {
         v.push("At setup, save one card under this world; take it later.".into());
@@ -154,9 +158,7 @@ pub fn flag_notes(d: &Design) -> Vec<String> {
 /// Whether a power only does anything with takeovers enabled.
 pub fn is_takeover_power(p: &Power) -> bool {
     p.phase == PHASE_SETTLE
-        && p.code
-            & (P3_TAKEOVER_MASK | P3_DESTROY | P3_TAKEOVER_DEFENSE | P3_PREVENT_TAKEOVER)
-            != 0
+        && p.code & (P3_TAKEOVER_MASK | P3_DESTROY | P3_TAKEOVER_DEFENSE | P3_PREVENT_TAKEOVER) != 0
 }
 
 fn good_name(g: i32) -> &'static str {
@@ -171,7 +173,11 @@ fn good_name(g: i32) -> &'static str {
 }
 
 fn article(word: &str) -> &'static str {
-    if word.starts_with(['A', 'E', 'I', 'O', 'U']) { "an" } else { "a" }
+    if word.starts_with(['A', 'E', 'I', 'O', 'U']) {
+        "an"
+    } else {
+        "a"
+    }
 }
 
 fn cards(n: i32) -> String {
@@ -183,7 +189,11 @@ fn cards(n: i32) -> String {
 }
 
 fn signed(n: i32) -> String {
-    if n >= 0 { format!("+{n}") } else { format!("−{}", -n) }
+    if n >= 0 {
+        format!("+{n}")
+    } else {
+        format!("−{}", -n)
+    }
 }
 
 fn times_suffix(times: i32) -> String {
@@ -230,13 +240,22 @@ fn raw_power(p: &Power) -> String {
         .filter(|b| p.code & (1u64 << b) != 0)
         .map(|b| names.get(b).copied().unwrap_or("?"))
         .collect();
-    format!("[{}] {} (value {}, times {})", phase_name(p.phase), codes.join(" | "), p.value, p.times)
+    format!(
+        "[{}] {} (value {}, times {})",
+        phase_name(p.phase),
+        codes.join(" | "),
+        p.value,
+        p.times
+    )
 }
 
 fn explore(code: &mut u64, p: &Power) -> Option<String> {
     let v = p.value;
     if take(code, P1_DRAW | P1_PER_REBEL_MILITARY) {
-        return Some(format!("Draw {} more per Rebel military world you have.", cards(v)));
+        return Some(format!(
+            "Draw {} more per Rebel military world you have.",
+            cards(v)
+        ));
     }
     if take(code, P1_DRAW) {
         return Some(format!("Draw {} more when exploring.", cards(v)));
@@ -246,12 +265,13 @@ fn explore(code: &mut u64, p: &Power) -> Option<String> {
     }
     if take(code, P1_DISCARD_ANY) {
         return Some(
-            "Add the explored cards to your hand first, then discard from your whole hand."
-                .into(),
+            "Add the explored cards to your hand first, then discard from your whole hand.".into(),
         );
     }
     if take(code, P1_DISCARD_PRESTIGE) {
-        return Some(format!("You may discard a card from hand to gain {v} prestige."));
+        return Some(format!(
+            "You may discard a card from hand to gain {v} prestige."
+        ));
     }
     if take(code, P1_ORB_MOVEMENT) {
         return Some(format!("Orb game: +{v} movement."));
@@ -270,7 +290,9 @@ fn develop(code: &mut u64, p: &Power) -> Option<String> {
     } else if take(code, P2_EXPLORE) {
         format!("Draw {}, then discard 1.", cards(v))
     } else if take(code, P2_DISCARD_REDUCE) {
-        format!("You may discard this card from your tableau to reduce a development's cost by {v}.")
+        format!(
+            "You may discard this card from your tableau to reduce a development's cost by {v}."
+        )
     } else if take(code, P2_SAVE_COST) {
         "Save one card you pay with under this card.".into()
     } else if take(code, P2_PRESTIGE_REBEL) {
@@ -339,7 +361,10 @@ fn settle(code: &mut u64, p: &Power) -> Option<String> {
         } else if take(code, P3_PER_MILITARY) {
             what = format!("{} Military per military world you have", signed(v));
         } else if take(code, P3_PER_CHROMO) {
-            what = format!("{} Military per Uplift (chromosome) world you have", signed(v));
+            what = format!(
+                "{} Military per Uplift (chromosome) world you have",
+                signed(v)
+            );
         } else if take(code, P3_PER_IMPERIUM) {
             what = format!("{} Military per Imperium card you have", signed(v));
         } else if take(code, P3_PER_REBEL_MILITARY) {
@@ -393,7 +418,11 @@ fn settle(code: &mut u64, p: &Power) -> Option<String> {
         let discard = take(code, P3_DISCARD);
         let mut s = format!(
             "{}conquer a non-military world with Military instead of paying ({} Military).",
-            if discard { "Discard this card from your tableau to " } else { "You may " },
+            if discard {
+                "Discard this card from your tableau to "
+            } else {
+                "You may "
+            },
             signed(v)
         );
         if take(code, P3_NO_TAKEOVER) {
@@ -434,7 +463,9 @@ fn settle(code: &mut u64, p: &Power) -> Option<String> {
         return Some(format!("Paying for military worlds costs {v} less."));
     }
     if take(code, P3_PAY_PRESTIGE) {
-        return Some(format!("Gain {v} prestige when you pay for a military world."));
+        return Some(format!(
+            "Gain {v} prestige when you pay for a military world."
+        ));
     }
 
     // Takeovers.
@@ -458,7 +489,10 @@ fn settle(code: &mut u64, p: &Power) -> Option<String> {
             s = format!("{verb} {what} ({} Military).", signed(v));
         }
         if discard {
-            s = format!("Discard this card from your tableau to {}", s[..1].to_lowercase() + &s[1..]);
+            s = format!(
+                "Discard this card from your tableau to {}",
+                s[..1].to_lowercase() + &s[1..]
+            );
         }
         return Some(s);
     }
@@ -514,7 +548,9 @@ fn consume(code: &mut u64, p: &Power) -> Option<String> {
         }
     }
     if take(code, P4_TRADE_GENE | P4_TRADE_BONUS_CHROMO) {
-        return Some("Trade: +1 card per Uplift (chromosome) world you have for a Genes good.".into());
+        return Some(
+            "Trade: +1 card per Uplift (chromosome) world you have for a Genes good.".into(),
+        );
     }
     if take(code, P4_TRADE_GENE) {
         return Some(format!("Trade: +{} for a Genes good.", cards(v)));
@@ -603,11 +639,17 @@ fn consume(code: &mut u64, p: &Power) -> Option<String> {
         ));
     }
     if take(code, P4_CONSUME_PRESTIGE) {
-        return Some(format!("Spend 1 prestige: {reward}{}.", times_suffix(p.times)));
+        return Some(format!(
+            "Spend 1 prestige: {reward}{}.",
+            times_suffix(p.times)
+        ));
     }
     if take(code, P4_DISCARD_HAND) {
         if two {
-            return Some(format!("Discard 2 cards from hand: {reward}{}.", times_suffix(p.times)));
+            return Some(format!(
+                "Discard 2 cards from hand: {reward}{}.",
+                times_suffix(p.times)
+            ));
         }
         return Some(format!(
             "Discard a card from hand: {reward}{}.",
@@ -638,13 +680,20 @@ fn consume(code: &mut u64, p: &Power) -> Option<String> {
     if !two && !any && kinds.is_empty() && !this {
         return None;
     }
-    Some(format!("Consume {input}: {reward}{}.", times_suffix(p.times)))
+    Some(format!(
+        "Consume {input}: {reward}{}.",
+        times_suffix(p.times)
+    ))
 }
 
 fn produce(code: &mut u64, p: &Power) -> Option<String> {
     let v = p.value;
     let discard = take(code, P5_DISCARD);
-    let prefix = if discard { "Discard a card from hand to " } else { "" };
+    let prefix = if discard {
+        "Discard a card from hand to "
+    } else {
+        ""
+    };
 
     if take(code, P5_PRODUCE) {
         return Some(if discard {
@@ -661,7 +710,11 @@ fn produce(code: &mut u64, p: &Power) -> Option<String> {
         (P5_WINDFALL_ALIEN, "Alien "),
     ] {
         if take(code, bit) {
-            let other = if take(code, P5_NOT_THIS) { " other" } else { "" };
+            let other = if take(code, P5_NOT_THIS) {
+                " other"
+            } else {
+                ""
+            };
             let s = format!("put a good on one of your{other} empty {kind}windfall worlds.");
             return Some(if discard {
                 format!("{prefix}{s}")
@@ -692,7 +745,10 @@ fn produce(code: &mut u64, p: &Power) -> Option<String> {
     } else if take(code, P5_DRAW_WORLD_RARE) {
         format!("Draw {} per Rare world you have.", cards(v))
     } else if take(code, P5_DRAW_MOST_PRODUCED) {
-        format!("Draw {} if you produced more goods than every other player.", cards(v))
+        format!(
+            "Draw {} if you produced more goods than every other player.",
+            cards(v)
+        )
     } else if take(code, P5_DRAW_DIFFERENT) {
         "Draw 1 card per kind of good you produced.".into()
     } else if take(code, P5_DRAW_MOST_NOVELTY) {
@@ -718,7 +774,10 @@ fn produce(code: &mut u64, p: &Power) -> Option<String> {
     } else if take(code, P5_DRAW_CHROMO) {
         format!("Draw {} per Uplift (chromosome) world you have.", cards(v))
     } else if take(code, P5_DRAW_5_DEV) {
-        format!("Draw {} per development of cost 5 or more you have.", cards(v))
+        format!(
+            "Draw {} per development of cost 5 or more you have.",
+            cards(v)
+        )
     } else if take(code, P5_DRAW_EVERY_TWO) {
         "Draw 1 card per two goods you produced.".into()
     } else if take(code, P5_TAKE_SAVED) {
@@ -772,7 +831,9 @@ pub fn describe_bonus(b: &VpBonus) -> Result<String, String> {
         VP_NEGATIVE_MILITARY => per("point of negative Military"),
         VP_REBEL_MILITARY => per("Rebel military world"),
         VP_THREE_VP => format!("{p} VP per 3 VP chips."),
-        VP_KIND_GOOD => "VP for the kinds of good worlds you have (1/3/6/10 for 1/2/3/4 kinds).".into(),
+        VP_KIND_GOOD => {
+            "VP for the kinds of good worlds you have (1/3/6/10 for 1/2/3/4 kinds).".into()
+        }
         VP_PRESTIGE => per("prestige"),
         VP_ALIEN_HISTORY | VP_ALIEN_SCIENCE | VP_ALIEN_UPLIFT => {
             per("matching Alien Artifacts card")
@@ -830,9 +891,19 @@ mod tests {
     fn known_cards() {
         assert_eq!(
             lines("Old Earth"),
-            vec!["Trade: +1 card for any good.", "Consume any good: +1 VP (up to 2 times)."]
+            vec![
+                "Trade: +1 card for any good.",
+                "Consume any good: +1 VP (up to 2 times)."
+            ]
         );
-        assert_eq!(lines("Investment Credits"), vec!["Developments cost 1 less."]);
-        assert!(lines("Galactic Federation").iter().any(|l| l == "2 VP per 6-cost development (including this one)."));
+        assert_eq!(
+            lines("Investment Credits"),
+            vec!["Developments cost 1 less."]
+        );
+        assert!(
+            lines("Galactic Federation")
+                .iter()
+                .any(|l| l == "2 VP per 6-cost development (including this one).")
+        );
     }
 }

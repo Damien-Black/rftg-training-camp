@@ -656,7 +656,7 @@
         "You cannot afford six cards soon and a cheaper 6-dev fits your tableau better."
       ],
       "setup_notes": [
-        "Playing it claims Galactic Status (first 6-cost development) if that goal is out, and it helps toward Uplift Knowledge (first to 3 Uplift cards).",
+        "Playing it claims Galactic Status (first 6-cost development with a variable score) if that goal is out, and it helps toward Uplift Knowledge (first to 3 Uplift cards).",
         "The engine gives this card a prestige flag, but prestige only exists with Brink of War, so it does nothing at Rebel vs Imperium level."
       ],
       "sources": [
@@ -712,7 +712,7 @@
       ],
       "setup_notes": [
         "Collecting all four colours also works toward the System Diversity goal (first world of each kind) when it is out.",
-        "Playing it claims Galactic Status (first 6-cost development) if that goal is out."
+        "Playing it claims Galactic Status (first 6-cost development with a variable score) if that goal is out."
       ],
       "sources": [
         {
@@ -886,7 +886,7 @@
         "You are on a cheap military world rush and won't call Develop."
       ],
       "setup_notes": [
-        "Its explore powers count toward Research Leader (most explore powers), and it is a 6-cost development for Galactic Status, if those goals are out."
+        "Its explore powers count toward Research Leader (most explore powers) if that goal is out. It does not claim Galactic Status: that goal needs a 6-cost development whose score varies, and this one is a flat 4 VP."
       ],
       "sources": [
         {
@@ -1106,7 +1106,7 @@
         "You're on a world-heavy military or settle strategy and rarely call Develop."
       ],
       "setup_notes": [
-        "Using it on your first 6-cost development is an easy way to claim Galactic Status if that goal is out. In the 2013 WBC report, a player built it for free, which hinted at an upcoming 6-dev."
+        "Using it on your first variable-scoring 6-cost development is an easy way to claim Galactic Status if that goal is out (Pan-Galactic Research, a flat 4 VP, doesn't count). In the 2013 WBC report, a player built it for free, which hinted at an upcoming 6-dev."
       ],
       "sources": [
         {

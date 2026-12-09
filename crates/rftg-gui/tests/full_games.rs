@@ -204,7 +204,10 @@ fn promo_start_worlds_are_dealt() {
                 }
             }
         }
-        assert_eq!(seen, promo, "every promo start world should be kept by someone");
+        assert_eq!(
+            seen, promo,
+            "every promo start world should be kept by someone"
+        );
     });
 }
 
