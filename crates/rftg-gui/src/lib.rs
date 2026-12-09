@@ -14,6 +14,7 @@ pub mod images;
 mod labels;
 pub mod record;
 pub mod recorder;
+pub mod replay;
 
 use std::path::PathBuf;
 
@@ -31,6 +32,8 @@ pub struct GuiOptions {
     pub images: Option<PathBuf>,
     /// Initial game parameters (player name, expansion, ...).
     pub setup: Option<control::GameSetup>,
+    /// Game log to open in the replay viewer at startup.
+    pub replay: Option<PathBuf>,
 }
 
 /// Default network search path: `network/` next to the executable, `./network`

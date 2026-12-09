@@ -14,6 +14,8 @@ use rftg_core::engine::*;
 use rftg_core::game::{EXP_INFO, GOOD_PRINTABLE, Game, PLAIN_ACTNAME};
 use rftg_core::library;
 
+mod replay_ui;
+
 use crate::GuiOptions;
 use crate::control::{AiPool, GameHandle, GameSetup, ToUi, spawn_game};
 use crate::decision::{DecisionRequest, Selection, Widget, Zone};
@@ -66,6 +68,10 @@ pub struct RftgApp {
     autosaved: bool,
     /// Last export/autosave message.
     notice: Option<String>,
+    /// Saved game open in the replay viewer.
+    replay: Option<replay_ui::ReplayState>,
+    /// Card design index by name (replay viewer).
+    design_cache: HashMap<String, Option<usize>>,
 }
 
 fn time_seed() -> u32 {
@@ -105,8 +111,18 @@ impl RftgApp {
             live_rec: None,
             autosaved: false,
             notice: None,
+            replay: None,
+            design_cache: HashMap::new(),
         };
-        // A preset setup starts a game right away; otherwise ask.
+        // A replay file opens the viewer; a preset setup starts a game right
+        // away; otherwise ask.
+        if let Some(path) = app.opts.replay.clone() {
+            match GameRecord::load(&path) {
+                Ok(rec) => app.replay = Some(replay_ui::ReplayState::new(rec, Some(path))),
+                Err(e) => app.notice = Some(format!("Could not open: {e:#}")),
+            }
+            return app;
+        }
         match app.opts.setup.clone() {
             Some(setup) => app.start_game(&cc.egui_ctx, setup),
             None => app.open_dialog(),
@@ -124,6 +140,7 @@ impl RftgApp {
 
     fn start_game(&mut self, ctx: &egui::Context, mut setup: GameSetup) {
         self.autosave_live();
+        self.replay = None;
         self.handle = None; // disconnects (and so aborts) any running game
         self.games_started += 1;
         self.last_setup = setup.clone();
@@ -214,7 +231,10 @@ impl RftgApp {
 
     /// The record that Export writes.
     fn export_record(&self) -> Option<GameRecord> {
-        self.live_record()
+        match &self.replay {
+            Some(r) => Some(r.rec.clone()),
+            None => self.live_record(),
+        }
     }
 
     fn export(&mut self) {
@@ -482,6 +502,15 @@ impl RftgApp {
                         ui.close();
                         self.export();
                     }
+                    if ui.button("Open game log…").clicked() {
+                        ui.close();
+                        self.open_replay();
+                    }
+                    if self.replay.is_some() && ui.button("Close replay").clicked() {
+                        ui.close();
+                        self.replay = None;
+                    }
+                    ui.separator();
                     if ui.button("Quit").clicked() {
                         ui.close();
                         ctx.send_viewport_cmd(egui::ViewportCommand::Close);
@@ -1022,10 +1051,15 @@ fn card_text(ui: &mut Ui, design: usize) {
 impl eframe::App for RftgApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.poll();
+        self.poll_analysis();
         self.menu(ctx);
-        self.log_panel(ctx);
-        self.decision_panel(ctx);
-        self.table_area(ctx);
+        if self.replay.is_some() {
+            self.replay_ui(ctx);
+        } else {
+            self.log_panel(ctx);
+            self.decision_panel(ctx);
+            self.table_area(ctx);
+        }
         self.dialog(ctx);
         if self.handle.is_some() && self.request.is_none() && !self.over {
             ctx.request_repaint_after(std::time::Duration::from_millis(200));

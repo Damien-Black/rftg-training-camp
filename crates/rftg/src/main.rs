@@ -100,6 +100,9 @@ enum Cmd {
         /// Card image bundle (images.data)
         #[arg(long, env = "RFTG_IMAGES")]
         images: Option<PathBuf>,
+        /// Open a saved game log in the replay viewer
+        #[arg(long)]
+        replay: Option<PathBuf>,
     },
     /// Simulate AI-vs-AI games in parallel and report statistics
     Sim {
@@ -239,15 +242,24 @@ fn main() -> Result<()> {
     // The GUI must own the main thread (macOS requires it); its game
     // runs on its own large-stack worker thread.
     if let None | Some(Cmd::Play { .. }) = cli.cmd {
-        let (net_dir, images) = match cli.cmd {
-            Some(Cmd::Play { net_dir, images }) => (net_dir, images),
-            _ => (std::env::var_os("RFTG_NET_DIR").map(PathBuf::from), None),
+        let (net_dir, images, replay) = match cli.cmd {
+            Some(Cmd::Play {
+                net_dir,
+                images,
+                replay,
+            }) => (net_dir, images, replay),
+            _ => (
+                std::env::var_os("RFTG_NET_DIR").map(PathBuf::from),
+                None,
+                None,
+            ),
         };
         let net_dirs = nets::search_dirs(net_dir.as_deref())?;
         return rftg_gui::run(rftg_gui::GuiOptions {
             net_dirs,
             images,
             setup: None,
+            replay,
         });
     }
     std::thread::Builder::new()
