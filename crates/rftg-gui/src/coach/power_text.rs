@@ -444,7 +444,7 @@ fn settle(code: &mut u64, p: &Power) -> Option<String> {
         let what = if take(code, P3_TAKEOVER_REBEL) {
             "a Rebel military world".to_string()
         } else if take(code, P3_TAKEOVER_IMPERIUM) {
-            format!("a world in a tableau with an Imperium card ({} Military)", signed(v))
+            "a military world in a tableau with an Imperium card (+2 Military per Rebel military world you have)".to_string()
         } else if take(code, P3_TAKEOVER_MILITARY) {
             "any military world".to_string()
         } else if take(code, P3_TAKEOVER_PRESTIGE) {
@@ -454,7 +454,7 @@ fn settle(code: &mut u64, p: &Power) -> Option<String> {
         };
         let verb = if destroy { "Destroy" } else { "Take over" };
         let mut s = format!("{verb} {what}.");
-        if v != 0 && !s.contains("Military)") {
+        if v != 0 && !s.contains("Military") {
             s = format!("{verb} {what} ({} Military).", signed(v));
         }
         if discard {

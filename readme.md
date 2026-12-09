@@ -43,6 +43,9 @@ Every game you play in the GUI is recorded from your point of view: your hand, e
 - **Analyze game** (in the viewer, or `cargo run -- analyze <file>`) replays the game and asks the AI, at each of your decisions, what it would have done from your seat with the same information. It also estimates your win chance and rates every role when you chose an action. The results are written back into the file; **⚑ Next disagreement** jumps to the next spot where you and the AI differed. A file replays exactly only with the build that recorded it; if it doesn't, analysis stops with an explanation.
 - The JSON starts with a `readme` field explaining every field, so you can hand the file straight to an AI assistant and ask for coaching.
 
+### Coach mode
+Right-click any card (in a game or in the replay viewer) to see what it does in plain English, generated from the engine's card data, plus strategy notes: how to play it, combos (marked ★ when you hold them), when to skip it, and sources. The notes cover every card in a Rebel vs Imperium game with promo cards and live in `crates/rftg-gui/data/coach/*.json`; see `docs/coach/research-prompt.md` for how they were researched.
+
 Plain `cargo run`/`cargo build` produce optimized builds; `cargo run --release` adds whole-program optimization (about 15% faster). For an unoptimized debugging build with overflow checks, use `cargo debug` (for example `cargo debug -- sim -g 1`).
 
 Design notes are in [docs/rust-port](docs/rust-port).

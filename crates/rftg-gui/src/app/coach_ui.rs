@@ -131,10 +131,15 @@ impl RftgApp {
             });
             ui.separator();
             // Right: rules and notes.
-            ScrollArea::vertical().max_height(h).auto_shrink([false, true]).show(ui, |ui| {
-                self.rules_section(ui, design, cx);
-                ui.add_space(10.0);
-                jump = self.notes_section(ui, design, cx);
+            ui.vertical(|ui| {
+                ScrollArea::vertical().max_height(h).auto_shrink([false, true]).show(ui, |ui| {
+                    ui.vertical(|ui| {
+                        ui.set_max_width(ui.available_width());
+                        self.rules_section(ui, design, cx);
+                        ui.add_space(10.0);
+                        jump = self.notes_section(ui, design, cx);
+                    });
+                });
             });
         });
         jump

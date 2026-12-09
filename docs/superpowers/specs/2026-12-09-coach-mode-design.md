@@ -224,6 +224,25 @@ bad entry.
   strategy).
 - Coach data lives in `rftg-gui`, not `rftg-core`: it's presentation, not rules.
 - Power text is generated, not researched, and covers all 280 designs.
+- Notes assume 1–3 AI opponents with goals on (the player's usual games);
+  only goals that exist at Rebel vs Imperium level may be named (tested).
+- `setup_notes` are always shown, under a heading saying they're written for
+  the usual setup, rather than being conditional on the current game.
+- A `caveat` field holds "little was written about this card" remarks, shown
+  small beside the sources, so they don't clutter the advice.
+
+## As built: research limits
+
+- The session's shared web-search budget (200 searches) ran out partway
+  through the fan-out, and BoardGameGeek refused page fetches (403). Most
+  BGG sources were seen as search results, not read in full. Many notes lean
+  on the agents' analysis of the engine data; cards where that's the main
+  basis carry a `caveat`.
+- A fan card list whose author says it is partly AI-generated was dropped
+  as a source.
+- The six "New Worlds" promo cards are placeholders in `cards.txt`: 0-cost,
+  0-VP worlds with no powers and no START flag, shuffled into the draw deck.
+  The notes describe them as the engine has them.
 
 ## Left to the builder
 
