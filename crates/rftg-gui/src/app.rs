@@ -19,6 +19,8 @@ use crate::control::{AiPool, GameHandle, GameSetup, ToUi, spawn_game};
 use crate::decision::{DecisionRequest, Selection, Widget, Zone};
 use crate::images::{ImageBundle, ImageKey};
 use crate::labels::{ACTION_LABEL, action_name};
+use crate::record::GameRecord;
+use crate::recorder::{Recorder, autosave, autosave_dir, default_file_name};
 
 const CARD_W: f32 = 84.0;
 const CARD_RATIO: f32 = 520.0 / 372.0;
@@ -58,6 +60,12 @@ pub struct RftgApp {
     dialog: Option<NewGameDialog>,
     last_setup: GameSetup,
     games_started: u32,
+    /// Record of the current (or last) live game.
+    live_rec: Option<Arc<Mutex<Recorder>>>,
+    /// The live game was already autosaved.
+    autosaved: bool,
+    /// Last export/autosave message.
+    notice: Option<String>,
 }
 
 fn time_seed() -> u32 {
@@ -94,6 +102,9 @@ impl RftgApp {
             dialog: None,
             last_setup,
             games_started: 0,
+            live_rec: None,
+            autosaved: false,
+            notice: None,
         };
         // A preset setup starts a game right away; otherwise ask.
         match app.opts.setup.clone() {
@@ -112,6 +123,7 @@ impl RftgApp {
     }
 
     fn start_game(&mut self, ctx: &egui::Context, mut setup: GameSetup) {
+        self.autosave_live();
         self.handle = None; // disconnects (and so aborts) any running game
         self.games_started += 1;
         self.last_setup = setup.clone();
@@ -132,7 +144,11 @@ impl RftgApp {
             String::new(),
         ));
         match spawn_game(setup, self.opts.net_dirs.clone(), self.pool.clone(), notify) {
-            Ok(h) => self.handle = Some(h),
+            Ok(h) => {
+                self.live_rec = Some(h.recorder.clone());
+                self.autosaved = false;
+                self.handle = Some(h);
+            }
             Err(e) => self.error = Some(format!("Could not start game thread: {e}")),
         }
     }
@@ -140,6 +156,7 @@ impl RftgApp {
     fn poll(&mut self) {
         let Some(h) = &self.handle else { return };
         let mut disconnected = false;
+        let mut finished = false;
         loop {
             match h.rx.try_recv() {
                 Ok(ToUi::Snapshot(g)) => self.game = Some(*g),
@@ -153,6 +170,7 @@ impl RftgApp {
                 Ok(ToUi::GameOver(g)) => {
                     self.game = Some(*g);
                     self.over = true;
+                    finished = true;
                 }
                 Ok(ToUi::Error(e)) => self.error = Some(e),
                 Err(std::sync::mpsc::TryRecvError::Empty) => break,
@@ -168,6 +186,55 @@ impl RftgApp {
         if disconnected {
             self.handle = None;
         }
+        if finished {
+            self.autosave_live();
+        }
+    }
+
+    /// The live game's record so far, if any decision was made.
+    fn live_record(&self) -> Option<GameRecord> {
+        let r = self.live_rec.as_ref()?.lock().ok()?;
+        (r.decisions() > 0).then(|| r.record())
+    }
+
+    /// Save the live game to the autosave folder (once per game).
+    fn autosave_live(&mut self) {
+        if self.autosaved {
+            return;
+        }
+        let Some(rec) = self.live_record() else {
+            return;
+        };
+        self.autosaved = true;
+        self.notice = Some(match autosave(&rec) {
+            Ok(p) => format!("Game saved to {}", p.display()),
+            Err(e) => format!("Autosave failed: {e:#}"),
+        });
+    }
+
+    /// The record that Export writes.
+    fn export_record(&self) -> Option<GameRecord> {
+        self.live_record()
+    }
+
+    fn export(&mut self) {
+        let Some(rec) = self.export_record() else {
+            return;
+        };
+        let _ = std::fs::create_dir_all(autosave_dir());
+        let Some(path) = rfd::FileDialog::new()
+            .set_title("Export game log")
+            .set_directory(autosave_dir())
+            .set_file_name(default_file_name(rec.setup.seed))
+            .add_filter("Game log (JSON)", &["json"])
+            .save_file()
+        else {
+            return;
+        };
+        self.notice = Some(match rec.save(&path) {
+            Ok(()) => format!("Exported to {}", path.display()),
+            Err(e) => format!("Export failed: {e:#}"),
+        });
     }
 
     fn texture(
@@ -407,6 +474,14 @@ impl RftgApp {
                         self.open_dialog();
                         ui.close();
                     }
+                    let can_export = self.export_record().is_some();
+                    if ui
+                        .add_enabled(can_export, egui::Button::new("Export game log…"))
+                        .clicked()
+                    {
+                        ui.close();
+                        self.export();
+                    }
                     if ui.button("Quit").clicked() {
                         ui.close();
                         ctx.send_viewport_cmd(egui::ViewportCommand::Close);
@@ -563,6 +638,9 @@ impl RftgApp {
                 ui.add_space(4.0);
                 if let Some(e) = &self.error {
                     ui.colored_label(Color32::RED, format!("Error: {e}"));
+                }
+                if let Some(n) = &self.notice {
+                    ui.weak(n);
                 }
                 let prompt = match (&self.request, &self.game) {
                     (Some(r), _) => r.prompt.clone(),
@@ -952,5 +1030,9 @@ impl eframe::App for RftgApp {
         if self.handle.is_some() && self.request.is_none() && !self.over {
             ctx.request_repaint_after(std::time::Duration::from_millis(200));
         }
+    }
+
+    fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        self.autosave_live();
     }
 }
