@@ -39,3 +39,6 @@
 Debug
 Release
 Learner
+
+# Rust
+/target

@@ -1,0 +1,11 @@
+[package]
+name = "rftg-ai"
+description = "Neural-network AI for Race for the Galaxy (port of Keldon Jones' RFTG AI)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rftg-core.workspace = true
+rustc-hash.workspace = true
+thiserror.workspace = true

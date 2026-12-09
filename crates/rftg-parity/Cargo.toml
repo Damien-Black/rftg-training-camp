@@ -1,0 +1,14 @@
+[package]
+name = "rftg-parity"
+description = "Parity tests: compiles the original C engine/AI and compares it with the Rust port"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+rftg-core.workspace = true
+rftg-ai.workspace = true
+
+[build-dependencies]
+cc = "1"

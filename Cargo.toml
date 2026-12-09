@@ -1,0 +1,47 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.9.6"
+edition = "2024"
+license = "GPL-2.0-or-later"
+rust-version = "1.85"
+
+[workspace.dependencies]
+rftg-core = { path = "crates/rftg-core" }
+rftg-ai = { path = "crates/rftg-ai" }
+rftg-gui = { path = "crates/rftg-gui" }
+smallvec = { version = "1.13", features = ["union", "const_generics"] }
+arrayvec = "0.7"
+thiserror = "2"
+anyhow = "1"
+clap = { version = "4.5", features = ["derive", "env"] }
+rayon = "1.10"
+rustc-hash = "2"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+debug = 1
+
+# Plain `cargo run` / `cargo build` are optimized: the AI is ~16x slower
+# unoptimized. (Release adds whole-program LTO on top, for distribution.)
+[profile.dev]
+opt-level = 3
+debug = 1
+debug-assertions = false
+overflow-checks = false
+
+# Unoptimized build for debugging: `cargo debug` (alias in .cargo/config.toml)
+# or `cargo build --profile debugging`.
+[profile.debugging]
+inherits = "dev"
+opt-level = 0
+debug = true
+debug-assertions = true
+overflow-checks = true
+
+[profile.test]
+opt-level = 2

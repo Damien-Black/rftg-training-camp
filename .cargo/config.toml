@@ -1,0 +1,8 @@
+[env]
+# The AI recurses through simulated games with large stack frames (each game
+# copy is ~10 KB); test threads need more than the 2 MiB default.
+RUST_MIN_STACK = "268435456"
+
+[alias]
+# Unoptimized build with full debug info and overflow checks.
+debug = "run --profile debugging"

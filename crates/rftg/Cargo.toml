@@ -1,0 +1,15 @@
+[package]
+name = "rftg"
+description = "Race for the Galaxy with neural-network AI: play, simulate, train"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+default-run = "rftg"
+
+[dependencies]
+rftg-core.workspace = true
+rftg-ai.workspace = true
+rftg-gui.workspace = true
+clap.workspace = true
+anyhow.workspace = true
+rayon.workspace = true
