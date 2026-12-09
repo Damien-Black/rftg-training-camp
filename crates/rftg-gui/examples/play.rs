@@ -17,5 +17,6 @@ fn main() -> anyhow::Result<()> {
         net_dirs,
         images,
         setup: None,
+        replay: None,
     })
 }
