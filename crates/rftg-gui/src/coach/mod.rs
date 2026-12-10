@@ -81,6 +81,9 @@ pub struct CoachNote {
     pub skip_when: Vec<String>,
     #[serde(default)]
     pub setup_notes: Vec<String>,
+    /// Strength judgements from players and reviewers, attributed.
+    #[serde(default)]
+    pub opinions: Vec<String>,
     /// How well-sourced the notes are, when research found little.
     #[serde(default)]
     pub caveat: Option<String>,

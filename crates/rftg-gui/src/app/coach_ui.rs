@@ -240,6 +240,7 @@ impl RftgApp {
             "Notes for your usual setup (Rebel vs Imperium, takeovers off)",
             &n.setup_notes,
         );
+        bullets(ui, "What players say", &n.opinions);
 
         if let Some(d) = self.stats_section(ui, design, cx) {
             jump = Some(d);
