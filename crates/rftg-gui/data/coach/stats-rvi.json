@@ -1,0 +1,5351 @@
+{
+ "about": "Statistics from Rebel vs Imperium games played online on Keldon's server and the Flex server (2009-2012), as published by RFTGStats (https://github.com/jburnim/rftgstats, Apache-2.0). The records don't say whether takeovers were on. Computed by tools/coach/card_stats.py.",
+ "games": 66151,
+ "tableaux": 141738,
+ "players_by_count": {
+  "2": 58893,
+  "3": 5311,
+  "4": 1740,
+  "5": 183,
+  "6": 24
+ },
+ "cards": {
+  "Abandoned Alien Uplift Camp": {
+   "tableaux": 11317,
+   "win_rate": 0.457,
+   "expected": 0.466,
+   "skill_adjusted": 0.98
+  },
+  "Alien Data Repository": {
+   "tableaux": 5176,
+   "win_rate": 0.466,
+   "expected": 0.469,
+   "skill_adjusted": 1.01
+  },
+  "Alien Monolith": {
+   "tableaux": 7145,
+   "win_rate": 0.616,
+   "expected": 0.476,
+   "skill_adjusted": 1.3
+  },
+  "Alien Robot Scout Ship": {
+   "tableaux": 11487,
+   "win_rate": 0.538,
+   "expected": 0.473,
+   "skill_adjusted": 1.14
+  },
+  "Alien Robot Sentry": {
+   "tableaux": 13328,
+   "win_rate": 0.539,
+   "expected": 0.47,
+   "skill_adjusted": 1.13
+  },
+  "Alien Robotic Factory": {
+   "tableaux": 5214,
+   "win_rate": 0.452,
+   "expected": 0.467,
+   "skill_adjusted": 0.98
+  },
+  "Alien Rosetta Stone World": {
+   "tableaux": 6663,
+   "win_rate": 0.412,
+   "expected": 0.471,
+   "skill_adjusted": 0.91
+  },
+  "Alien Tech Institute": {
+   "tableaux": 8620,
+   "win_rate": 0.492,
+   "expected": 0.474,
+   "skill_adjusted": 1.05
+  },
+  "Alien Toy Shop": {
+   "tableaux": 13810,
+   "win_rate": 0.49,
+   "expected": 0.472,
+   "skill_adjusted": 1.03
+  },
+  "Alien Uplift Center": {
+   "tableaux": 10336,
+   "win_rate": 0.573,
+   "expected": 0.475,
+   "skill_adjusted": 1.21
+  },
+  "Aquatic Uplift Race": {
+   "tableaux": 13211,
+   "win_rate": 0.536,
+   "expected": 0.47,
+   "skill_adjusted": 1.12
+  },
+  "Artist Colony": {
+   "tableaux": 7764,
+   "win_rate": 0.457,
+   "expected": 0.469,
+   "skill_adjusted": 0.96
+  },
+  "Asteroid Belt": {
+   "tableaux": 5587,
+   "win_rate": 0.434,
+   "expected": 0.468,
+   "skill_adjusted": 0.91
+  },
+  "Avian Uplift Race": {
+   "tableaux": 13170,
+   "win_rate": 0.526,
+   "expected": 0.47,
+   "skill_adjusted": 1.1
+  },
+  "Bio-Hazard Mining World": {
+   "tableaux": 7529,
+   "win_rate": 0.457,
+   "expected": 0.466,
+   "skill_adjusted": 0.97
+  },
+  "Black Market Trading World": {
+   "tableaux": 1659,
+   "win_rate": 0.385,
+   "expected": 0.458,
+   "skill_adjusted": 0.83
+  },
+  "Blaster Gem Mines": {
+   "tableaux": 7531,
+   "win_rate": 0.465,
+   "expected": 0.467,
+   "skill_adjusted": 0.99
+  },
+  "Blaster Runners": {
+   "tableaux": 10946,
+   "win_rate": 0.481,
+   "expected": 0.47,
+   "skill_adjusted": 1.03
+  },
+  "Clandestine Uplift Lab": {
+   "tableaux": 8319,
+   "win_rate": 0.528,
+   "expected": 0.472,
+   "skill_adjusted": 1.11
+  },
+  "Colony Ship": {
+   "tableaux": 2844,
+   "win_rate": 0.351,
+   "expected": 0.459,
+   "skill_adjusted": 0.8
+  },
+  "Comet Zone": {
+   "tableaux": 9455,
+   "win_rate": 0.479,
+   "expected": 0.464,
+   "skill_adjusted": 1.01
+  },
+  "Consumer Markets": {
+   "tableaux": 7406,
+   "win_rate": 0.485,
+   "expected": 0.469,
+   "skill_adjusted": 1.0
+  },
+  "Contact Specialist": {
+   "tableaux": 11818,
+   "win_rate": 0.451,
+   "expected": 0.466,
+   "skill_adjusted": 0.92
+  },
+  "Deficit Spending": {
+   "tableaux": 7403,
+   "win_rate": 0.462,
+   "expected": 0.466,
+   "skill_adjusted": 0.95
+  },
+  "Deserted Alien Colony": {
+   "tableaux": 4929,
+   "win_rate": 0.478,
+   "expected": 0.468,
+   "skill_adjusted": 1.02
+  },
+  "Deserted Alien Library": {
+   "tableaux": 4364,
+   "win_rate": 0.463,
+   "expected": 0.467,
+   "skill_adjusted": 0.99
+  },
+  "Deserted Alien Outpost": {
+   "tableaux": 6055,
+   "win_rate": 0.463,
+   "expected": 0.467,
+   "skill_adjusted": 0.99
+  },
+  "Deserted Alien World": {
+   "tableaux": 10468,
+   "win_rate": 0.469,
+   "expected": 0.47,
+   "skill_adjusted": 1.01
+  },
+  "Destroyed World": {
+   "tableaux": 5376,
+   "win_rate": 0.449,
+   "expected": 0.47,
+   "skill_adjusted": 0.93
+  },
+  "Devolved Uplift Race": {
+   "tableaux": 11928,
+   "win_rate": 0.486,
+   "expected": 0.469,
+   "skill_adjusted": 1.01
+  },
+  "Distant World": {
+   "tableaux": 5200,
+   "win_rate": 0.401,
+   "expected": 0.469,
+   "skill_adjusted": 0.87
+  },
+  "Diversified Economy": {
+   "tableaux": 10060,
+   "win_rate": 0.485,
+   "expected": 0.472,
+   "skill_adjusted": 0.98
+  },
+  "Drop Ships": {
+   "tableaux": 23868,
+   "win_rate": 0.491,
+   "expected": 0.472,
+   "skill_adjusted": 1.04
+  },
+  "Dying Colony": {
+   "tableaux": 6498,
+   "win_rate": 0.473,
+   "expected": 0.462,
+   "skill_adjusted": 0.99
+  },
+  "Empath World": {
+   "tableaux": 4793,
+   "win_rate": 0.477,
+   "expected": 0.461,
+   "skill_adjusted": 0.98
+  },
+  "Expanding Colony": {
+   "tableaux": 2490,
+   "win_rate": 0.375,
+   "expected": 0.461,
+   "skill_adjusted": 0.84
+  },
+  "Expedition Force": {
+   "tableaux": 26537,
+   "win_rate": 0.479,
+   "expected": 0.467,
+   "skill_adjusted": 1.01
+  },
+  "Export Duties": {
+   "tableaux": 15223,
+   "win_rate": 0.46,
+   "expected": 0.468,
+   "skill_adjusted": 0.95
+  },
+  "Former Penal Colony": {
+   "tableaux": 10414,
+   "win_rate": 0.502,
+   "expected": 0.471,
+   "skill_adjusted": 1.06
+  },
+  "Free Trade Association": {
+   "tableaux": 5221,
+   "win_rate": 0.506,
+   "expected": 0.472,
+   "skill_adjusted": 1.05
+  },
+  "Galactic Advertisers": {
+   "tableaux": 20669,
+   "win_rate": 0.511,
+   "expected": 0.463,
+   "skill_adjusted": 1.03
+  },
+  "Galactic Bankers": {
+   "tableaux": 10589,
+   "win_rate": 0.627,
+   "expected": 0.47,
+   "skill_adjusted": 1.22
+  },
+  "Galactic Bazaar": {
+   "tableaux": 4385,
+   "win_rate": 0.452,
+   "expected": 0.467,
+   "skill_adjusted": 0.95
+  },
+  "Galactic Engineers": {
+   "tableaux": 3911,
+   "win_rate": 0.392,
+   "expected": 0.461,
+   "skill_adjusted": 0.87
+  },
+  "Galactic Exchange": {
+   "tableaux": 10625,
+   "win_rate": 0.538,
+   "expected": 0.467,
+   "skill_adjusted": 1.11
+  },
+  "Galactic Federation": {
+   "tableaux": 20122,
+   "win_rate": 0.584,
+   "expected": 0.472,
+   "skill_adjusted": 1.18
+  },
+  "Galactic Genome Project": {
+   "tableaux": 4194,
+   "win_rate": 0.461,
+   "expected": 0.47,
+   "skill_adjusted": 1.0
+  },
+  "Galactic Imperium": {
+   "tableaux": 8870,
+   "win_rate": 0.531,
+   "expected": 0.471,
+   "skill_adjusted": 1.12
+  },
+  "Galactic Renaissance": {
+   "tableaux": 3212,
+   "win_rate": 0.516,
+   "expected": 0.468,
+   "skill_adjusted": 1.07
+  },
+  "Galactic Resort": {
+   "tableaux": 5105,
+   "win_rate": 0.468,
+   "expected": 0.458,
+   "skill_adjusted": 1.0
+  },
+  "Galactic Salon": {
+   "tableaux": 13547,
+   "win_rate": 0.466,
+   "expected": 0.461,
+   "skill_adjusted": 0.98
+  },
+  "Galactic Studios": {
+   "tableaux": 7381,
+   "win_rate": 0.481,
+   "expected": 0.461,
+   "skill_adjusted": 1.03
+  },
+  "Galactic Survey: SETI": {
+   "tableaux": 13507,
+   "win_rate": 0.584,
+   "expected": 0.472,
+   "skill_adjusted": 1.18
+  },
+  "Galactic Trendsetters": {
+   "tableaux": 4784,
+   "win_rate": 0.433,
+   "expected": 0.471,
+   "skill_adjusted": 0.94
+  },
+  "Gambling World": {
+   "tableaux": 1706,
+   "win_rate": 0.41,
+   "expected": 0.425,
+   "skill_adjusted": 0.92
+  },
+  "Gem Smugglers": {
+   "tableaux": 7650,
+   "win_rate": 0.45,
+   "expected": 0.471,
+   "skill_adjusted": 0.94
+  },
+  "Gem World": {
+   "tableaux": 8455,
+   "win_rate": 0.471,
+   "expected": 0.468,
+   "skill_adjusted": 0.98
+  },
+  "Gene Designers": {
+   "tableaux": 5186,
+   "win_rate": 0.416,
+   "expected": 0.47,
+   "skill_adjusted": 0.91
+  },
+  "Genetics Lab": {
+   "tableaux": 11019,
+   "win_rate": 0.452,
+   "expected": 0.467,
+   "skill_adjusted": 0.96
+  },
+  "Hidden Fortress": {
+   "tableaux": 9736,
+   "win_rate": 0.535,
+   "expected": 0.474,
+   "skill_adjusted": 1.14
+  },
+  "Hive World": {
+   "tableaux": 7810,
+   "win_rate": 0.47,
+   "expected": 0.471,
+   "skill_adjusted": 1.0
+  },
+  "Imperium Armaments World": {
+   "tableaux": 7026,
+   "win_rate": 0.415,
+   "expected": 0.472,
+   "skill_adjusted": 0.9
+  },
+  "Imperium Blaster Gem Consortium": {
+   "tableaux": 10085,
+   "win_rate": 0.499,
+   "expected": 0.462,
+   "skill_adjusted": 1.07
+  },
+  "Imperium Cloaking Technology": {
+   "tableaux": 4853,
+   "win_rate": 0.424,
+   "expected": 0.464,
+   "skill_adjusted": 0.9
+  },
+  "Imperium Lords": {
+   "tableaux": 9860,
+   "win_rate": 0.599,
+   "expected": 0.471,
+   "skill_adjusted": 1.22
+  },
+  "Imperium Seat": {
+   "tableaux": 7578,
+   "win_rate": 0.534,
+   "expected": 0.467,
+   "skill_adjusted": 1.12
+  },
+  "Imperium Troops": {
+   "tableaux": 23666,
+   "win_rate": 0.47,
+   "expected": 0.467,
+   "skill_adjusted": 1.0
+  },
+  "Improved Logistics": {
+   "tableaux": 21029,
+   "win_rate": 0.543,
+   "expected": 0.469,
+   "skill_adjusted": 1.11
+  },
+  "Insect Uplift Race": {
+   "tableaux": 13566,
+   "win_rate": 0.535,
+   "expected": 0.468,
+   "skill_adjusted": 1.12
+  },
+  "Interstellar Bank": {
+   "tableaux": 27027,
+   "win_rate": 0.528,
+   "expected": 0.472,
+   "skill_adjusted": 1.07
+  },
+  "Interstellar Prospectors": {
+   "tableaux": 9836,
+   "win_rate": 0.464,
+   "expected": 0.464,
+   "skill_adjusted": 0.99
+  },
+  "Investment Credits": {
+   "tableaux": 32527,
+   "win_rate": 0.489,
+   "expected": 0.468,
+   "skill_adjusted": 1.02
+  },
+  "Lost Alien Battle Fleet": {
+   "tableaux": 10390,
+   "win_rate": 0.576,
+   "expected": 0.475,
+   "skill_adjusted": 1.22
+  },
+  "Lost Alien Warship": {
+   "tableaux": 11233,
+   "win_rate": 0.569,
+   "expected": 0.476,
+   "skill_adjusted": 1.2
+  },
+  "Lost Species Ark World": {
+   "tableaux": 8007,
+   "win_rate": 0.457,
+   "expected": 0.463,
+   "skill_adjusted": 0.98
+  },
+  "Malevolent Lifeforms": {
+   "tableaux": 7354,
+   "win_rate": 0.483,
+   "expected": 0.473,
+   "skill_adjusted": 1.02
+  },
+  "Mercenary Fleet": {
+   "tableaux": 22397,
+   "win_rate": 0.479,
+   "expected": 0.472,
+   "skill_adjusted": 1.01
+  },
+  "Merchant Guild": {
+   "tableaux": 6973,
+   "win_rate": 0.48,
+   "expected": 0.471,
+   "skill_adjusted": 1.0
+  },
+  "Merchant World": {
+   "tableaux": 2494,
+   "win_rate": 0.434,
+   "expected": 0.464,
+   "skill_adjusted": 0.91
+  },
+  "Mining Conglomerate": {
+   "tableaux": 12150,
+   "win_rate": 0.506,
+   "expected": 0.471,
+   "skill_adjusted": 1.03
+  },
+  "Mining League": {
+   "tableaux": 6219,
+   "win_rate": 0.504,
+   "expected": 0.472,
+   "skill_adjusted": 1.07
+  },
+  "Mining Robots": {
+   "tableaux": 10908,
+   "win_rate": 0.423,
+   "expected": 0.468,
+   "skill_adjusted": 0.91
+  },
+  "Mining World": {
+   "tableaux": 9763,
+   "win_rate": 0.478,
+   "expected": 0.464,
+   "skill_adjusted": 1.0
+  },
+  "New Earth": {
+   "tableaux": 7087,
+   "win_rate": 0.469,
+   "expected": 0.467,
+   "skill_adjusted": 1.0
+  },
+  "New Economy": {
+   "tableaux": 7831,
+   "win_rate": 0.586,
+   "expected": 0.464,
+   "skill_adjusted": 1.16
+  },
+  "New Galactic Order": {
+   "tableaux": 14448,
+   "win_rate": 0.545,
+   "expected": 0.474,
+   "skill_adjusted": 1.14
+  },
+  "New Military Tactics": {
+   "tableaux": 3575,
+   "win_rate": 0.359,
+   "expected": 0.457,
+   "skill_adjusted": 0.8
+  },
+  "New Survivalists": {
+   "tableaux": 9442,
+   "win_rate": 0.491,
+   "expected": 0.468,
+   "skill_adjusted": 1.02
+  },
+  "New Vinland": {
+   "tableaux": 7726,
+   "win_rate": 0.448,
+   "expected": 0.462,
+   "skill_adjusted": 0.94
+  },
+  "Outlaw World": {
+   "tableaux": 4210,
+   "win_rate": 0.431,
+   "expected": 0.458,
+   "skill_adjusted": 0.94
+  },
+  "Pan-Galactic League": {
+   "tableaux": 4997,
+   "win_rate": 0.488,
+   "expected": 0.469,
+   "skill_adjusted": 1.02
+  },
+  "Pan-Galactic Research": {
+   "tableaux": 16057,
+   "win_rate": 0.551,
+   "expected": 0.466,
+   "skill_adjusted": 1.13
+  },
+  "Pilgrimage World": {
+   "tableaux": 2665,
+   "win_rate": 0.428,
+   "expected": 0.454,
+   "skill_adjusted": 0.9
+  },
+  "Pirate World": {
+   "tableaux": 9057,
+   "win_rate": 0.548,
+   "expected": 0.472,
+   "skill_adjusted": 1.12
+  },
+  "Plague World": {
+   "tableaux": 4345,
+   "win_rate": 0.382,
+   "expected": 0.467,
+   "skill_adjusted": 0.84
+  },
+  "Pre-Sentient Race": {
+   "tableaux": 6025,
+   "win_rate": 0.437,
+   "expected": 0.467,
+   "skill_adjusted": 0.92
+  },
+  "Primitive Rebel World": {
+   "tableaux": 13143,
+   "win_rate": 0.522,
+   "expected": 0.469,
+   "skill_adjusted": 1.08
+  },
+  "Prospecting Guild": {
+   "tableaux": 12874,
+   "win_rate": 0.578,
+   "expected": 0.469,
+   "skill_adjusted": 1.18
+  },
+  "Prosperous World": {
+   "tableaux": 6473,
+   "win_rate": 0.439,
+   "expected": 0.469,
+   "skill_adjusted": 0.94
+  },
+  "Public Works": {
+   "tableaux": 25856,
+   "win_rate": 0.526,
+   "expected": 0.468,
+   "skill_adjusted": 1.07
+  },
+  "R&D Crash Program": {
+   "tableaux": 4224,
+   "win_rate": 0.38,
+   "expected": 0.463,
+   "skill_adjusted": 0.84
+  },
+  "Radioactive World": {
+   "tableaux": 5436,
+   "win_rate": 0.452,
+   "expected": 0.468,
+   "skill_adjusted": 0.95
+  },
+  "Rebel Alliance": {
+   "tableaux": 9348,
+   "win_rate": 0.545,
+   "expected": 0.463,
+   "skill_adjusted": 1.15
+  },
+  "Rebel Base": {
+   "tableaux": 11192,
+   "win_rate": 0.556,
+   "expected": 0.474,
+   "skill_adjusted": 1.17
+  },
+  "Rebel Colony": {
+   "tableaux": 10709,
+   "win_rate": 0.524,
+   "expected": 0.473,
+   "skill_adjusted": 1.1
+  },
+  "Rebel Convict Mines": {
+   "tableaux": 14714,
+   "win_rate": 0.543,
+   "expected": 0.47,
+   "skill_adjusted": 1.12
+  },
+  "Rebel Fuel Cache": {
+   "tableaux": 15150,
+   "win_rate": 0.535,
+   "expected": 0.471,
+   "skill_adjusted": 1.11
+  },
+  "Rebel Homeworld": {
+   "tableaux": 10544,
+   "win_rate": 0.572,
+   "expected": 0.475,
+   "skill_adjusted": 1.2
+  },
+  "Rebel Miners": {
+   "tableaux": 14962,
+   "win_rate": 0.504,
+   "expected": 0.472,
+   "skill_adjusted": 1.05
+  },
+  "Rebel Outpost": {
+   "tableaux": 12950,
+   "win_rate": 0.544,
+   "expected": 0.473,
+   "skill_adjusted": 1.14
+  },
+  "Rebel Pact": {
+   "tableaux": 11964,
+   "win_rate": 0.444,
+   "expected": 0.468,
+   "skill_adjusted": 0.92
+  },
+  "Rebel Stronghold": {
+   "tableaux": 8674,
+   "win_rate": 0.612,
+   "expected": 0.476,
+   "skill_adjusted": 1.27
+  },
+  "Rebel Sympathizers": {
+   "tableaux": 12840,
+   "win_rate": 0.512,
+   "expected": 0.471,
+   "skill_adjusted": 1.06
+  },
+  "Rebel Underground": {
+   "tableaux": 13623,
+   "win_rate": 0.54,
+   "expected": 0.472,
+   "skill_adjusted": 1.12
+  },
+  "Rebel Warrior Race": {
+   "tableaux": 16310,
+   "win_rate": 0.555,
+   "expected": 0.47,
+   "skill_adjusted": 1.16
+  },
+  "Refugee World": {
+   "tableaux": 3731,
+   "win_rate": 0.462,
+   "expected": 0.46,
+   "skill_adjusted": 0.95
+  },
+  "Replicant Robots": {
+   "tableaux": 16972,
+   "win_rate": 0.42,
+   "expected": 0.472,
+   "skill_adjusted": 0.9
+  },
+  "Reptilian Uplift Race": {
+   "tableaux": 13338,
+   "win_rate": 0.532,
+   "expected": 0.47,
+   "skill_adjusted": 1.11
+  },
+  "Research Labs": {
+   "tableaux": 13028,
+   "win_rate": 0.466,
+   "expected": 0.471,
+   "skill_adjusted": 0.94
+  },
+  "Runaway Robots": {
+   "tableaux": 11909,
+   "win_rate": 0.525,
+   "expected": 0.467,
+   "skill_adjusted": 1.08
+  },
+  "Secluded World": {
+   "tableaux": 8093,
+   "win_rate": 0.454,
+   "expected": 0.463,
+   "skill_adjusted": 0.96
+  },
+  "Smuggling Lair": {
+   "tableaux": 13726,
+   "win_rate": 0.549,
+   "expected": 0.466,
+   "skill_adjusted": 1.12
+  },
+  "Smuggling World": {
+   "tableaux": 10060,
+   "win_rate": 0.467,
+   "expected": 0.466,
+   "skill_adjusted": 0.98
+  },
+  "Space Marines": {
+   "tableaux": 26497,
+   "win_rate": 0.479,
+   "expected": 0.47,
+   "skill_adjusted": 1.02
+  },
+  "Space Mercenaries": {
+   "tableaux": 18743,
+   "win_rate": 0.465,
+   "expected": 0.468,
+   "skill_adjusted": 0.98
+  },
+  "Space Port": {
+   "tableaux": 7436,
+   "win_rate": 0.441,
+   "expected": 0.468,
+   "skill_adjusted": 0.93
+  },
+  "Spice World": {
+   "tableaux": 9002,
+   "win_rate": 0.451,
+   "expected": 0.467,
+   "skill_adjusted": 0.95
+  },
+  "Star Nomad Lair": {
+   "tableaux": 11905,
+   "win_rate": 0.544,
+   "expected": 0.469,
+   "skill_adjusted": 1.11
+  },
+  "Terraformed World": {
+   "tableaux": 2365,
+   "win_rate": 0.409,
+   "expected": 0.461,
+   "skill_adjusted": 0.9
+  },
+  "Terraforming Guild": {
+   "tableaux": 16091,
+   "win_rate": 0.607,
+   "expected": 0.468,
+   "skill_adjusted": 1.22
+  },
+  "Terraforming Robots": {
+   "tableaux": 20022,
+   "win_rate": 0.51,
+   "expected": 0.468,
+   "skill_adjusted": 1.03
+  },
+  "The Last of the Uplift Gnarssh": {
+   "tableaux": 10655,
+   "win_rate": 0.498,
+   "expected": 0.47,
+   "skill_adjusted": 1.05
+  },
+  "Tourist World": {
+   "tableaux": 4172,
+   "win_rate": 0.437,
+   "expected": 0.472,
+   "skill_adjusted": 0.95
+  },
+  "Trade League": {
+   "tableaux": 7181,
+   "win_rate": 0.516,
+   "expected": 0.466,
+   "skill_adjusted": 1.01
+  },
+  "Trading Outpost": {
+   "tableaux": 9465,
+   "win_rate": 0.465,
+   "expected": 0.465,
+   "skill_adjusted": 0.98
+  },
+  "Universal Symbionts": {
+   "tableaux": 5963,
+   "win_rate": 0.441,
+   "expected": 0.466,
+   "skill_adjusted": 0.93
+  },
+  "Uplift Code": {
+   "tableaux": 6598,
+   "win_rate": 0.556,
+   "expected": 0.472,
+   "skill_adjusted": 1.15
+  },
+  "Volcanic World": {
+   "tableaux": 7788,
+   "win_rate": 0.457,
+   "expected": 0.471,
+   "skill_adjusted": 0.96
+  }
+ },
+ "start_worlds": {
+  "Alpha Centauri": {
+   "tableaux": 17492,
+   "win_rate": 0.489,
+   "expected": 0.469,
+   "skill_adjusted": 1.01
+  },
+  "Ancient Race": {
+   "tableaux": 15390,
+   "win_rate": 0.45,
+   "expected": 0.466,
+   "skill_adjusted": 0.94
+  },
+  "Damaged Alien Factory": {
+   "tableaux": 18330,
+   "win_rate": 0.432,
+   "expected": 0.468,
+   "skill_adjusted": 0.93
+  },
+  "Doomed World": {
+   "tableaux": 854,
+   "win_rate": 0.278,
+   "expected": 0.466,
+   "skill_adjusted": 0.65
+  },
+  "Earth's Lost Colony": {
+   "tableaux": 13969,
+   "win_rate": 0.427,
+   "expected": 0.471,
+   "skill_adjusted": 0.9
+  },
+  "Epsilon Eridani": {
+   "tableaux": 13435,
+   "win_rate": 0.424,
+   "expected": 0.467,
+   "skill_adjusted": 0.93
+  },
+  "Galactic Developers": {
+   "tableaux": 18010,
+   "win_rate": 0.573,
+   "expected": 0.468,
+   "skill_adjusted": 1.18
+  },
+  "Imperium Warlord": {
+   "tableaux": 18801,
+   "win_rate": 0.488,
+   "expected": 0.471,
+   "skill_adjusted": 1.04
+  },
+  "New Sparta": {
+   "tableaux": 22259,
+   "win_rate": 0.508,
+   "expected": 0.472,
+   "skill_adjusted": 1.08
+  },
+  "Old Earth": {
+   "tableaux": 8056,
+   "win_rate": 0.388,
+   "expected": 0.472,
+   "skill_adjusted": 0.82
+  },
+  "Rebel Cantina": {
+   "tableaux": 13013,
+   "win_rate": 0.416,
+   "expected": 0.468,
+   "skill_adjusted": 0.88
+  },
+  "Separatist Colony": {
+   "tableaux": 15331,
+   "win_rate": 0.456,
+   "expected": 0.469,
+   "skill_adjusted": 0.98
+  }
+ },
+ "partners": {
+  "Abandoned Alien Uplift Camp": [
+   {
+    "card": "Universal Symbionts",
+    "together": 885,
+    "win_rate": 0.478,
+    "without": 0.455,
+    "synergy": 0.056
+   },
+   {
+    "card": "Alien Data Repository",
+    "together": 447,
+    "win_rate": 0.503,
+    "without": 0.455,
+    "synergy": 0.053
+   },
+   {
+    "card": "Pre-Sentient Race",
+    "together": 771,
+    "win_rate": 0.469,
+    "without": 0.456,
+    "synergy": 0.05
+   },
+   {
+    "card": "Alien Rosetta Stone World",
+    "together": 662,
+    "win_rate": 0.44,
+    "without": 0.458,
+    "synergy": 0.044
+   },
+   {
+    "card": "Star Nomad Lair",
+    "together": 839,
+    "win_rate": 0.571,
+    "without": 0.448,
+    "synergy": 0.042
+   },
+   {
+    "card": "Damaged Alien Factory",
+    "together": 1641,
+    "win_rate": 0.455,
+    "without": 0.457,
+    "synergy": 0.041
+   }
+  ],
+  "Alien Data Repository": [
+   {
+    "card": "Galactic Studios",
+    "together": 301,
+    "win_rate": 0.545,
+    "without": 0.462,
+    "synergy": 0.071
+   },
+   {
+    "card": "Diversified Economy",
+    "together": 511,
+    "win_rate": 0.537,
+    "without": 0.459,
+    "synergy": 0.062
+   },
+   {
+    "card": "Abandoned Alien Uplift Camp",
+    "together": 447,
+    "win_rate": 0.503,
+    "without": 0.463,
+    "synergy": 0.053
+   },
+   {
+    "card": "Alien Tech Institute",
+    "together": 1159,
+    "win_rate": 0.522,
+    "without": 0.45,
+    "synergy": 0.05
+   },
+   {
+    "card": "Ancient Race",
+    "together": 686,
+    "win_rate": 0.489,
+    "without": 0.463,
+    "synergy": 0.047
+   },
+   {
+    "card": "Replicant Robots",
+    "together": 1095,
+    "win_rate": 0.458,
+    "without": 0.469,
+    "synergy": 0.044
+   }
+  ],
+  "Alien Monolith": [
+   {
+    "card": "Trading Outpost",
+    "together": 309,
+    "win_rate": 0.678,
+    "without": 0.614,
+    "synergy": 0.066
+   },
+   {
+    "card": "Hidden Fortress",
+    "together": 1636,
+    "win_rate": 0.691,
+    "without": 0.594,
+    "synergy": 0.049
+   },
+   {
+    "card": "Rebel Alliance",
+    "together": 583,
+    "win_rate": 0.73,
+    "without": 0.606,
+    "synergy": 0.044
+   },
+   {
+    "card": "Improved Logistics",
+    "together": 1286,
+    "win_rate": 0.714,
+    "without": 0.595,
+    "synergy": 0.033
+   }
+  ],
+  "Alien Robot Sentry": [
+   {
+    "card": "Terraforming Guild",
+    "together": 2103,
+    "win_rate": 0.699,
+    "without": 0.509,
+    "synergy": 0.04
+   }
+  ],
+  "Alien Robotic Factory": [
+   {
+    "card": "New Vinland",
+    "together": 324,
+    "win_rate": 0.522,
+    "without": 0.447,
+    "synergy": 0.098
+   },
+   {
+    "card": "Galactic Exchange",
+    "together": 551,
+    "win_rate": 0.598,
+    "without": 0.434,
+    "synergy": 0.091
+   },
+   {
+    "card": "Diversified Economy",
+    "together": 565,
+    "win_rate": 0.542,
+    "without": 0.441,
+    "synergy": 0.087
+   },
+   {
+    "card": "Bio-Hazard Mining World",
+    "together": 305,
+    "win_rate": 0.515,
+    "without": 0.448,
+    "synergy": 0.08
+   },
+   {
+    "card": "Lost Species Ark World",
+    "together": 434,
+    "win_rate": 0.503,
+    "without": 0.447,
+    "synergy": 0.07
+   },
+   {
+    "card": "Interstellar Prospectors",
+    "together": 352,
+    "win_rate": 0.507,
+    "without": 0.448,
+    "synergy": 0.065
+   }
+  ],
+  "Alien Rosetta Stone World": [
+   {
+    "card": "Hidden Fortress",
+    "together": 384,
+    "win_rate": 0.547,
+    "without": 0.403,
+    "synergy": 0.073
+   },
+   {
+    "card": "Alien Tech Institute",
+    "together": 1542,
+    "win_rate": 0.486,
+    "without": 0.389,
+    "synergy": 0.072
+   },
+   {
+    "card": "Prospecting Guild",
+    "together": 332,
+    "win_rate": 0.592,
+    "without": 0.402,
+    "synergy": 0.07
+   },
+   {
+    "card": "Trading Outpost",
+    "together": 409,
+    "win_rate": 0.471,
+    "without": 0.408,
+    "synergy": 0.068
+   },
+   {
+    "card": "Blaster Runners",
+    "together": 455,
+    "win_rate": 0.477,
+    "without": 0.407,
+    "synergy": 0.057
+   },
+   {
+    "card": "Rebel Homeworld",
+    "together": 389,
+    "win_rate": 0.568,
+    "without": 0.402,
+    "synergy": 0.055
+   }
+  ],
+  "Alien Tech Institute": [
+   {
+    "card": "Alien Rosetta Stone World",
+    "together": 1542,
+    "win_rate": 0.486,
+    "without": 0.493,
+    "synergy": 0.072
+   },
+   {
+    "card": "Deserted Alien World",
+    "together": 1977,
+    "win_rate": 0.535,
+    "without": 0.479,
+    "synergy": 0.069
+   },
+   {
+    "card": "Imperium Lords",
+    "together": 438,
+    "win_rate": 0.682,
+    "without": 0.482,
+    "synergy": 0.06
+   },
+   {
+    "card": "Rebel Outpost",
+    "together": 698,
+    "win_rate": 0.62,
+    "without": 0.481,
+    "synergy": 0.057
+   },
+   {
+    "card": "Galactic Survey: SETI",
+    "together": 651,
+    "win_rate": 0.661,
+    "without": 0.478,
+    "synergy": 0.055
+   },
+   {
+    "card": "Alien Robotic Factory",
+    "together": 1195,
+    "win_rate": 0.511,
+    "without": 0.489,
+    "synergy": 0.054
+   }
+  ],
+  "Alien Toy Shop": [
+   {
+    "card": "Earth's Lost Colony",
+    "together": 1683,
+    "win_rate": 0.538,
+    "without": 0.483,
+    "synergy": 0.112
+   },
+   {
+    "card": "Plague World",
+    "together": 493,
+    "win_rate": 0.501,
+    "without": 0.489,
+    "synergy": 0.112
+   },
+   {
+    "card": "Old Earth",
+    "together": 1085,
+    "win_rate": 0.499,
+    "without": 0.489,
+    "synergy": 0.109
+   },
+   {
+    "card": "Galactic Studios",
+    "together": 860,
+    "win_rate": 0.594,
+    "without": 0.483,
+    "synergy": 0.109
+   },
+   {
+    "card": "Galactic Trendsetters",
+    "together": 589,
+    "win_rate": 0.534,
+    "without": 0.488,
+    "synergy": 0.093
+   },
+   {
+    "card": "Mining World",
+    "together": 1014,
+    "win_rate": 0.571,
+    "without": 0.483,
+    "synergy": 0.085
+   }
+  ],
+  "Alien Uplift Center": [
+   {
+    "card": "Alien Rosetta Stone World",
+    "together": 913,
+    "win_rate": 0.548,
+    "without": 0.575,
+    "synergy": 0.044
+   },
+   {
+    "card": "Separatist Colony",
+    "together": 1855,
+    "win_rate": 0.583,
+    "without": 0.57,
+    "synergy": 0.035
+   }
+  ],
+  "Alpha Centauri": [
+   {
+    "card": "Mining League",
+    "together": 2559,
+    "win_rate": 0.576,
+    "without": 0.474,
+    "synergy": 0.112
+   },
+   {
+    "card": "Galactic Engineers",
+    "together": 770,
+    "win_rate": 0.486,
+    "without": 0.489,
+    "synergy": 0.094
+   },
+   {
+    "card": "Bio-Hazard Mining World",
+    "together": 1809,
+    "win_rate": 0.539,
+    "without": 0.483,
+    "synergy": 0.09
+   },
+   {
+    "card": "Interstellar Prospectors",
+    "together": 2642,
+    "win_rate": 0.54,
+    "without": 0.48,
+    "synergy": 0.089
+   },
+   {
+    "card": "Space Port",
+    "together": 1535,
+    "win_rate": 0.523,
+    "without": 0.485,
+    "synergy": 0.085
+   },
+   {
+    "card": "Mining World",
+    "together": 2402,
+    "win_rate": 0.551,
+    "without": 0.479,
+    "synergy": 0.083
+   }
+  ],
+  "Ancient Race": [
+   {
+    "card": "Prosperous World",
+    "together": 885,
+    "win_rate": 0.486,
+    "without": 0.448,
+    "synergy": 0.078
+   },
+   {
+    "card": "Earth's Lost Colony",
+    "together": 1083,
+    "win_rate": 0.466,
+    "without": 0.449,
+    "synergy": 0.066
+   },
+   {
+    "card": "Galactic Trendsetters",
+    "together": 691,
+    "win_rate": 0.469,
+    "without": 0.449,
+    "synergy": 0.063
+   },
+   {
+    "card": "Old Earth",
+    "together": 706,
+    "win_rate": 0.423,
+    "without": 0.452,
+    "synergy": 0.061
+   },
+   {
+    "card": "Refugee World",
+    "together": 550,
+    "win_rate": 0.496,
+    "without": 0.449,
+    "synergy": 0.061
+   },
+   {
+    "card": "Galactic Engineers",
+    "together": 767,
+    "win_rate": 0.424,
+    "without": 0.452,
+    "synergy": 0.059
+   }
+  ],
+  "Aquatic Uplift Race": [
+   {
+    "card": "New Sparta",
+    "together": 3155,
+    "win_rate": 0.589,
+    "without": 0.519,
+    "synergy": 0.03
+   }
+  ],
+  "Artist Colony": [
+   {
+    "card": "Free Trade Association",
+    "together": 923,
+    "win_rate": 0.56,
+    "without": 0.444,
+    "synergy": 0.089
+   },
+   {
+    "card": "Galactic Studios",
+    "together": 685,
+    "win_rate": 0.537,
+    "without": 0.45,
+    "synergy": 0.079
+   },
+   {
+    "card": "Spice World",
+    "together": 866,
+    "win_rate": 0.503,
+    "without": 0.452,
+    "synergy": 0.076
+   },
+   {
+    "card": "Distant World",
+    "together": 445,
+    "win_rate": 0.458,
+    "without": 0.457,
+    "synergy": 0.076
+   },
+   {
+    "card": "Space Port",
+    "together": 566,
+    "win_rate": 0.494,
+    "without": 0.455,
+    "synergy": 0.072
+   },
+   {
+    "card": "Dying Colony",
+    "together": 490,
+    "win_rate": 0.523,
+    "without": 0.453,
+    "synergy": 0.069
+   }
+  ],
+  "Asteroid Belt": [
+   {
+    "card": "Runaway Robots",
+    "together": 446,
+    "win_rate": 0.565,
+    "without": 0.423,
+    "synergy": 0.081
+   },
+   {
+    "card": "Imperium Armaments World",
+    "together": 376,
+    "win_rate": 0.44,
+    "without": 0.434,
+    "synergy": 0.063
+   },
+   {
+    "card": "Galactic Studios",
+    "together": 310,
+    "win_rate": 0.505,
+    "without": 0.43,
+    "synergy": 0.062
+   },
+   {
+    "card": "Gem Smugglers",
+    "together": 610,
+    "win_rate": 0.47,
+    "without": 0.43,
+    "synergy": 0.062
+   },
+   {
+    "card": "Contact Specialist",
+    "together": 467,
+    "win_rate": 0.471,
+    "without": 0.431,
+    "synergy": 0.06
+   },
+   {
+    "card": "Blaster Gem Mines",
+    "together": 496,
+    "win_rate": 0.48,
+    "without": 0.43,
+    "synergy": 0.055
+   }
+  ],
+  "Avian Uplift Race": [
+   {
+    "card": "Separatist Colony",
+    "together": 1952,
+    "win_rate": 0.538,
+    "without": 0.523,
+    "synergy": 0.033
+   }
+  ],
+  "Bio-Hazard Mining World": [
+   {
+    "card": "Prosperous World",
+    "together": 456,
+    "win_rate": 0.522,
+    "without": 0.453,
+    "synergy": 0.106
+   },
+   {
+    "card": "Alpha Centauri",
+    "together": 1809,
+    "win_rate": 0.539,
+    "without": 0.431,
+    "synergy": 0.09
+   },
+   {
+    "card": "Comet Zone",
+    "together": 863,
+    "win_rate": 0.541,
+    "without": 0.446,
+    "synergy": 0.089
+   },
+   {
+    "card": "Imperium Armaments World",
+    "together": 546,
+    "win_rate": 0.479,
+    "without": 0.455,
+    "synergy": 0.084
+   },
+   {
+    "card": "Galactic Trendsetters",
+    "together": 364,
+    "win_rate": 0.496,
+    "without": 0.455,
+    "synergy": 0.082
+   },
+   {
+    "card": "Alien Robotic Factory",
+    "together": 305,
+    "win_rate": 0.515,
+    "without": 0.455,
+    "synergy": 0.08
+   }
+  ],
+  "Black Market Trading World": [
+   {
+    "card": "Replicant Robots",
+    "together": 368,
+    "win_rate": 0.409,
+    "without": 0.378,
+    "synergy": 0.085
+   }
+  ],
+  "Blaster Gem Mines": [
+   {
+    "card": "New Economy",
+    "together": 341,
+    "win_rate": 0.666,
+    "without": 0.455,
+    "synergy": 0.088
+   },
+   {
+    "card": "Dying Colony",
+    "together": 336,
+    "win_rate": 0.536,
+    "without": 0.461,
+    "synergy": 0.072
+   },
+   {
+    "card": "Radioactive World",
+    "together": 446,
+    "win_rate": 0.512,
+    "without": 0.462,
+    "synergy": 0.072
+   },
+   {
+    "card": "Volcanic World",
+    "together": 525,
+    "win_rate": 0.516,
+    "without": 0.461,
+    "synergy": 0.07
+   },
+   {
+    "card": "Trade League",
+    "together": 345,
+    "win_rate": 0.574,
+    "without": 0.459,
+    "synergy": 0.066
+   },
+   {
+    "card": "Asteroid Belt",
+    "together": 496,
+    "win_rate": 0.48,
+    "without": 0.464,
+    "synergy": 0.055
+   }
+  ],
+  "Blaster Runners": [
+   {
+    "card": "Deserted Alien World",
+    "together": 786,
+    "win_rate": 0.54,
+    "without": 0.476,
+    "synergy": 0.067
+   },
+   {
+    "card": "Alien Rosetta Stone World",
+    "together": 455,
+    "win_rate": 0.477,
+    "without": 0.481,
+    "synergy": 0.057
+   }
+  ],
+  "Clandestine Uplift Lab": [
+   {
+    "card": "Uplift Code",
+    "together": 1344,
+    "win_rate": 0.626,
+    "without": 0.509,
+    "synergy": 0.038
+   },
+   {
+    "card": "New Galactic Order",
+    "together": 1169,
+    "win_rate": 0.628,
+    "without": 0.512,
+    "synergy": 0.034
+   }
+  ],
+  "Colony Ship": [
+   {
+    "card": "Galactic Developers",
+    "together": 487,
+    "win_rate": 0.534,
+    "without": 0.314,
+    "synergy": 0.1
+   },
+   {
+    "card": "Galactic Federation",
+    "together": 391,
+    "win_rate": 0.531,
+    "without": 0.323,
+    "synergy": 0.073
+   },
+   {
+    "card": "Galactic Advertisers",
+    "together": 364,
+    "win_rate": 0.456,
+    "without": 0.336,
+    "synergy": 0.07
+   }
+  ],
+  "Comet Zone": [
+   {
+    "card": "Plague World",
+    "together": 348,
+    "win_rate": 0.51,
+    "without": 0.478,
+    "synergy": 0.13
+   },
+   {
+    "card": "Free Trade Association",
+    "together": 321,
+    "win_rate": 0.615,
+    "without": 0.474,
+    "synergy": 0.107
+   },
+   {
+    "card": "Galactic Trendsetters",
+    "together": 497,
+    "win_rate": 0.531,
+    "without": 0.476,
+    "synergy": 0.101
+   },
+   {
+    "card": "Bio-Hazard Mining World",
+    "together": 863,
+    "win_rate": 0.541,
+    "without": 0.473,
+    "synergy": 0.089
+   },
+   {
+    "card": "Tourist World",
+    "together": 464,
+    "win_rate": 0.52,
+    "without": 0.477,
+    "synergy": 0.084
+   },
+   {
+    "card": "Galactic Studios",
+    "together": 749,
+    "win_rate": 0.553,
+    "without": 0.472,
+    "synergy": 0.073
+   }
+  ],
+  "Consumer Markets": [
+   {
+    "card": "Secluded World",
+    "together": 1231,
+    "win_rate": 0.558,
+    "without": 0.47,
+    "synergy": 0.121
+   },
+   {
+    "card": "Galactic Renaissance",
+    "together": 372,
+    "win_rate": 0.626,
+    "without": 0.477,
+    "synergy": 0.113
+   },
+   {
+    "card": "Distant World",
+    "together": 341,
+    "win_rate": 0.503,
+    "without": 0.484,
+    "synergy": 0.094
+   },
+   {
+    "card": "Smuggling World",
+    "together": 1530,
+    "win_rate": 0.546,
+    "without": 0.469,
+    "synergy": 0.092
+   },
+   {
+    "card": "Gem World",
+    "together": 1417,
+    "win_rate": 0.546,
+    "without": 0.47,
+    "synergy": 0.086
+   },
+   {
+    "card": "Merchant Guild",
+    "together": 671,
+    "win_rate": 0.564,
+    "without": 0.477,
+    "synergy": 0.082
+   }
+  ],
+  "Contact Specialist": [
+   {
+    "card": "Gene Designers",
+    "together": 649,
+    "win_rate": 0.469,
+    "without": 0.45,
+    "synergy": 0.081
+   },
+   {
+    "card": "Asteroid Belt",
+    "together": 467,
+    "win_rate": 0.471,
+    "without": 0.45,
+    "synergy": 0.06
+   },
+   {
+    "card": "Plague World",
+    "together": 477,
+    "win_rate": 0.416,
+    "without": 0.452,
+    "synergy": 0.057
+   },
+   {
+    "card": "Replicant Robots",
+    "together": 2119,
+    "win_rate": 0.449,
+    "without": 0.451,
+    "synergy": 0.057
+   },
+   {
+    "card": "Galactic Developers",
+    "together": 2364,
+    "win_rate": 0.586,
+    "without": 0.417,
+    "synergy": 0.052
+   },
+   {
+    "card": "Gem World",
+    "together": 730,
+    "win_rate": 0.496,
+    "without": 0.448,
+    "synergy": 0.047
+   }
+  ],
+  "Damaged Alien Factory": [
+   {
+    "card": "Old Earth",
+    "together": 301,
+    "win_rate": 0.442,
+    "without": 0.432,
+    "synergy": 0.102
+   },
+   {
+    "card": "Galactic Exchange",
+    "together": 1904,
+    "win_rate": 0.548,
+    "without": 0.419,
+    "synergy": 0.06
+   },
+   {
+    "card": "Diversified Economy",
+    "together": 1836,
+    "win_rate": 0.495,
+    "without": 0.425,
+    "synergy": 0.058
+   },
+   {
+    "card": "Hive World",
+    "together": 1071,
+    "win_rate": 0.482,
+    "without": 0.429,
+    "synergy": 0.057
+   },
+   {
+    "card": "Epsilon Eridani",
+    "together": 1076,
+    "win_rate": 0.429,
+    "without": 0.432,
+    "synergy": 0.051
+   },
+   {
+    "card": "Empath World",
+    "together": 492,
+    "win_rate": 0.486,
+    "without": 0.431,
+    "synergy": 0.051
+   }
+  ],
+  "Deficit Spending": [
+   {
+    "card": "Distant World",
+    "together": 315,
+    "win_rate": 0.481,
+    "without": 0.461,
+    "synergy": 0.094
+   },
+   {
+    "card": "Gene Designers",
+    "together": 307,
+    "win_rate": 0.472,
+    "without": 0.461,
+    "synergy": 0.067
+   },
+   {
+    "card": "Research Labs",
+    "together": 791,
+    "win_rate": 0.515,
+    "without": 0.455,
+    "synergy": 0.064
+   },
+   {
+    "card": "Mining Conglomerate",
+    "together": 715,
+    "win_rate": 0.552,
+    "without": 0.452,
+    "synergy": 0.06
+   },
+   {
+    "card": "Replicant Robots",
+    "together": 893,
+    "win_rate": 0.461,
+    "without": 0.462,
+    "synergy": 0.055
+   },
+   {
+    "card": "Alien Toy Shop",
+    "together": 821,
+    "win_rate": 0.525,
+    "without": 0.454,
+    "synergy": 0.048
+   }
+  ],
+  "Deserted Alien Colony": [
+   {
+    "card": "Trading Outpost",
+    "together": 355,
+    "win_rate": 0.558,
+    "without": 0.472,
+    "synergy": 0.091
+   },
+   {
+    "card": "Earth's Lost Colony",
+    "together": 418,
+    "win_rate": 0.494,
+    "without": 0.477,
+    "synergy": 0.063
+   },
+   {
+    "card": "Lost Species Ark World",
+    "together": 322,
+    "win_rate": 0.525,
+    "without": 0.475,
+    "synergy": 0.063
+   },
+   {
+    "card": "Galactic Exchange",
+    "together": 523,
+    "win_rate": 0.594,
+    "without": 0.464,
+    "synergy": 0.055
+   },
+   {
+    "card": "Alien Toy Shop",
+    "together": 696,
+    "win_rate": 0.542,
+    "without": 0.468,
+    "synergy": 0.051
+   },
+   {
+    "card": "Ancient Race",
+    "together": 694,
+    "win_rate": 0.504,
+    "without": 0.474,
+    "synergy": 0.05
+   }
+  ],
+  "Deserted Alien Library": [
+   {
+    "card": "Diversified Economy",
+    "together": 341,
+    "win_rate": 0.553,
+    "without": 0.456,
+    "synergy": 0.081
+   },
+   {
+    "card": "Galactic Exchange",
+    "together": 392,
+    "win_rate": 0.597,
+    "without": 0.45,
+    "synergy": 0.073
+   },
+   {
+    "card": "Alien Rosetta Stone World",
+    "together": 734,
+    "win_rate": 0.452,
+    "without": 0.466,
+    "synergy": 0.049
+   },
+   {
+    "card": "Pan-Galactic Research",
+    "together": 582,
+    "win_rate": 0.585,
+    "without": 0.444,
+    "synergy": 0.048
+   },
+   {
+    "card": "Alien Tech Institute",
+    "together": 1003,
+    "win_rate": 0.511,
+    "without": 0.449,
+    "synergy": 0.039
+   }
+  ],
+  "Deserted Alien Outpost": [
+   {
+    "card": "Diversified Economy",
+    "together": 524,
+    "win_rate": 0.545,
+    "without": 0.455,
+    "synergy": 0.075
+   },
+   {
+    "card": "Mining Robots",
+    "together": 342,
+    "win_rate": 0.475,
+    "without": 0.462,
+    "synergy": 0.063
+   },
+   {
+    "card": "Earth's Lost Colony",
+    "together": 517,
+    "win_rate": 0.465,
+    "without": 0.462,
+    "synergy": 0.048
+   },
+   {
+    "card": "Galactic Exchange",
+    "together": 702,
+    "win_rate": 0.568,
+    "without": 0.449,
+    "synergy": 0.045
+   },
+   {
+    "card": "Terraforming Guild",
+    "together": 1097,
+    "win_rate": 0.623,
+    "without": 0.427,
+    "synergy": 0.04
+   }
+  ],
+  "Deserted Alien World": [
+   {
+    "card": "Alien Tech Institute",
+    "together": 1977,
+    "win_rate": 0.535,
+    "without": 0.453,
+    "synergy": 0.069
+   },
+   {
+    "card": "Blaster Runners",
+    "together": 786,
+    "win_rate": 0.54,
+    "without": 0.463,
+    "synergy": 0.067
+   },
+   {
+    "card": "Malevolent Lifeforms",
+    "together": 481,
+    "win_rate": 0.53,
+    "without": 0.466,
+    "synergy": 0.051
+   },
+   {
+    "card": "Deserted Alien Colony",
+    "together": 1009,
+    "win_rate": 0.515,
+    "without": 0.464,
+    "synergy": 0.049
+   },
+   {
+    "card": "Separatist Colony",
+    "together": 1258,
+    "win_rate": 0.487,
+    "without": 0.466,
+    "synergy": 0.036
+   }
+  ],
+  "Destroyed World": [
+   {
+    "card": "Old Earth",
+    "together": 531,
+    "win_rate": 0.452,
+    "without": 0.448,
+    "synergy": 0.093
+   },
+   {
+    "card": "Bio-Hazard Mining World",
+    "together": 417,
+    "win_rate": 0.51,
+    "without": 0.444,
+    "synergy": 0.08
+   },
+   {
+    "card": "Interstellar Prospectors",
+    "together": 596,
+    "win_rate": 0.512,
+    "without": 0.441,
+    "synergy": 0.078
+   },
+   {
+    "card": "Imperium Armaments World",
+    "together": 356,
+    "win_rate": 0.456,
+    "without": 0.448,
+    "synergy": 0.066
+   },
+   {
+    "card": "Volcanic World",
+    "together": 438,
+    "win_rate": 0.493,
+    "without": 0.445,
+    "synergy": 0.061
+   },
+   {
+    "card": "Mining League",
+    "together": 711,
+    "win_rate": 0.529,
+    "without": 0.436,
+    "synergy": 0.058
+   }
+  ],
+  "Devolved Uplift Race": [
+   {
+    "card": "Pan-Galactic League",
+    "together": 431,
+    "win_rate": 0.555,
+    "without": 0.483,
+    "synergy": 0.053
+   },
+   {
+    "card": "Earth's Lost Colony",
+    "together": 924,
+    "win_rate": 0.483,
+    "without": 0.486,
+    "synergy": 0.043
+   }
+  ],
+  "Distant World": [
+   {
+    "card": "Gene Designers",
+    "together": 471,
+    "win_rate": 0.437,
+    "without": 0.397,
+    "synergy": 0.097
+   },
+   {
+    "card": "Deficit Spending",
+    "together": 315,
+    "win_rate": 0.481,
+    "without": 0.396,
+    "synergy": 0.094
+   },
+   {
+    "card": "New Vinland",
+    "together": 433,
+    "win_rate": 0.465,
+    "without": 0.395,
+    "synergy": 0.094
+   },
+   {
+    "card": "Consumer Markets",
+    "together": 341,
+    "win_rate": 0.503,
+    "without": 0.394,
+    "synergy": 0.094
+   },
+   {
+    "card": "Prosperous World",
+    "together": 391,
+    "win_rate": 0.454,
+    "without": 0.396,
+    "synergy": 0.09
+   },
+   {
+    "card": "Lost Species Ark World",
+    "together": 489,
+    "win_rate": 0.462,
+    "without": 0.394,
+    "synergy": 0.081
+   }
+  ],
+  "Diversified Economy": [
+   {
+    "card": "New Earth",
+    "together": 681,
+    "win_rate": 0.565,
+    "without": 0.479,
+    "synergy": 0.094
+   },
+   {
+    "card": "Plague World",
+    "together": 591,
+    "win_rate": 0.476,
+    "without": 0.485,
+    "synergy": 0.092
+   },
+   {
+    "card": "Galactic Renaissance",
+    "together": 354,
+    "win_rate": 0.612,
+    "without": 0.48,
+    "synergy": 0.092
+   },
+   {
+    "card": "Alien Robotic Factory",
+    "together": 565,
+    "win_rate": 0.542,
+    "without": 0.481,
+    "synergy": 0.087
+   },
+   {
+    "card": "Merchant Guild",
+    "together": 768,
+    "win_rate": 0.568,
+    "without": 0.478,
+    "synergy": 0.086
+   },
+   {
+    "card": "Galactic Trendsetters",
+    "together": 366,
+    "win_rate": 0.525,
+    "without": 0.483,
+    "synergy": 0.083
+   }
+  ],
+  "Drop Ships": [
+   {
+    "card": "Galactic Genome Project",
+    "together": 524,
+    "win_rate": 0.53,
+    "without": 0.49,
+    "synergy": 0.05
+   },
+   {
+    "card": "New Galactic Order",
+    "together": 4834,
+    "win_rate": 0.583,
+    "without": 0.468,
+    "synergy": 0.046
+   },
+   {
+    "card": "Galactic Developers",
+    "together": 2884,
+    "win_rate": 0.631,
+    "without": 0.472,
+    "synergy": 0.045
+   }
+  ],
+  "Dying Colony": [
+   {
+    "card": "Spice World",
+    "together": 626,
+    "win_rate": 0.525,
+    "without": 0.467,
+    "synergy": 0.08
+   },
+   {
+    "card": "Blaster Gem Mines",
+    "together": 336,
+    "win_rate": 0.536,
+    "without": 0.469,
+    "synergy": 0.072
+   },
+   {
+    "card": "New Survivalists",
+    "together": 400,
+    "win_rate": 0.562,
+    "without": 0.467,
+    "synergy": 0.072
+   },
+   {
+    "card": "Artist Colony",
+    "together": 490,
+    "win_rate": 0.523,
+    "without": 0.469,
+    "synergy": 0.069
+   },
+   {
+    "card": "Gem World",
+    "together": 560,
+    "win_rate": 0.535,
+    "without": 0.467,
+    "synergy": 0.067
+   },
+   {
+    "card": "Earth's Lost Colony",
+    "together": 1125,
+    "win_rate": 0.487,
+    "without": 0.47,
+    "synergy": 0.066
+   }
+  ],
+  "Earth's Lost Colony": [
+   {
+    "card": "Old Earth",
+    "together": 747,
+    "win_rate": 0.447,
+    "without": 0.426,
+    "synergy": 0.116
+   },
+   {
+    "card": "Alien Toy Shop",
+    "together": 1683,
+    "win_rate": 0.538,
+    "without": 0.412,
+    "synergy": 0.112
+   },
+   {
+    "card": "Imperium Blaster Gem Consortium",
+    "together": 1017,
+    "win_rate": 0.537,
+    "without": 0.419,
+    "synergy": 0.093
+   },
+   {
+    "card": "Plague World",
+    "together": 700,
+    "win_rate": 0.42,
+    "without": 0.428,
+    "synergy": 0.091
+   },
+   {
+    "card": "Gem World",
+    "together": 1574,
+    "win_rate": 0.5,
+    "without": 0.418,
+    "synergy": 0.088
+   },
+   {
+    "card": "New Vinland",
+    "together": 1531,
+    "win_rate": 0.476,
+    "without": 0.421,
+    "synergy": 0.085
+   }
+  ],
+  "Empath World": [
+   {
+    "card": "Galactic Studios",
+    "together": 301,
+    "win_rate": 0.571,
+    "without": 0.471,
+    "synergy": 0.089
+   },
+   {
+    "card": "Diversified Economy",
+    "together": 590,
+    "win_rate": 0.556,
+    "without": 0.466,
+    "synergy": 0.075
+   },
+   {
+    "card": "Spice World",
+    "together": 338,
+    "win_rate": 0.518,
+    "without": 0.474,
+    "synergy": 0.064
+   },
+   {
+    "card": "Universal Symbionts",
+    "together": 495,
+    "win_rate": 0.506,
+    "without": 0.474,
+    "synergy": 0.064
+   },
+   {
+    "card": "Replicant Robots",
+    "together": 769,
+    "win_rate": 0.48,
+    "without": 0.476,
+    "synergy": 0.059
+   },
+   {
+    "card": "Earth's Lost Colony",
+    "together": 697,
+    "win_rate": 0.482,
+    "without": 0.476,
+    "synergy": 0.052
+   }
+  ],
+  "Epsilon Eridani": [
+   {
+    "card": "Earth's Lost Colony",
+    "together": 495,
+    "win_rate": 0.438,
+    "without": 0.423,
+    "synergy": 0.065
+   },
+   {
+    "card": "Damaged Alien Factory",
+    "together": 1076,
+    "win_rate": 0.429,
+    "without": 0.423,
+    "synergy": 0.051
+   },
+   {
+    "card": "Mining World",
+    "together": 634,
+    "win_rate": 0.473,
+    "without": 0.421,
+    "synergy": 0.045
+   },
+   {
+    "card": "Galactic Survey: SETI",
+    "together": 1096,
+    "win_rate": 0.571,
+    "without": 0.411,
+    "synergy": 0.034
+   },
+   {
+    "card": "Rebel Fuel Cache",
+    "together": 1763,
+    "win_rate": 0.517,
+    "without": 0.41,
+    "synergy": 0.034
+   },
+   {
+    "card": "Primitive Rebel World",
+    "together": 1624,
+    "win_rate": 0.503,
+    "without": 0.413,
+    "synergy": 0.03
+   }
+  ],
+  "Expanding Colony": [
+   {
+    "card": "Free Trade Association",
+    "together": 361,
+    "win_rate": 0.51,
+    "without": 0.352,
+    "synergy": 0.119
+   }
+  ],
+  "Expedition Force": [],
+  "Export Duties": [
+   {
+    "card": "Pan-Galactic League",
+    "together": 450,
+    "win_rate": 0.558,
+    "without": 0.457,
+    "synergy": 0.086
+   },
+   {
+    "card": "Galactic Federation",
+    "together": 2166,
+    "win_rate": 0.604,
+    "without": 0.436,
+    "synergy": 0.035
+   }
+  ],
+  "Free Trade Association": [
+   {
+    "card": "Smuggling World",
+    "together": 1252,
+    "win_rate": 0.589,
+    "without": 0.479,
+    "synergy": 0.127
+   },
+   {
+    "card": "Expanding Colony",
+    "together": 361,
+    "win_rate": 0.51,
+    "without": 0.505,
+    "synergy": 0.119
+   },
+   {
+    "card": "Merchant Guild",
+    "together": 443,
+    "win_rate": 0.617,
+    "without": 0.495,
+    "synergy": 0.116
+   },
+   {
+    "card": "Comet Zone",
+    "together": 321,
+    "win_rate": 0.615,
+    "without": 0.498,
+    "synergy": 0.107
+   },
+   {
+    "card": "New Vinland",
+    "together": 937,
+    "win_rate": 0.552,
+    "without": 0.496,
+    "synergy": 0.089
+   },
+   {
+    "card": "Artist Colony",
+    "together": 923,
+    "win_rate": 0.56,
+    "without": 0.494,
+    "synergy": 0.089
+   }
+  ],
+  "Galactic Advertisers": [
+   {
+    "card": "Colony Ship",
+    "together": 364,
+    "win_rate": 0.456,
+    "without": 0.512,
+    "synergy": 0.07
+   },
+   {
+    "card": "Galactic Federation",
+    "together": 3958,
+    "win_rate": 0.653,
+    "without": 0.477,
+    "synergy": 0.051
+   },
+   {
+    "card": "Blaster Gem Mines",
+    "together": 1067,
+    "win_rate": 0.542,
+    "without": 0.509,
+    "synergy": 0.041
+   },
+   {
+    "card": "Galactic Bankers",
+    "together": 2451,
+    "win_rate": 0.686,
+    "without": 0.487,
+    "synergy": 0.038
+   }
+  ],
+  "Galactic Bankers": [
+   {
+    "card": "Replicant Robots",
+    "together": 1332,
+    "win_rate": 0.63,
+    "without": 0.627,
+    "synergy": 0.061
+   },
+   {
+    "card": "Genetics Lab",
+    "together": 873,
+    "win_rate": 0.661,
+    "without": 0.624,
+    "synergy": 0.058
+   },
+   {
+    "card": "New Economy",
+    "together": 1226,
+    "win_rate": 0.768,
+    "without": 0.609,
+    "synergy": 0.055
+   },
+   {
+    "card": "Galactic Salon",
+    "together": 1234,
+    "win_rate": 0.667,
+    "without": 0.622,
+    "synergy": 0.054
+   },
+   {
+    "card": "Lost Species Ark World",
+    "together": 517,
+    "win_rate": 0.667,
+    "without": 0.625,
+    "synergy": 0.054
+   },
+   {
+    "card": "Diversified Economy",
+    "together": 717,
+    "win_rate": 0.692,
+    "without": 0.623,
+    "synergy": 0.054
+   }
+  ],
+  "Galactic Bazaar": [
+   {
+    "card": "Gem World",
+    "together": 376,
+    "win_rate": 0.527,
+    "without": 0.444,
+    "synergy": 0.08
+   },
+   {
+    "card": "Alien Toy Shop",
+    "together": 488,
+    "win_rate": 0.53,
+    "without": 0.442,
+    "synergy": 0.065
+   },
+   {
+    "card": "Smuggling World",
+    "together": 541,
+    "win_rate": 0.496,
+    "without": 0.445,
+    "synergy": 0.053
+   },
+   {
+    "card": "Replicant Robots",
+    "together": 863,
+    "win_rate": 0.446,
+    "without": 0.453,
+    "synergy": 0.048
+   }
+  ],
+  "Galactic Developers": [
+   {
+    "card": "Colony Ship",
+    "together": 487,
+    "win_rate": 0.534,
+    "without": 0.574,
+    "synergy": 0.1
+   },
+   {
+    "card": "Contact Specialist",
+    "together": 2364,
+    "win_rate": 0.586,
+    "without": 0.571,
+    "synergy": 0.052
+   },
+   {
+    "card": "Research Labs",
+    "together": 2768,
+    "win_rate": 0.595,
+    "without": 0.569,
+    "synergy": 0.049
+   },
+   {
+    "card": "R&D Crash Program",
+    "together": 628,
+    "win_rate": 0.523,
+    "without": 0.575,
+    "synergy": 0.048
+   },
+   {
+    "card": "Investment Credits",
+    "together": 5029,
+    "win_rate": 0.619,
+    "without": 0.555,
+    "synergy": 0.046
+   },
+   {
+    "card": "Space Mercenaries",
+    "together": 2228,
+    "win_rate": 0.608,
+    "without": 0.568,
+    "synergy": 0.046
+   }
+  ],
+  "Galactic Engineers": [
+   {
+    "card": "Alpha Centauri",
+    "together": 770,
+    "win_rate": 0.486,
+    "without": 0.369,
+    "synergy": 0.094
+   },
+   {
+    "card": "Prospecting Guild",
+    "together": 354,
+    "win_rate": 0.578,
+    "without": 0.373,
+    "synergy": 0.084
+   },
+   {
+    "card": "Ancient Race",
+    "together": 767,
+    "win_rate": 0.424,
+    "without": 0.384,
+    "synergy": 0.059
+   }
+  ],
+  "Galactic Exchange": [
+   {
+    "card": "Alien Robotic Factory",
+    "together": 551,
+    "win_rate": 0.598,
+    "without": 0.535,
+    "synergy": 0.091
+   },
+   {
+    "card": "Diversified Economy",
+    "together": 2256,
+    "win_rate": 0.595,
+    "without": 0.523,
+    "synergy": 0.081
+   },
+   {
+    "card": "Lost Species Ark World",
+    "together": 971,
+    "win_rate": 0.586,
+    "without": 0.533,
+    "synergy": 0.076
+   },
+   {
+    "card": "Deserted Alien Library",
+    "together": 392,
+    "win_rate": 0.597,
+    "without": 0.536,
+    "synergy": 0.073
+   },
+   {
+    "card": "Damaged Alien Factory",
+    "together": 1904,
+    "win_rate": 0.548,
+    "without": 0.536,
+    "synergy": 0.06
+   },
+   {
+    "card": "Deserted Alien Colony",
+    "together": 523,
+    "win_rate": 0.594,
+    "without": 0.535,
+    "synergy": 0.055
+   }
+  ],
+  "Galactic Federation": [
+   {
+    "card": "R&D Crash Program",
+    "together": 336,
+    "win_rate": 0.579,
+    "without": 0.584,
+    "synergy": 0.083
+   },
+   {
+    "card": "Colony Ship",
+    "together": 391,
+    "win_rate": 0.531,
+    "without": 0.585,
+    "synergy": 0.073
+   },
+   {
+    "card": "Galactic Advertisers",
+    "together": 3958,
+    "win_rate": 0.653,
+    "without": 0.567,
+    "synergy": 0.051
+   },
+   {
+    "card": "Genetics Lab",
+    "together": 1661,
+    "win_rate": 0.607,
+    "without": 0.582,
+    "synergy": 0.05
+   },
+   {
+    "card": "Galactic Bankers",
+    "together": 2717,
+    "win_rate": 0.751,
+    "without": 0.558,
+    "synergy": 0.047
+   },
+   {
+    "card": "Interstellar Bank",
+    "together": 5051,
+    "win_rate": 0.664,
+    "without": 0.557,
+    "synergy": 0.046
+   }
+  ],
+  "Galactic Genome Project": [
+   {
+    "card": "Universal Symbionts",
+    "together": 747,
+    "win_rate": 0.507,
+    "without": 0.451,
+    "synergy": 0.092
+   },
+   {
+    "card": "Uplift Code",
+    "together": 436,
+    "win_rate": 0.618,
+    "without": 0.443,
+    "synergy": 0.086
+   },
+   {
+    "card": "Genetics Lab",
+    "together": 1584,
+    "win_rate": 0.497,
+    "without": 0.439,
+    "synergy": 0.082
+   },
+   {
+    "card": "Drop Ships",
+    "together": 524,
+    "win_rate": 0.53,
+    "without": 0.451,
+    "synergy": 0.05
+   },
+   {
+    "card": "The Last of the Uplift Gnarssh",
+    "together": 743,
+    "win_rate": 0.527,
+    "without": 0.447,
+    "synergy": 0.049
+   },
+   {
+    "card": "Contact Specialist",
+    "together": 660,
+    "win_rate": 0.483,
+    "without": 0.457,
+    "synergy": 0.046
+   }
+  ],
+  "Galactic Renaissance": [
+   {
+    "card": "Secluded World",
+    "together": 312,
+    "win_rate": 0.603,
+    "without": 0.506,
+    "synergy": 0.115
+   },
+   {
+    "card": "Consumer Markets",
+    "together": 372,
+    "win_rate": 0.626,
+    "without": 0.501,
+    "synergy": 0.113
+   },
+   {
+    "card": "Galactic Studios",
+    "together": 301,
+    "win_rate": 0.625,
+    "without": 0.504,
+    "synergy": 0.11
+   },
+   {
+    "card": "Spice World",
+    "together": 321,
+    "win_rate": 0.587,
+    "without": 0.508,
+    "synergy": 0.101
+   },
+   {
+    "card": "Gem World",
+    "together": 340,
+    "win_rate": 0.603,
+    "without": 0.505,
+    "synergy": 0.098
+   },
+   {
+    "card": "Diversified Economy",
+    "together": 354,
+    "win_rate": 0.612,
+    "without": 0.504,
+    "synergy": 0.092
+   }
+  ],
+  "Galactic Resort": [
+   {
+    "card": "Lost Species Ark World",
+    "together": 342,
+    "win_rate": 0.537,
+    "without": 0.463,
+    "synergy": 0.088
+   },
+   {
+    "card": "Volcanic World",
+    "together": 317,
+    "win_rate": 0.536,
+    "without": 0.463,
+    "synergy": 0.087
+   },
+   {
+    "card": "New Earth",
+    "together": 322,
+    "win_rate": 0.534,
+    "without": 0.463,
+    "synergy": 0.072
+   },
+   {
+    "card": "Imperium Blaster Gem Consortium",
+    "together": 344,
+    "win_rate": 0.56,
+    "without": 0.461,
+    "synergy": 0.066
+   },
+   {
+    "card": "Prosperous World",
+    "together": 383,
+    "win_rate": 0.497,
+    "without": 0.465,
+    "synergy": 0.065
+   },
+   {
+    "card": "Earth's Lost Colony",
+    "together": 917,
+    "win_rate": 0.48,
+    "without": 0.465,
+    "synergy": 0.063
+   }
+  ],
+  "Galactic Salon": [
+   {
+    "card": "Mining League",
+    "together": 538,
+    "win_rate": 0.575,
+    "without": 0.461,
+    "synergy": 0.082
+   },
+   {
+    "card": "Lost Species Ark World",
+    "together": 894,
+    "win_rate": 0.522,
+    "without": 0.462,
+    "synergy": 0.08
+   },
+   {
+    "card": "Gene Designers",
+    "together": 566,
+    "win_rate": 0.481,
+    "without": 0.465,
+    "synergy": 0.076
+   },
+   {
+    "card": "Plague World",
+    "together": 541,
+    "win_rate": 0.445,
+    "without": 0.467,
+    "synergy": 0.075
+   },
+   {
+    "card": "Distant World",
+    "together": 549,
+    "win_rate": 0.457,
+    "without": 0.466,
+    "synergy": 0.066
+   },
+   {
+    "card": "Imperium Blaster Gem Consortium",
+    "together": 967,
+    "win_rate": 0.553,
+    "without": 0.459,
+    "synergy": 0.065
+   }
+  ],
+  "Galactic Studios": [
+   {
+    "card": "Galactic Renaissance",
+    "together": 301,
+    "win_rate": 0.625,
+    "without": 0.475,
+    "synergy": 0.11
+   },
+   {
+    "card": "Alien Toy Shop",
+    "together": 860,
+    "win_rate": 0.594,
+    "without": 0.466,
+    "synergy": 0.109
+   },
+   {
+    "card": "Prosperous World",
+    "together": 634,
+    "win_rate": 0.542,
+    "without": 0.475,
+    "synergy": 0.107
+   },
+   {
+    "card": "Imperium Armaments World",
+    "together": 338,
+    "win_rate": 0.51,
+    "without": 0.48,
+    "synergy": 0.089
+   },
+   {
+    "card": "Empath World",
+    "together": 301,
+    "win_rate": 0.571,
+    "without": 0.477,
+    "synergy": 0.089
+   },
+   {
+    "card": "Merchant Guild",
+    "together": 807,
+    "win_rate": 0.561,
+    "without": 0.471,
+    "synergy": 0.086
+   }
+  ],
+  "Galactic Survey: SETI": [
+   {
+    "card": "Imperium Armaments World",
+    "together": 450,
+    "win_rate": 0.6,
+    "without": 0.584,
+    "synergy": 0.071
+   },
+   {
+    "card": "Free Trade Association",
+    "together": 321,
+    "win_rate": 0.681,
+    "without": 0.582,
+    "synergy": 0.057
+   },
+   {
+    "card": "Outlaw World",
+    "together": 367,
+    "win_rate": 0.599,
+    "without": 0.584,
+    "synergy": 0.056
+   },
+   {
+    "card": "Alien Tech Institute",
+    "together": 651,
+    "win_rate": 0.661,
+    "without": 0.581,
+    "synergy": 0.055
+   },
+   {
+    "card": "Hidden Fortress",
+    "together": 908,
+    "win_rate": 0.699,
+    "without": 0.576,
+    "synergy": 0.054
+   },
+   {
+    "card": "Malevolent Lifeforms",
+    "together": 971,
+    "win_rate": 0.635,
+    "without": 0.581,
+    "synergy": 0.049
+   }
+  ],
+  "Galactic Trendsetters": [
+   {
+    "card": "Lost Species Ark World",
+    "together": 441,
+    "win_rate": 0.518,
+    "without": 0.424,
+    "synergy": 0.109
+   },
+   {
+    "card": "Mining Conglomerate",
+    "together": 503,
+    "win_rate": 0.563,
+    "without": 0.418,
+    "synergy": 0.105
+   },
+   {
+    "card": "Comet Zone",
+    "together": 497,
+    "win_rate": 0.531,
+    "without": 0.422,
+    "synergy": 0.101
+   },
+   {
+    "card": "Alien Toy Shop",
+    "together": 589,
+    "win_rate": 0.534,
+    "without": 0.419,
+    "synergy": 0.093
+   },
+   {
+    "card": "Imperium Blaster Gem Consortium",
+    "together": 377,
+    "win_rate": 0.548,
+    "without": 0.423,
+    "synergy": 0.093
+   },
+   {
+    "card": "Diversified Economy",
+    "together": 366,
+    "win_rate": 0.525,
+    "without": 0.425,
+    "synergy": 0.083
+   }
+  ],
+  "Gem Smugglers": [
+   {
+    "card": "Radioactive World",
+    "together": 625,
+    "win_rate": 0.516,
+    "without": 0.444,
+    "synergy": 0.097
+   },
+   {
+    "card": "Bio-Hazard Mining World",
+    "together": 763,
+    "win_rate": 0.499,
+    "without": 0.444,
+    "synergy": 0.072
+   },
+   {
+    "card": "Asteroid Belt",
+    "together": 610,
+    "win_rate": 0.47,
+    "without": 0.448,
+    "synergy": 0.062
+   },
+   {
+    "card": "New Earth",
+    "together": 765,
+    "win_rate": 0.503,
+    "without": 0.444,
+    "synergy": 0.062
+   },
+   {
+    "card": "Imperium Blaster Gem Consortium",
+    "together": 811,
+    "win_rate": 0.531,
+    "without": 0.44,
+    "synergy": 0.061
+   },
+   {
+    "card": "Mining League",
+    "together": 1036,
+    "win_rate": 0.529,
+    "without": 0.437,
+    "synergy": 0.059
+   }
+  ],
+  "Gem World": [
+   {
+    "card": "Lost Species Ark World",
+    "together": 675,
+    "win_rate": 0.55,
+    "without": 0.464,
+    "synergy": 0.105
+   },
+   {
+    "card": "Old Earth",
+    "together": 851,
+    "win_rate": 0.479,
+    "without": 0.47,
+    "synergy": 0.103
+   },
+   {
+    "card": "Galactic Renaissance",
+    "together": 340,
+    "win_rate": 0.603,
+    "without": 0.466,
+    "synergy": 0.098
+   },
+   {
+    "card": "Tourist World",
+    "together": 453,
+    "win_rate": 0.524,
+    "without": 0.468,
+    "synergy": 0.097
+   },
+   {
+    "card": "Smuggling World",
+    "together": 1052,
+    "win_rate": 0.542,
+    "without": 0.461,
+    "synergy": 0.09
+   },
+   {
+    "card": "Earth's Lost Colony",
+    "together": 1574,
+    "win_rate": 0.5,
+    "without": 0.465,
+    "synergy": 0.088
+   }
+  ],
+  "Gene Designers": [
+   {
+    "card": "Lost Species Ark World",
+    "together": 711,
+    "win_rate": 0.518,
+    "without": 0.4,
+    "synergy": 0.137
+   },
+   {
+    "card": "Universal Symbionts",
+    "together": 519,
+    "win_rate": 0.478,
+    "without": 0.409,
+    "synergy": 0.1
+   },
+   {
+    "card": "Distant World",
+    "together": 471,
+    "win_rate": 0.437,
+    "without": 0.414,
+    "synergy": 0.097
+   },
+   {
+    "card": "Plague World",
+    "together": 404,
+    "win_rate": 0.416,
+    "without": 0.416,
+    "synergy": 0.092
+   },
+   {
+    "card": "Contact Specialist",
+    "together": 649,
+    "win_rate": 0.469,
+    "without": 0.409,
+    "synergy": 0.081
+   },
+   {
+    "card": "Galactic Salon",
+    "together": 566,
+    "win_rate": 0.481,
+    "without": 0.408,
+    "synergy": 0.076
+   }
+  ],
+  "Genetics Lab": [
+   {
+    "card": "Galactic Genome Project",
+    "together": 1584,
+    "win_rate": 0.497,
+    "without": 0.445,
+    "synergy": 0.082
+   },
+   {
+    "card": "Galactic Bankers",
+    "together": 873,
+    "win_rate": 0.661,
+    "without": 0.434,
+    "synergy": 0.058
+   },
+   {
+    "card": "Galactic Federation",
+    "together": 1661,
+    "win_rate": 0.607,
+    "without": 0.425,
+    "synergy": 0.05
+   },
+   {
+    "card": "Separatist Colony",
+    "together": 982,
+    "win_rate": 0.471,
+    "without": 0.45,
+    "synergy": 0.036
+   },
+   {
+    "card": "Terraforming Guild",
+    "together": 1245,
+    "win_rate": 0.621,
+    "without": 0.431,
+    "synergy": 0.035
+   },
+   {
+    "card": "Galactic Developers",
+    "together": 1595,
+    "win_rate": 0.581,
+    "without": 0.431,
+    "synergy": 0.031
+   }
+  ],
+  "Hidden Fortress": [
+   {
+    "card": "New Galactic Order",
+    "together": 2769,
+    "win_rate": 0.648,
+    "without": 0.491,
+    "synergy": 0.093
+   },
+   {
+    "card": "Alien Rosetta Stone World",
+    "together": 384,
+    "win_rate": 0.547,
+    "without": 0.535,
+    "synergy": 0.073
+   },
+   {
+    "card": "Galactic Survey: SETI",
+    "together": 908,
+    "win_rate": 0.699,
+    "without": 0.518,
+    "synergy": 0.054
+   },
+   {
+    "card": "Alien Monolith",
+    "together": 1636,
+    "win_rate": 0.691,
+    "without": 0.504,
+    "synergy": 0.049
+   },
+   {
+    "card": "Damaged Alien Factory",
+    "together": 1383,
+    "win_rate": 0.539,
+    "without": 0.535,
+    "synergy": 0.048
+   },
+   {
+    "card": "Terraforming Guild",
+    "together": 921,
+    "win_rate": 0.719,
+    "without": 0.516,
+    "synergy": 0.047
+   }
+  ],
+  "Hive World": [
+   {
+    "card": "Damaged Alien Factory",
+    "together": 1071,
+    "win_rate": 0.482,
+    "without": 0.468,
+    "synergy": 0.057
+   },
+   {
+    "card": "Improved Logistics",
+    "together": 1567,
+    "win_rate": 0.567,
+    "without": 0.446,
+    "synergy": 0.034
+   }
+  ],
+  "Imperium Armaments World": [
+   {
+    "card": "Galactic Studios",
+    "together": 338,
+    "win_rate": 0.51,
+    "without": 0.41,
+    "synergy": 0.089
+   },
+   {
+    "card": "Bio-Hazard Mining World",
+    "together": 546,
+    "win_rate": 0.479,
+    "without": 0.41,
+    "synergy": 0.084
+   },
+   {
+    "card": "Prosperous World",
+    "together": 323,
+    "win_rate": 0.461,
+    "without": 0.413,
+    "synergy": 0.082
+   },
+   {
+    "card": "Mining League",
+    "together": 781,
+    "win_rate": 0.515,
+    "without": 0.403,
+    "synergy": 0.078
+   },
+   {
+    "card": "Lost Species Ark World",
+    "together": 348,
+    "win_rate": 0.476,
+    "without": 0.412,
+    "synergy": 0.078
+   },
+   {
+    "card": "Volcanic World",
+    "together": 548,
+    "win_rate": 0.472,
+    "without": 0.41,
+    "synergy": 0.076
+   }
+  ],
+  "Imperium Blaster Gem Consortium": [
+   {
+    "card": "Galactic Trendsetters",
+    "together": 377,
+    "win_rate": 0.548,
+    "without": 0.497,
+    "synergy": 0.093
+   },
+   {
+    "card": "Earth's Lost Colony",
+    "together": 1017,
+    "win_rate": 0.537,
+    "without": 0.495,
+    "synergy": 0.093
+   },
+   {
+    "card": "Mining World",
+    "together": 1034,
+    "win_rate": 0.581,
+    "without": 0.49,
+    "synergy": 0.09
+   },
+   {
+    "card": "Mining League",
+    "together": 918,
+    "win_rate": 0.596,
+    "without": 0.489,
+    "synergy": 0.082
+   },
+   {
+    "card": "Volcanic World",
+    "together": 734,
+    "win_rate": 0.549,
+    "without": 0.495,
+    "synergy": 0.072
+   },
+   {
+    "card": "Interstellar Prospectors",
+    "together": 963,
+    "win_rate": 0.549,
+    "without": 0.494,
+    "synergy": 0.066
+   }
+  ],
+  "Imperium Lords": [
+   {
+    "card": "Alien Tech Institute",
+    "together": 438,
+    "win_rate": 0.682,
+    "without": 0.595,
+    "synergy": 0.06
+   },
+   {
+    "card": "Imperium Seat",
+    "together": 1356,
+    "win_rate": 0.682,
+    "without": 0.585,
+    "synergy": 0.05
+   },
+   {
+    "card": "Rebel Colony",
+    "together": 1304,
+    "win_rate": 0.679,
+    "without": 0.586,
+    "synergy": 0.044
+   },
+   {
+    "card": "Rebel Homeworld",
+    "together": 1236,
+    "win_rate": 0.72,
+    "without": 0.581,
+    "synergy": 0.036
+   }
+  ],
+  "Imperium Seat": [
+   {
+    "card": "Imperium Lords",
+    "together": 1356,
+    "win_rate": 0.682,
+    "without": 0.501,
+    "synergy": 0.05
+   },
+   {
+    "card": "Rebel Outpost",
+    "together": 1589,
+    "win_rate": 0.63,
+    "without": 0.508,
+    "synergy": 0.045
+   }
+  ],
+  "Imperium Troops": [],
+  "Improved Logistics": [
+   {
+    "card": "Rebel Outpost",
+    "together": 2438,
+    "win_rate": 0.647,
+    "without": 0.529,
+    "synergy": 0.045
+   },
+   {
+    "card": "Rebel Base",
+    "together": 2052,
+    "win_rate": 0.656,
+    "without": 0.531,
+    "synergy": 0.039
+   },
+   {
+    "card": "Hive World",
+    "together": 1567,
+    "win_rate": 0.567,
+    "without": 0.541,
+    "synergy": 0.034
+   },
+   {
+    "card": "Rebel Colony",
+    "together": 2133,
+    "win_rate": 0.618,
+    "without": 0.534,
+    "synergy": 0.033
+   },
+   {
+    "card": "Hidden Fortress",
+    "together": 2154,
+    "win_rate": 0.626,
+    "without": 0.533,
+    "synergy": 0.033
+   },
+   {
+    "card": "Alien Monolith",
+    "together": 1286,
+    "win_rate": 0.714,
+    "without": 0.532,
+    "synergy": 0.033
+   }
+  ],
+  "Insect Uplift Race": [
+   {
+    "card": "Pan-Galactic League",
+    "together": 1020,
+    "win_rate": 0.579,
+    "without": 0.532,
+    "synergy": 0.041
+   }
+  ],
+  "Interstellar Bank": [
+   {
+    "card": "Galactic Federation",
+    "together": 5051,
+    "win_rate": 0.664,
+    "without": 0.497,
+    "synergy": 0.046
+   },
+   {
+    "card": "Trade League",
+    "together": 1698,
+    "win_rate": 0.601,
+    "without": 0.523,
+    "synergy": 0.038
+   },
+   {
+    "card": "Galactic Developers",
+    "together": 5142,
+    "win_rate": 0.641,
+    "without": 0.502,
+    "synergy": 0.035
+   },
+   {
+    "card": "Alien Tech Institute",
+    "together": 1546,
+    "win_rate": 0.578,
+    "without": 0.525,
+    "synergy": 0.03
+   }
+  ],
+  "Interstellar Prospectors": [
+   {
+    "card": "Alpha Centauri",
+    "together": 2642,
+    "win_rate": 0.54,
+    "without": 0.436,
+    "synergy": 0.089
+   },
+   {
+    "card": "Destroyed World",
+    "together": 596,
+    "win_rate": 0.512,
+    "without": 0.461,
+    "synergy": 0.078
+   },
+   {
+    "card": "Bio-Hazard Mining World",
+    "together": 778,
+    "win_rate": 0.515,
+    "without": 0.46,
+    "synergy": 0.073
+   },
+   {
+    "card": "Imperium Blaster Gem Consortium",
+    "together": 963,
+    "win_rate": 0.549,
+    "without": 0.455,
+    "synergy": 0.066
+   },
+   {
+    "card": "Alien Robotic Factory",
+    "together": 352,
+    "win_rate": 0.507,
+    "without": 0.462,
+    "synergy": 0.065
+   },
+   {
+    "card": "New Vinland",
+    "together": 634,
+    "win_rate": 0.501,
+    "without": 0.461,
+    "synergy": 0.064
+   }
+  ],
+  "Investment Credits": [
+   {
+    "card": "Galactic Developers",
+    "together": 5029,
+    "win_rate": 0.619,
+    "without": 0.465,
+    "synergy": 0.046
+   },
+   {
+    "card": "Galactic Bankers",
+    "together": 4153,
+    "win_rate": 0.657,
+    "without": 0.464,
+    "synergy": 0.035
+   },
+   {
+    "card": "Research Labs",
+    "together": 3717,
+    "win_rate": 0.508,
+    "without": 0.486,
+    "synergy": 0.034
+   },
+   {
+    "card": "Galactic Federation",
+    "together": 5419,
+    "win_rate": 0.619,
+    "without": 0.462,
+    "synergy": 0.03
+   },
+   {
+    "card": "New Economy",
+    "together": 2204,
+    "win_rate": 0.625,
+    "without": 0.479,
+    "synergy": 0.03
+   }
+  ],
+  "Lost Alien Battle Fleet": [
+   {
+    "card": "New Galactic Order",
+    "together": 2677,
+    "win_rate": 0.658,
+    "without": 0.547,
+    "synergy": 0.044
+   }
+  ],
+  "Lost Alien Warship": [],
+  "Lost Species Ark World": [
+   {
+    "card": "Gene Designers",
+    "together": 711,
+    "win_rate": 0.518,
+    "without": 0.451,
+    "synergy": 0.137
+   },
+   {
+    "card": "Tourist World",
+    "together": 382,
+    "win_rate": 0.539,
+    "without": 0.453,
+    "synergy": 0.128
+   },
+   {
+    "card": "Galactic Trendsetters",
+    "together": 441,
+    "win_rate": 0.518,
+    "without": 0.453,
+    "synergy": 0.109
+   },
+   {
+    "card": "Gem World",
+    "together": 675,
+    "win_rate": 0.55,
+    "without": 0.448,
+    "synergy": 0.105
+   },
+   {
+    "card": "Galactic Resort",
+    "together": 342,
+    "win_rate": 0.537,
+    "without": 0.453,
+    "synergy": 0.088
+   },
+   {
+    "card": "Distant World",
+    "together": 489,
+    "win_rate": 0.462,
+    "without": 0.457,
+    "synergy": 0.081
+   }
+  ],
+  "Malevolent Lifeforms": [
+   {
+    "card": "Deserted Alien World",
+    "together": 481,
+    "win_rate": 0.53,
+    "without": 0.479,
+    "synergy": 0.051
+   },
+   {
+    "card": "Galactic Survey: SETI",
+    "together": 971,
+    "win_rate": 0.635,
+    "without": 0.459,
+    "synergy": 0.049
+   }
+  ],
+  "Mercenary Fleet": [
+   {
+    "card": "Galactic Developers",
+    "together": 2859,
+    "win_rate": 0.614,
+    "without": 0.459,
+    "synergy": 0.039
+   },
+   {
+    "card": "Improved Logistics",
+    "together": 3780,
+    "win_rate": 0.575,
+    "without": 0.46,
+    "synergy": 0.032
+   }
+  ],
+  "Merchant Guild": [
+   {
+    "card": "Free Trade Association",
+    "together": 443,
+    "win_rate": 0.617,
+    "without": 0.471,
+    "synergy": 0.116
+   },
+   {
+    "card": "Mining League",
+    "together": 312,
+    "win_rate": 0.611,
+    "without": 0.474,
+    "synergy": 0.103
+   },
+   {
+    "card": "Galactic Studios",
+    "together": 807,
+    "win_rate": 0.561,
+    "without": 0.47,
+    "synergy": 0.086
+   },
+   {
+    "card": "Diversified Economy",
+    "together": 768,
+    "win_rate": 0.568,
+    "without": 0.469,
+    "synergy": 0.086
+   },
+   {
+    "card": "New Earth",
+    "together": 687,
+    "win_rate": 0.552,
+    "without": 0.472,
+    "synergy": 0.086
+   },
+   {
+    "card": "Mining Conglomerate",
+    "together": 768,
+    "win_rate": 0.589,
+    "without": 0.467,
+    "synergy": 0.084
+   }
+  ],
+  "Merchant World": [
+   {
+    "card": "Replicant Robots",
+    "together": 489,
+    "win_rate": 0.441,
+    "without": 0.432,
+    "synergy": 0.063
+   }
+  ],
+  "Mining Conglomerate": [
+   {
+    "card": "Galactic Trendsetters",
+    "together": 503,
+    "win_rate": 0.563,
+    "without": 0.504,
+    "synergy": 0.105
+   },
+   {
+    "card": "Merchant Guild",
+    "together": 768,
+    "win_rate": 0.589,
+    "without": 0.501,
+    "synergy": 0.084
+   },
+   {
+    "card": "Alpha Centauri",
+    "together": 3977,
+    "win_rate": 0.562,
+    "without": 0.479,
+    "synergy": 0.078
+   },
+   {
+    "card": "Galactic Renaissance",
+    "together": 371,
+    "win_rate": 0.62,
+    "without": 0.503,
+    "synergy": 0.077
+   },
+   {
+    "card": "Mining League",
+    "together": 1988,
+    "win_rate": 0.574,
+    "without": 0.493,
+    "synergy": 0.073
+   },
+   {
+    "card": "Refugee World",
+    "together": 315,
+    "win_rate": 0.563,
+    "without": 0.505,
+    "synergy": 0.069
+   }
+  ],
+  "Mining League": [
+   {
+    "card": "Alpha Centauri",
+    "together": 2559,
+    "win_rate": 0.576,
+    "without": 0.454,
+    "synergy": 0.112
+   },
+   {
+    "card": "Merchant Guild",
+    "together": 312,
+    "win_rate": 0.611,
+    "without": 0.498,
+    "synergy": 0.103
+   },
+   {
+    "card": "Galactic Salon",
+    "together": 538,
+    "win_rate": 0.575,
+    "without": 0.497,
+    "synergy": 0.082
+   },
+   {
+    "card": "Imperium Blaster Gem Consortium",
+    "together": 918,
+    "win_rate": 0.596,
+    "without": 0.488,
+    "synergy": 0.082
+   },
+   {
+    "card": "Imperium Armaments World",
+    "together": 781,
+    "win_rate": 0.515,
+    "without": 0.502,
+    "synergy": 0.078
+   },
+   {
+    "card": "Smuggling World",
+    "together": 313,
+    "win_rate": 0.573,
+    "without": 0.5,
+    "synergy": 0.075
+   }
+  ],
+  "Mining Robots": [
+   {
+    "card": "Mining League",
+    "together": 1897,
+    "win_rate": 0.508,
+    "without": 0.405,
+    "synergy": 0.069
+   },
+   {
+    "card": "Radioactive World",
+    "together": 1138,
+    "win_rate": 0.464,
+    "without": 0.418,
+    "synergy": 0.068
+   },
+   {
+    "card": "Deserted Alien Outpost",
+    "together": 342,
+    "win_rate": 0.475,
+    "without": 0.421,
+    "synergy": 0.063
+   },
+   {
+    "card": "Alpha Centauri",
+    "together": 3708,
+    "win_rate": 0.474,
+    "without": 0.397,
+    "synergy": 0.052
+   },
+   {
+    "card": "New Economy",
+    "together": 601,
+    "win_rate": 0.585,
+    "without": 0.414,
+    "synergy": 0.048
+   },
+   {
+    "card": "Merchant Guild",
+    "together": 565,
+    "win_rate": 0.478,
+    "without": 0.42,
+    "synergy": 0.047
+   }
+  ],
+  "Mining World": [
+   {
+    "card": "Imperium Blaster Gem Consortium",
+    "together": 1034,
+    "win_rate": 0.581,
+    "without": 0.465,
+    "synergy": 0.09
+   },
+   {
+    "card": "New Earth",
+    "together": 884,
+    "win_rate": 0.548,
+    "without": 0.471,
+    "synergy": 0.087
+   },
+   {
+    "card": "Alien Toy Shop",
+    "together": 1014,
+    "win_rate": 0.571,
+    "without": 0.467,
+    "synergy": 0.085
+   },
+   {
+    "card": "Alpha Centauri",
+    "together": 2402,
+    "win_rate": 0.551,
+    "without": 0.454,
+    "synergy": 0.083
+   },
+   {
+    "card": "Tourist World",
+    "together": 511,
+    "win_rate": 0.51,
+    "without": 0.476,
+    "synergy": 0.074
+   },
+   {
+    "card": "Diversified Economy",
+    "together": 1127,
+    "win_rate": 0.546,
+    "without": 0.469,
+    "synergy": 0.065
+   }
+  ],
+  "New Earth": [
+   {
+    "card": "Diversified Economy",
+    "together": 681,
+    "win_rate": 0.565,
+    "without": 0.458,
+    "synergy": 0.094
+   },
+   {
+    "card": "Mining World",
+    "together": 884,
+    "win_rate": 0.548,
+    "without": 0.457,
+    "synergy": 0.087
+   },
+   {
+    "card": "Merchant Guild",
+    "together": 687,
+    "win_rate": 0.552,
+    "without": 0.46,
+    "synergy": 0.086
+   },
+   {
+    "card": "New Survivalists",
+    "together": 336,
+    "win_rate": 0.568,
+    "without": 0.464,
+    "synergy": 0.081
+   },
+   {
+    "card": "Mining League",
+    "together": 882,
+    "win_rate": 0.559,
+    "without": 0.456,
+    "synergy": 0.074
+   },
+   {
+    "card": "Galactic Resort",
+    "together": 322,
+    "win_rate": 0.534,
+    "without": 0.466,
+    "synergy": 0.072
+   }
+  ],
+  "New Economy": [
+   {
+    "card": "Blaster Gem Mines",
+    "together": 341,
+    "win_rate": 0.666,
+    "without": 0.582,
+    "synergy": 0.088
+   },
+   {
+    "card": "Gem World",
+    "together": 632,
+    "win_rate": 0.649,
+    "without": 0.58,
+    "synergy": 0.071
+   },
+   {
+    "card": "Replicant Robots",
+    "together": 950,
+    "win_rate": 0.596,
+    "without": 0.585,
+    "synergy": 0.068
+   },
+   {
+    "card": "Galactic Salon",
+    "together": 1350,
+    "win_rate": 0.627,
+    "without": 0.577,
+    "synergy": 0.063
+   },
+   {
+    "card": "Galactic Bankers",
+    "together": 1226,
+    "win_rate": 0.768,
+    "without": 0.552,
+    "synergy": 0.055
+   },
+   {
+    "card": "Spice World",
+    "together": 628,
+    "win_rate": 0.615,
+    "without": 0.583,
+    "synergy": 0.055
+   }
+  ],
+  "New Galactic Order": [
+   {
+    "card": "Hidden Fortress",
+    "together": 2769,
+    "win_rate": 0.648,
+    "without": 0.52,
+    "synergy": 0.093
+   },
+   {
+    "card": "Drop Ships",
+    "together": 4834,
+    "win_rate": 0.583,
+    "without": 0.525,
+    "synergy": 0.046
+   },
+   {
+    "card": "Lost Alien Battle Fleet",
+    "together": 2677,
+    "win_rate": 0.658,
+    "without": 0.519,
+    "synergy": 0.044
+   },
+   {
+    "card": "Separatist Colony",
+    "together": 2497,
+    "win_rate": 0.554,
+    "without": 0.543,
+    "synergy": 0.035
+   },
+   {
+    "card": "Clandestine Uplift Lab",
+    "together": 1169,
+    "win_rate": 0.628,
+    "without": 0.537,
+    "synergy": 0.034
+   },
+   {
+    "card": "Rebel Stronghold",
+    "together": 1942,
+    "win_rate": 0.692,
+    "without": 0.522,
+    "synergy": 0.033
+   }
+  ],
+  "New Military Tactics": [
+   {
+    "card": "Rebel Pact",
+    "together": 302,
+    "win_rate": 0.392,
+    "without": 0.356,
+    "synergy": 0.063
+   }
+  ],
+  "New Sparta": [
+   {
+    "card": "Aquatic Uplift Race",
+    "together": 3155,
+    "win_rate": 0.589,
+    "without": 0.494,
+    "synergy": 0.03
+   }
+  ],
+  "New Survivalists": [
+   {
+    "card": "Free Trade Association",
+    "together": 780,
+    "win_rate": 0.596,
+    "without": 0.482,
+    "synergy": 0.088
+   },
+   {
+    "card": "New Earth",
+    "together": 336,
+    "win_rate": 0.568,
+    "without": 0.488,
+    "synergy": 0.081
+   },
+   {
+    "card": "Dying Colony",
+    "together": 400,
+    "win_rate": 0.562,
+    "without": 0.488,
+    "synergy": 0.072
+   },
+   {
+    "card": "Galactic Studios",
+    "together": 459,
+    "win_rate": 0.568,
+    "without": 0.487,
+    "synergy": 0.069
+   },
+   {
+    "card": "Smuggling World",
+    "together": 946,
+    "win_rate": 0.539,
+    "without": 0.486,
+    "synergy": 0.058
+   },
+   {
+    "card": "Secluded World",
+    "together": 595,
+    "win_rate": 0.518,
+    "without": 0.489,
+    "synergy": 0.047
+   }
+  ],
+  "New Vinland": [
+   {
+    "card": "Alien Robotic Factory",
+    "together": 324,
+    "win_rate": 0.522,
+    "without": 0.445,
+    "synergy": 0.098
+   },
+   {
+    "card": "Distant World",
+    "together": 433,
+    "win_rate": 0.465,
+    "without": 0.447,
+    "synergy": 0.094
+   },
+   {
+    "card": "Free Trade Association",
+    "together": 937,
+    "win_rate": 0.552,
+    "without": 0.434,
+    "synergy": 0.089
+   },
+   {
+    "card": "Earth's Lost Colony",
+    "together": 1531,
+    "win_rate": 0.476,
+    "without": 0.441,
+    "synergy": 0.085
+   },
+   {
+    "card": "Smuggling World",
+    "together": 1056,
+    "win_rate": 0.511,
+    "without": 0.438,
+    "synergy": 0.08
+   },
+   {
+    "card": "Consumer Markets",
+    "together": 1246,
+    "win_rate": 0.521,
+    "without": 0.434,
+    "synergy": 0.077
+   }
+  ],
+  "Old Earth": [
+   {
+    "card": "Earth's Lost Colony",
+    "together": 747,
+    "win_rate": 0.447,
+    "without": 0.382,
+    "synergy": 0.116
+   },
+   {
+    "card": "Alien Toy Shop",
+    "together": 1085,
+    "win_rate": 0.499,
+    "without": 0.37,
+    "synergy": 0.109
+   },
+   {
+    "card": "Gem World",
+    "together": 851,
+    "win_rate": 0.479,
+    "without": 0.377,
+    "synergy": 0.103
+   },
+   {
+    "card": "Damaged Alien Factory",
+    "together": 301,
+    "win_rate": 0.442,
+    "without": 0.386,
+    "synergy": 0.102
+   },
+   {
+    "card": "Destroyed World",
+    "together": 531,
+    "win_rate": 0.452,
+    "without": 0.383,
+    "synergy": 0.093
+   },
+   {
+    "card": "Lost Species Ark World",
+    "together": 702,
+    "win_rate": 0.44,
+    "without": 0.383,
+    "synergy": 0.071
+   }
+  ],
+  "Outlaw World": [
+   {
+    "card": "Galactic Survey: SETI",
+    "together": 367,
+    "win_rate": 0.599,
+    "without": 0.415,
+    "synergy": 0.056
+   }
+  ],
+  "Pan-Galactic League": [
+   {
+    "card": "Export Duties",
+    "together": 450,
+    "win_rate": 0.558,
+    "without": 0.481,
+    "synergy": 0.086
+   },
+   {
+    "card": "Gene Designers",
+    "together": 543,
+    "win_rate": 0.494,
+    "without": 0.488,
+    "synergy": 0.068
+   },
+   {
+    "card": "Devolved Uplift Race",
+    "together": 431,
+    "win_rate": 0.555,
+    "without": 0.482,
+    "synergy": 0.053
+   },
+   {
+    "card": "Contact Specialist",
+    "together": 1817,
+    "win_rate": 0.501,
+    "without": 0.481,
+    "synergy": 0.046
+   },
+   {
+    "card": "Insect Uplift Race",
+    "together": 1020,
+    "win_rate": 0.579,
+    "without": 0.465,
+    "synergy": 0.041
+   }
+  ],
+  "Pan-Galactic Research": [
+   {
+    "card": "Trade League",
+    "together": 1176,
+    "win_rate": 0.642,
+    "without": 0.543,
+    "synergy": 0.061
+   },
+   {
+    "card": "Deserted Alien Library",
+    "together": 582,
+    "win_rate": 0.585,
+    "without": 0.549,
+    "synergy": 0.048
+   },
+   {
+    "card": "Alien Robotic Factory",
+    "together": 633,
+    "win_rate": 0.571,
+    "without": 0.55,
+    "synergy": 0.043
+   },
+   {
+    "card": "Galactic Federation",
+    "together": 3780,
+    "win_rate": 0.675,
+    "without": 0.512,
+    "synergy": 0.04
+   },
+   {
+    "card": "Alien Tech Institute",
+    "together": 993,
+    "win_rate": 0.608,
+    "without": 0.547,
+    "synergy": 0.039
+   },
+   {
+    "card": "New Economy",
+    "together": 1290,
+    "win_rate": 0.69,
+    "without": 0.538,
+    "synergy": 0.035
+   }
+  ],
+  "Plague World": [
+   {
+    "card": "Comet Zone",
+    "together": 348,
+    "win_rate": 0.51,
+    "without": 0.371,
+    "synergy": 0.13
+   },
+   {
+    "card": "Alien Toy Shop",
+    "together": 493,
+    "win_rate": 0.501,
+    "without": 0.367,
+    "synergy": 0.112
+   },
+   {
+    "card": "Gene Designers",
+    "together": 404,
+    "win_rate": 0.416,
+    "without": 0.379,
+    "synergy": 0.092
+   },
+   {
+    "card": "Diversified Economy",
+    "together": 591,
+    "win_rate": 0.476,
+    "without": 0.367,
+    "synergy": 0.092
+   },
+   {
+    "card": "Earth's Lost Colony",
+    "together": 700,
+    "win_rate": 0.42,
+    "without": 0.375,
+    "synergy": 0.091
+   },
+   {
+    "card": "Smuggling World",
+    "together": 371,
+    "win_rate": 0.461,
+    "without": 0.375,
+    "synergy": 0.088
+   }
+  ],
+  "Pre-Sentient Race": [
+   {
+    "card": "Secluded World",
+    "together": 314,
+    "win_rate": 0.487,
+    "without": 0.434,
+    "synergy": 0.069
+   },
+   {
+    "card": "Gene Designers",
+    "together": 442,
+    "win_rate": 0.446,
+    "without": 0.437,
+    "synergy": 0.066
+   },
+   {
+    "card": "Replicant Robots",
+    "together": 1123,
+    "win_rate": 0.438,
+    "without": 0.437,
+    "synergy": 0.057
+   },
+   {
+    "card": "Abandoned Alien Uplift Camp",
+    "together": 771,
+    "win_rate": 0.469,
+    "without": 0.433,
+    "synergy": 0.05
+   },
+   {
+    "card": "Alien Toy Shop",
+    "together": 605,
+    "win_rate": 0.502,
+    "without": 0.43,
+    "synergy": 0.048
+   }
+  ],
+  "Primitive Rebel World": [
+   {
+    "card": "Epsilon Eridani",
+    "together": 1624,
+    "win_rate": 0.503,
+    "without": 0.525,
+    "synergy": 0.03
+   }
+  ],
+  "Prospecting Guild": [
+   {
+    "card": "Galactic Engineers",
+    "together": 354,
+    "win_rate": 0.578,
+    "without": 0.578,
+    "synergy": 0.084
+   },
+   {
+    "card": "Distant World",
+    "together": 328,
+    "win_rate": 0.584,
+    "without": 0.578,
+    "synergy": 0.075
+   },
+   {
+    "card": "Alien Rosetta Stone World",
+    "together": 332,
+    "win_rate": 0.592,
+    "without": 0.578,
+    "synergy": 0.07
+   },
+   {
+    "card": "Bio-Hazard Mining World",
+    "together": 1216,
+    "win_rate": 0.608,
+    "without": 0.575,
+    "synergy": 0.062
+   },
+   {
+    "card": "Galactic Trendsetters",
+    "together": 307,
+    "win_rate": 0.604,
+    "without": 0.578,
+    "synergy": 0.062
+   },
+   {
+    "card": "Space Port",
+    "together": 812,
+    "win_rate": 0.601,
+    "without": 0.577,
+    "synergy": 0.061
+   }
+  ],
+  "Prosperous World": [
+   {
+    "card": "Galactic Studios",
+    "together": 634,
+    "win_rate": 0.542,
+    "without": 0.428,
+    "synergy": 0.107
+   },
+   {
+    "card": "Bio-Hazard Mining World",
+    "together": 456,
+    "win_rate": 0.522,
+    "without": 0.432,
+    "synergy": 0.106
+   },
+   {
+    "card": "Secluded World",
+    "together": 690,
+    "win_rate": 0.509,
+    "without": 0.43,
+    "synergy": 0.1
+   },
+   {
+    "card": "Distant World",
+    "together": 391,
+    "win_rate": 0.454,
+    "without": 0.438,
+    "synergy": 0.09
+   },
+   {
+    "card": "Replicant Robots",
+    "together": 1454,
+    "win_rate": 0.461,
+    "without": 0.432,
+    "synergy": 0.087
+   },
+   {
+    "card": "Plague World",
+    "together": 327,
+    "win_rate": 0.433,
+    "without": 0.439,
+    "synergy": 0.086
+   }
+  ],
+  "Public Works": [
+   {
+    "card": "Mining League",
+    "together": 1088,
+    "win_rate": 0.601,
+    "without": 0.523,
+    "synergy": 0.046
+   },
+   {
+    "card": "Galactic Developers",
+    "together": 4545,
+    "win_rate": 0.648,
+    "without": 0.501,
+    "synergy": 0.041
+   },
+   {
+    "card": "Galactic Federation",
+    "together": 4061,
+    "win_rate": 0.666,
+    "without": 0.501,
+    "synergy": 0.038
+   },
+   {
+    "card": "Galactic Bankers",
+    "together": 2807,
+    "win_rate": 0.696,
+    "without": 0.506,
+    "synergy": 0.03
+   }
+  ],
+  "R&D Crash Program": [
+   {
+    "card": "Galactic Federation",
+    "together": 336,
+    "win_rate": 0.579,
+    "without": 0.362,
+    "synergy": 0.083
+   },
+   {
+    "card": "Galactic Developers",
+    "together": 628,
+    "win_rate": 0.523,
+    "without": 0.355,
+    "synergy": 0.048
+   }
+  ],
+  "Radioactive World": [
+   {
+    "card": "Gem Smugglers",
+    "together": 625,
+    "win_rate": 0.516,
+    "without": 0.444,
+    "synergy": 0.097
+   },
+   {
+    "card": "Space Port",
+    "together": 448,
+    "win_rate": 0.496,
+    "without": 0.448,
+    "synergy": 0.079
+   },
+   {
+    "card": "Blaster Gem Mines",
+    "together": 446,
+    "win_rate": 0.512,
+    "without": 0.447,
+    "synergy": 0.072
+   },
+   {
+    "card": "Mining Robots",
+    "together": 1138,
+    "win_rate": 0.464,
+    "without": 0.449,
+    "synergy": 0.068
+   },
+   {
+    "card": "New Earth",
+    "together": 444,
+    "win_rate": 0.514,
+    "without": 0.447,
+    "synergy": 0.068
+   },
+   {
+    "card": "Old Earth",
+    "together": 572,
+    "win_rate": 0.433,
+    "without": 0.454,
+    "synergy": 0.066
+   }
+  ],
+  "Rebel Alliance": [
+   {
+    "card": "Alien Monolith",
+    "together": 583,
+    "win_rate": 0.73,
+    "without": 0.533,
+    "synergy": 0.044
+   },
+   {
+    "card": "Damaged Alien Factory",
+    "together": 1014,
+    "win_rate": 0.542,
+    "without": 0.546,
+    "synergy": 0.037
+   }
+  ],
+  "Rebel Base": [
+   {
+    "card": "Alien Tech Institute",
+    "together": 607,
+    "win_rate": 0.624,
+    "without": 0.552,
+    "synergy": 0.048
+   },
+   {
+    "card": "Improved Logistics",
+    "together": 2052,
+    "win_rate": 0.656,
+    "without": 0.533,
+    "synergy": 0.039
+   }
+  ],
+  "Rebel Cantina": [
+   {
+    "card": "Rebel Pact",
+    "together": 3201,
+    "win_rate": 0.428,
+    "without": 0.412,
+    "synergy": 0.039
+   }
+  ],
+  "Rebel Colony": [
+   {
+    "card": "Imperium Lords",
+    "together": 1304,
+    "win_rate": 0.679,
+    "without": 0.503,
+    "synergy": 0.044
+   },
+   {
+    "card": "Improved Logistics",
+    "together": 2133,
+    "win_rate": 0.618,
+    "without": 0.501,
+    "synergy": 0.033
+   }
+  ],
+  "Rebel Fuel Cache": [
+   {
+    "card": "Epsilon Eridani",
+    "together": 1763,
+    "win_rate": 0.517,
+    "without": 0.537,
+    "synergy": 0.034
+   }
+  ],
+  "Rebel Homeworld": [
+   {
+    "card": "Alien Rosetta Stone World",
+    "together": 389,
+    "win_rate": 0.568,
+    "without": 0.572,
+    "synergy": 0.055
+   },
+   {
+    "card": "Imperium Lords",
+    "together": 1236,
+    "win_rate": 0.72,
+    "without": 0.553,
+    "synergy": 0.036
+   }
+  ],
+  "Rebel Outpost": [
+   {
+    "card": "Trading Outpost",
+    "together": 585,
+    "win_rate": 0.61,
+    "without": 0.541,
+    "synergy": 0.073
+   },
+   {
+    "card": "Alien Tech Institute",
+    "together": 698,
+    "win_rate": 0.62,
+    "without": 0.54,
+    "synergy": 0.057
+   },
+   {
+    "card": "Imperium Seat",
+    "together": 1589,
+    "win_rate": 0.63,
+    "without": 0.533,
+    "synergy": 0.045
+   },
+   {
+    "card": "Improved Logistics",
+    "together": 2438,
+    "win_rate": 0.647,
+    "without": 0.521,
+    "synergy": 0.045
+   }
+  ],
+  "Rebel Pact": [
+   {
+    "card": "New Military Tactics",
+    "together": 302,
+    "win_rate": 0.392,
+    "without": 0.445,
+    "synergy": 0.063
+   },
+   {
+    "card": "Rebel Cantina",
+    "together": 3201,
+    "win_rate": 0.428,
+    "without": 0.45,
+    "synergy": 0.039
+   },
+   {
+    "card": "Contact Specialist",
+    "together": 2215,
+    "win_rate": 0.452,
+    "without": 0.442,
+    "synergy": 0.03
+   }
+  ],
+  "Rebel Stronghold": [
+   {
+    "card": "Hidden Fortress",
+    "together": 1874,
+    "win_rate": 0.681,
+    "without": 0.593,
+    "synergy": 0.043
+   },
+   {
+    "card": "Damaged Alien Factory",
+    "together": 968,
+    "win_rate": 0.607,
+    "without": 0.612,
+    "synergy": 0.034
+   },
+   {
+    "card": "New Galactic Order",
+    "together": 1942,
+    "win_rate": 0.692,
+    "without": 0.589,
+    "synergy": 0.033
+   }
+  ],
+  "Rebel Sympathizers": [],
+  "Rebel Warrior Race": [
+   {
+    "card": "Trading Outpost",
+    "together": 786,
+    "win_rate": 0.595,
+    "without": 0.553,
+    "synergy": 0.044
+   }
+  ],
+  "Refugee World": [
+   {
+    "card": "Secluded World",
+    "together": 383,
+    "win_rate": 0.509,
+    "without": 0.457,
+    "synergy": 0.07
+   },
+   {
+    "card": "Mining Conglomerate",
+    "together": 315,
+    "win_rate": 0.563,
+    "without": 0.453,
+    "synergy": 0.069
+   },
+   {
+    "card": "Alien Toy Shop",
+    "together": 385,
+    "win_rate": 0.544,
+    "without": 0.452,
+    "synergy": 0.068
+   },
+   {
+    "card": "Galactic Studios",
+    "together": 330,
+    "win_rate": 0.532,
+    "without": 0.455,
+    "synergy": 0.064
+   },
+   {
+    "card": "Ancient Race",
+    "together": 550,
+    "win_rate": 0.496,
+    "without": 0.456,
+    "synergy": 0.061
+   },
+   {
+    "card": "Old Earth",
+    "together": 455,
+    "win_rate": 0.432,
+    "without": 0.466,
+    "synergy": 0.052
+   }
+  ],
+  "Replicant Robots": [
+   {
+    "card": "Prosperous World",
+    "together": 1454,
+    "win_rate": 0.461,
+    "without": 0.416,
+    "synergy": 0.087
+   },
+   {
+    "card": "Black Market Trading World",
+    "together": 368,
+    "win_rate": 0.409,
+    "without": 0.42,
+    "synergy": 0.085
+   },
+   {
+    "card": "Plague World",
+    "together": 916,
+    "win_rate": 0.406,
+    "without": 0.421,
+    "synergy": 0.085
+   },
+   {
+    "card": "Tourist World",
+    "together": 829,
+    "win_rate": 0.457,
+    "without": 0.418,
+    "synergy": 0.08
+   },
+   {
+    "card": "Galactic Trendsetters",
+    "together": 1022,
+    "win_rate": 0.446,
+    "without": 0.419,
+    "synergy": 0.073
+   },
+   {
+    "card": "Bio-Hazard Mining World",
+    "together": 1474,
+    "win_rate": 0.467,
+    "without": 0.416,
+    "synergy": 0.071
+   }
+  ],
+  "Research Labs": [
+   {
+    "card": "Deficit Spending",
+    "together": 791,
+    "win_rate": 0.515,
+    "without": 0.462,
+    "synergy": 0.064
+   },
+   {
+    "card": "Galactic Salon",
+    "together": 1408,
+    "win_rate": 0.506,
+    "without": 0.461,
+    "synergy": 0.052
+   },
+   {
+    "card": "Galactic Developers",
+    "together": 2768,
+    "win_rate": 0.595,
+    "without": 0.431,
+    "synergy": 0.049
+   },
+   {
+    "card": "Alien Tech Institute",
+    "together": 957,
+    "win_rate": 0.524,
+    "without": 0.461,
+    "synergy": 0.041
+   },
+   {
+    "card": "New Economy",
+    "together": 1277,
+    "win_rate": 0.61,
+    "without": 0.45,
+    "synergy": 0.039
+   },
+   {
+    "card": "Galactic Federation",
+    "together": 2710,
+    "win_rate": 0.599,
+    "without": 0.431,
+    "synergy": 0.036
+   }
+  ],
+  "Runaway Robots": [
+   {
+    "card": "Asteroid Belt",
+    "together": 446,
+    "win_rate": 0.565,
+    "without": 0.523,
+    "synergy": 0.081
+   },
+   {
+    "card": "Space Port",
+    "together": 559,
+    "win_rate": 0.544,
+    "without": 0.524,
+    "synergy": 0.051
+   },
+   {
+    "card": "Interstellar Prospectors",
+    "together": 959,
+    "win_rate": 0.562,
+    "without": 0.522,
+    "synergy": 0.049
+   },
+   {
+    "card": "Comet Zone",
+    "together": 749,
+    "win_rate": 0.575,
+    "without": 0.522,
+    "synergy": 0.044
+   },
+   {
+    "card": "Mining Robots",
+    "together": 1346,
+    "win_rate": 0.514,
+    "without": 0.526,
+    "synergy": 0.042
+   }
+  ],
+  "Secluded World": [
+   {
+    "card": "Consumer Markets",
+    "together": 1231,
+    "win_rate": 0.558,
+    "without": 0.435,
+    "synergy": 0.121
+   },
+   {
+    "card": "Galactic Renaissance",
+    "together": 312,
+    "win_rate": 0.603,
+    "without": 0.448,
+    "synergy": 0.115
+   },
+   {
+    "card": "Prosperous World",
+    "together": 690,
+    "win_rate": 0.509,
+    "without": 0.448,
+    "synergy": 0.1
+   },
+   {
+    "card": "Smuggling World",
+    "together": 1057,
+    "win_rate": 0.525,
+    "without": 0.443,
+    "synergy": 0.089
+   },
+   {
+    "card": "Earth's Lost Colony",
+    "together": 1560,
+    "win_rate": 0.48,
+    "without": 0.447,
+    "synergy": 0.084
+   },
+   {
+    "card": "New Vinland",
+    "together": 778,
+    "win_rate": 0.495,
+    "without": 0.449,
+    "synergy": 0.072
+   }
+  ],
+  "Separatist Colony": [
+   {
+    "card": "Alien Tech Institute",
+    "together": 1027,
+    "win_rate": 0.523,
+    "without": 0.451,
+    "synergy": 0.051
+   },
+   {
+    "card": "Genetics Lab",
+    "together": 982,
+    "win_rate": 0.471,
+    "without": 0.455,
+    "synergy": 0.036
+   },
+   {
+    "card": "Deserted Alien World",
+    "together": 1258,
+    "win_rate": 0.487,
+    "without": 0.453,
+    "synergy": 0.036
+   },
+   {
+    "card": "New Galactic Order",
+    "together": 2497,
+    "win_rate": 0.554,
+    "without": 0.437,
+    "synergy": 0.035
+   },
+   {
+    "card": "Alien Uplift Center",
+    "together": 1855,
+    "win_rate": 0.583,
+    "without": 0.438,
+    "synergy": 0.035
+   },
+   {
+    "card": "Avian Uplift Race",
+    "together": 1952,
+    "win_rate": 0.538,
+    "without": 0.444,
+    "synergy": 0.033
+   }
+  ],
+  "Smuggling Lair": [
+   {
+    "card": "Mining Robots",
+    "together": 1419,
+    "win_rate": 0.531,
+    "without": 0.551,
+    "synergy": 0.035
+   }
+  ],
+  "Smuggling World": [
+   {
+    "card": "Free Trade Association",
+    "together": 1252,
+    "win_rate": 0.589,
+    "without": 0.45,
+    "synergy": 0.127
+   },
+   {
+    "card": "Spice World",
+    "together": 1160,
+    "win_rate": 0.529,
+    "without": 0.459,
+    "synergy": 0.1
+   },
+   {
+    "card": "Consumer Markets",
+    "together": 1530,
+    "win_rate": 0.546,
+    "without": 0.453,
+    "synergy": 0.092
+   },
+   {
+    "card": "Gem World",
+    "together": 1052,
+    "win_rate": 0.542,
+    "without": 0.458,
+    "synergy": 0.09
+   },
+   {
+    "card": "Secluded World",
+    "together": 1057,
+    "win_rate": 0.525,
+    "without": 0.46,
+    "synergy": 0.089
+   },
+   {
+    "card": "Plague World",
+    "together": 371,
+    "win_rate": 0.461,
+    "without": 0.467,
+    "synergy": 0.088
+   }
+  ],
+  "Space Marines": [
+   {
+    "card": "Galactic Developers",
+    "together": 3239,
+    "win_rate": 0.608,
+    "without": 0.46,
+    "synergy": 0.032
+   },
+   {
+    "card": "Alien Tech Institute",
+    "together": 1839,
+    "win_rate": 0.527,
+    "without": 0.475,
+    "synergy": 0.032
+   }
+  ],
+  "Space Mercenaries": [
+   {
+    "card": "Galactic Developers",
+    "together": 2228,
+    "win_rate": 0.608,
+    "without": 0.446,
+    "synergy": 0.046
+   }
+  ],
+  "Space Port": [
+   {
+    "card": "Alpha Centauri",
+    "together": 1535,
+    "win_rate": 0.523,
+    "without": 0.419,
+    "synergy": 0.085
+   },
+   {
+    "card": "Radioactive World",
+    "together": 448,
+    "win_rate": 0.496,
+    "without": 0.437,
+    "synergy": 0.079
+   },
+   {
+    "card": "Artist Colony",
+    "together": 566,
+    "win_rate": 0.494,
+    "without": 0.436,
+    "synergy": 0.072
+   },
+   {
+    "card": "Secluded World",
+    "together": 675,
+    "win_rate": 0.484,
+    "without": 0.436,
+    "synergy": 0.066
+   },
+   {
+    "card": "Prosperous World",
+    "together": 625,
+    "win_rate": 0.468,
+    "without": 0.438,
+    "synergy": 0.064
+   },
+   {
+    "card": "Imperium Armaments World",
+    "together": 465,
+    "win_rate": 0.444,
+    "without": 0.44,
+    "synergy": 0.062
+   }
+  ],
+  "Spice World": [
+   {
+    "card": "Galactic Renaissance",
+    "together": 321,
+    "win_rate": 0.587,
+    "without": 0.446,
+    "synergy": 0.101
+   },
+   {
+    "card": "Smuggling World",
+    "together": 1160,
+    "win_rate": 0.529,
+    "without": 0.439,
+    "synergy": 0.1
+   },
+   {
+    "card": "Free Trade Association",
+    "together": 1081,
+    "win_rate": 0.548,
+    "without": 0.437,
+    "synergy": 0.083
+   },
+   {
+    "card": "Consumer Markets",
+    "together": 1480,
+    "win_rate": 0.525,
+    "without": 0.436,
+    "synergy": 0.081
+   },
+   {
+    "card": "Dying Colony",
+    "together": 626,
+    "win_rate": 0.525,
+    "without": 0.445,
+    "synergy": 0.08
+   },
+   {
+    "card": "Earth's Lost Colony",
+    "together": 1679,
+    "win_rate": 0.473,
+    "without": 0.445,
+    "synergy": 0.079
+   }
+  ],
+  "Star Nomad Lair": [
+   {
+    "card": "Trading Outpost",
+    "together": 794,
+    "win_rate": 0.578,
+    "without": 0.542,
+    "synergy": 0.042
+   },
+   {
+    "card": "Abandoned Alien Uplift Camp",
+    "together": 839,
+    "win_rate": 0.571,
+    "without": 0.542,
+    "synergy": 0.042
+   }
+  ],
+  "Terraforming Guild": [
+   {
+    "card": "Hidden Fortress",
+    "together": 921,
+    "win_rate": 0.719,
+    "without": 0.6,
+    "synergy": 0.047
+   },
+   {
+    "card": "Alien Robot Sentry",
+    "together": 2103,
+    "win_rate": 0.699,
+    "without": 0.593,
+    "synergy": 0.04
+   },
+   {
+    "card": "Deserted Alien Outpost",
+    "together": 1097,
+    "win_rate": 0.623,
+    "without": 0.606,
+    "synergy": 0.04
+   },
+   {
+    "card": "Genetics Lab",
+    "together": 1245,
+    "win_rate": 0.621,
+    "without": 0.606,
+    "synergy": 0.035
+   }
+  ],
+  "Terraforming Robots": [
+   {
+    "card": "Alien Tech Institute",
+    "together": 780,
+    "win_rate": 0.579,
+    "without": 0.507,
+    "synergy": 0.047
+   },
+   {
+    "card": "Galactic Federation",
+    "together": 3160,
+    "win_rate": 0.653,
+    "without": 0.483,
+    "synergy": 0.041
+   },
+   {
+    "card": "Blaster Gem Mines",
+    "together": 1492,
+    "win_rate": 0.528,
+    "without": 0.508,
+    "synergy": 0.031
+   }
+  ],
+  "The Last of the Uplift Gnarssh": [
+   {
+    "card": "Galactic Genome Project",
+    "together": 743,
+    "win_rate": 0.527,
+    "without": 0.496,
+    "synergy": 0.049
+   },
+   {
+    "card": "Uplift Code",
+    "together": 1627,
+    "win_rate": 0.596,
+    "without": 0.48,
+    "synergy": 0.034
+   }
+  ],
+  "Tourist World": [
+   {
+    "card": "Lost Species Ark World",
+    "together": 382,
+    "win_rate": 0.539,
+    "without": 0.427,
+    "synergy": 0.128
+   },
+   {
+    "card": "Gem World",
+    "together": 453,
+    "win_rate": 0.524,
+    "without": 0.427,
+    "synergy": 0.097
+   },
+   {
+    "card": "Comet Zone",
+    "together": 464,
+    "win_rate": 0.52,
+    "without": 0.427,
+    "synergy": 0.084
+   },
+   {
+    "card": "Prosperous World",
+    "together": 331,
+    "win_rate": 0.482,
+    "without": 0.433,
+    "synergy": 0.081
+   },
+   {
+    "card": "Replicant Robots",
+    "together": 829,
+    "win_rate": 0.457,
+    "without": 0.433,
+    "synergy": 0.08
+   },
+   {
+    "card": "Mining World",
+    "together": 511,
+    "win_rate": 0.51,
+    "without": 0.427,
+    "synergy": 0.074
+   }
+  ],
+  "Trade League": [
+   {
+    "card": "Merchant Guild",
+    "together": 373,
+    "win_rate": 0.599,
+    "without": 0.512,
+    "synergy": 0.078
+   },
+   {
+    "card": "Blaster Gem Mines",
+    "together": 345,
+    "win_rate": 0.574,
+    "without": 0.513,
+    "synergy": 0.066
+   },
+   {
+    "card": "Pan-Galactic Research",
+    "together": 1176,
+    "win_rate": 0.642,
+    "without": 0.492,
+    "synergy": 0.061
+   },
+   {
+    "card": "Galactic Bankers",
+    "together": 860,
+    "win_rate": 0.71,
+    "without": 0.49,
+    "synergy": 0.052
+   },
+   {
+    "card": "Galactic Salon",
+    "together": 738,
+    "win_rate": 0.556,
+    "without": 0.512,
+    "synergy": 0.048
+   },
+   {
+    "card": "New Economy",
+    "together": 895,
+    "win_rate": 0.658,
+    "without": 0.496,
+    "synergy": 0.043
+   }
+  ],
+  "Trading Outpost": [
+   {
+    "card": "Deserted Alien Colony",
+    "together": 355,
+    "win_rate": 0.558,
+    "without": 0.461,
+    "synergy": 0.091
+   },
+   {
+    "card": "Rebel Outpost",
+    "together": 585,
+    "win_rate": 0.61,
+    "without": 0.455,
+    "synergy": 0.073
+   },
+   {
+    "card": "Alien Rosetta Stone World",
+    "together": 409,
+    "win_rate": 0.471,
+    "without": 0.464,
+    "synergy": 0.068
+   },
+   {
+    "card": "Alien Monolith",
+    "together": 309,
+    "win_rate": 0.678,
+    "without": 0.458,
+    "synergy": 0.066
+   },
+   {
+    "card": "Ancient Race",
+    "together": 1258,
+    "win_rate": 0.494,
+    "without": 0.46,
+    "synergy": 0.056
+   },
+   {
+    "card": "Rebel Warrior Race",
+    "together": 786,
+    "win_rate": 0.595,
+    "without": 0.453,
+    "synergy": 0.044
+   }
+  ],
+  "Universal Symbionts": [
+   {
+    "card": "Gene Designers",
+    "together": 519,
+    "win_rate": 0.478,
+    "without": 0.438,
+    "synergy": 0.1
+   },
+   {
+    "card": "Galactic Genome Project",
+    "together": 747,
+    "win_rate": 0.507,
+    "without": 0.432,
+    "synergy": 0.092
+   },
+   {
+    "card": "Empath World",
+    "together": 495,
+    "win_rate": 0.506,
+    "without": 0.436,
+    "synergy": 0.064
+   },
+   {
+    "card": "Lost Species Ark World",
+    "together": 527,
+    "win_rate": 0.485,
+    "without": 0.437,
+    "synergy": 0.061
+   },
+   {
+    "card": "Imperium Blaster Gem Consortium",
+    "together": 319,
+    "win_rate": 0.53,
+    "without": 0.436,
+    "synergy": 0.061
+   },
+   {
+    "card": "Abandoned Alien Uplift Camp",
+    "together": 885,
+    "win_rate": 0.478,
+    "without": 0.435,
+    "synergy": 0.056
+   }
+  ],
+  "Uplift Code": [
+   {
+    "card": "Galactic Genome Project",
+    "together": 436,
+    "win_rate": 0.618,
+    "without": 0.552,
+    "synergy": 0.086
+   },
+   {
+    "card": "Clandestine Uplift Lab",
+    "together": 1344,
+    "win_rate": 0.626,
+    "without": 0.538,
+    "synergy": 0.038
+   },
+   {
+    "card": "The Last of the Uplift Gnarssh",
+    "together": 1627,
+    "win_rate": 0.596,
+    "without": 0.543,
+    "synergy": 0.034
+   }
+  ],
+  "Volcanic World": [
+   {
+    "card": "Galactic Resort",
+    "together": 317,
+    "win_rate": 0.536,
+    "without": 0.454,
+    "synergy": 0.087
+   },
+   {
+    "card": "Galactic Studios",
+    "together": 553,
+    "win_rate": 0.538,
+    "without": 0.451,
+    "synergy": 0.077
+   },
+   {
+    "card": "Imperium Armaments World",
+    "together": 548,
+    "win_rate": 0.472,
+    "without": 0.456,
+    "synergy": 0.076
+   },
+   {
+    "card": "Mining League",
+    "together": 1083,
+    "win_rate": 0.545,
+    "without": 0.443,
+    "synergy": 0.072
+   },
+   {
+    "card": "Imperium Blaster Gem Consortium",
+    "together": 734,
+    "win_rate": 0.549,
+    "without": 0.448,
+    "synergy": 0.072
+   },
+   {
+    "card": "Blaster Gem Mines",
+    "together": 525,
+    "win_rate": 0.516,
+    "without": 0.453,
+    "synergy": 0.07
+   }
+  ]
+ }
+}

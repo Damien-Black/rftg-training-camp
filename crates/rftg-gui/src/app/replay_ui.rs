@@ -39,7 +39,7 @@ impl ReplayState {
 }
 
 /// Design index by card name.
-fn design_of(cache: &mut HashMap<String, Option<usize>>, name: &str) -> Option<usize> {
+pub(super) fn design_of(cache: &mut HashMap<String, Option<usize>>, name: &str) -> Option<usize> {
     *cache
         .entry(name.to_string())
         .or_insert_with(|| library().designs.iter().position(|d| d.name == name))
@@ -426,10 +426,14 @@ impl RftgApp {
                 );
             }
             if !p.goals.is_empty() {
-                ui.label(
-                    RichText::new(format!("Goals: {}", p.goals.join(", ")))
-                        .color(Color32::from_rgb(230, 200, 90)),
-                );
+                let gold = Color32::from_rgb(230, 200, 90);
+                ui.label(RichText::new("Goals:").color(gold));
+                for name in &p.goals {
+                    let resp = ui.label(RichText::new(name).color(gold));
+                    if let Some(i) = crate::goals::goal_index(name) {
+                        resp.on_hover_ui(|ui| crate::goals::goal_tooltip(ui, i, None));
+                    }
+                }
             }
         });
     }
@@ -455,10 +459,9 @@ impl RftgApp {
                         } else if !g.available {
                             t.push_str(" [gone]");
                         }
-                        if g.available {
-                            ui.label(t);
-                        } else {
-                            ui.weak(t);
+                        let resp = if g.available { ui.label(t) } else { ui.weak(t) };
+                        if let Some(i) = crate::goals::goal_index(&g.name) {
+                            resp.on_hover_ui(|ui| crate::goals::goal_tooltip(ui, i, None));
                         }
                     }
                 });
