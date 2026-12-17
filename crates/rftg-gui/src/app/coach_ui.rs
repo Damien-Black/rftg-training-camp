@@ -10,6 +10,7 @@ use rftg_core::library;
 use super::{CARD_RATIO, RftgApp, replay_ui::design_of};
 use crate::coach::{self, power_text, stats};
 use crate::images::ImageKey;
+use crate::vp::VpBreakdown;
 
 const IMAGE_W: f32 = 260.0;
 const COMBO_W: f32 = 56.0;
@@ -153,6 +154,11 @@ impl RftgApp {
                     .show(ui, |ui| {
                         ui.vertical(|ui| {
                             ui.set_max_width(ui.available_width());
+                            let vp = self.coach_vp.clone().filter(|b| b.card == d.name);
+                            if let Some(b) = vp {
+                                vp_section(ui, &b);
+                                ui.add_space(10.0);
+                            }
                             self.rules_section(ui, design, cx);
                             ui.add_space(10.0);
                             jump = self.notes_section(ui, design, cx);
@@ -401,6 +407,64 @@ fn thousands(n: u32) -> String {
         out.push(c);
     }
     out
+}
+
+/// The right-clicked card's current value and how it adds up.
+fn vp_section(ui: &mut Ui, b: &VpBreakdown) {
+    let gold = Color32::from_rgb(230, 200, 90);
+    section(
+        ui,
+        if b.if_played {
+            "Value if you played it now"
+        } else {
+            "Current value"
+        },
+    );
+    ui.label(
+        RichText::new(format!("{} VP", b.total))
+            .size(22.0)
+            .strong()
+            .color(gold),
+    );
+    egui::Grid::new("coach_vp")
+        .num_columns(3)
+        .spacing([12.0, 4.0])
+        .show(ui, |ui| {
+            if b.base != 0 {
+                ui.label("Printed VP");
+                ui.label("");
+                ui.label(RichText::new(format!("{:+}", b.base)).strong());
+                ui.end_row();
+            }
+            for l in &b.lines {
+                let weak = l.points == 0;
+                let rule = RichText::new(&l.rule);
+                ui.add(egui::Label::new(if weak { rule.weak() } else { rule }).wrap());
+                ui.weak(&l.detail);
+                let pts = RichText::new(format!("{:+}", l.points));
+                ui.label(if weak { pts.weak() } else { pts.strong() });
+                ui.end_row();
+                if !l.cards.is_empty() {
+                    ui.label("");
+                    ui.add(
+                        egui::Label::new(RichText::new(l.cards.join(", ")).small().weak()).wrap(),
+                    );
+                    ui.label("");
+                    ui.end_row();
+                }
+            }
+            ui.label(RichText::new("Total").strong());
+            ui.label("");
+            ui.label(
+                RichText::new(format!("{} VP", b.total))
+                    .strong()
+                    .color(gold),
+            );
+            ui.end_row();
+        });
+    if b.lines.len() > 1 {
+        ui.weak("Each tableau card counts once, for the first line it matches.");
+    }
 }
 
 fn section(ui: &mut Ui, title: &str) {

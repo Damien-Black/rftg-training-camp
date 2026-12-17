@@ -4,7 +4,7 @@
 //! (`check_goal_player`, `goal_minimum`) and the goal scoring in
 //! `score_game_player`.
 
-use eframe::egui::{Color32, RichText, Ui};
+use eframe::egui::{Color32, Response, RichText, Ui};
 use rftg_core::cards::GOAL_NAME;
 use rftg_core::consts::*;
 use rftg_core::engine::{check_goal_player, goal_minimum};
@@ -86,6 +86,20 @@ fn goal_rules(i: usize) -> &'static str {
 /// Index of the goal with this name, if any.
 pub fn goal_index(name: &str) -> Option<usize> {
     GOAL_NAME.iter().position(|n| *n == name)
+}
+
+/// Show `add_contents` as a tooltip as soon as `resp` is hovered, skipping
+/// egui's tooltip delay and its wait for the pointer to stop moving.
+pub fn instant_hover_ui(resp: Response, add_contents: impl FnOnce(&mut Ui)) -> Response {
+    if resp.hovered() {
+        resp.show_tooltip_ui(add_contents);
+    }
+    resp
+}
+
+/// Show goal `i`'s tooltip as soon as `resp` is hovered.
+pub fn on_goal_hover(resp: Response, i: usize, g: Option<&Game>) -> Response {
+    instant_hover_ui(resp, |ui| goal_tooltip(ui, i, g))
 }
 
 /// Render the tooltip for goal `i`: name, description, scoring rules and,

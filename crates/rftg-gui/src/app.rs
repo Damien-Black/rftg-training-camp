@@ -1,6 +1,7 @@
 //! The egui application: new-game dialog, table view and decision panel.
 
 use std::collections::HashMap;
+use std::path::PathBuf;
 use std::sync::mpsc::{Receiver, channel};
 use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -45,6 +46,8 @@ struct CardLook {
     red: bool,
     goods: i32,
     width: f32,
+    /// Current value of a "?" VP card, and whether that is "if played now".
+    vp: Option<(i32, bool)>,
 }
 
 pub struct RftgApp {
@@ -68,6 +71,8 @@ pub struct RftgApp {
     live_rec: Option<Arc<Mutex<Recorder>>>,
     /// The live game was already autosaved.
     autosaved: bool,
+    /// Where the live game was autosaved, if that worked.
+    autosave_path: Option<PathBuf>,
     /// Last export/autosave message.
     notice: Option<String>,
     /// Saved game open in the replay viewer.
@@ -76,6 +81,8 @@ pub struct RftgApp {
     design_cache: HashMap<String, Option<usize>>,
     /// Card shown in the coach modal (right-click on a card).
     coach_card: Option<usize>,
+    /// Itemized value of the right-clicked card, when it has "?" VP.
+    coach_vp: Option<crate::vp::VpBreakdown>,
     recommendation_rx: Option<Receiver<Result<String, String>>>,
     recommendation: Option<String>,
 }
@@ -116,10 +123,12 @@ impl RftgApp {
             games_started: 0,
             live_rec: None,
             autosaved: false,
+            autosave_path: None,
             notice: None,
             replay: None,
             design_cache: HashMap::new(),
             coach_card: None,
+            coach_vp: None,
             recommendation_rx: None,
             recommendation: None,
         };
@@ -175,6 +184,7 @@ impl RftgApp {
             Ok(h) => {
                 self.live_rec = Some(h.recorder.clone());
                 self.autosaved = false;
+                self.autosave_path = None;
                 self.handle = Some(h);
             }
             Err(e) => self.error = Some(format!("Could not start game thread: {e}")),
@@ -277,7 +287,11 @@ impl RftgApp {
         };
         self.autosaved = true;
         self.notice = Some(match autosave(&rec) {
-            Ok(p) => format!("Game saved to {}", p.display()),
+            Ok(p) => {
+                let msg = format!("Game saved to {}", p.display());
+                self.autosave_path = Some(p);
+                msg
+            }
             Err(e) => format!("Autosave failed: {e:#}"),
         });
     }
@@ -347,6 +361,7 @@ impl RftgApp {
         let (rect, resp) = ui.allocate_exact_size(size, Sense::click());
         if resp.secondary_clicked() {
             self.coach_card = Some(design);
+            self.coach_vp = None;
         }
         let ctx = ui.ctx().clone();
         let tex = self.texture(&ctx, ImageKey::Card(design), false);
@@ -463,6 +478,16 @@ impl RftgApp {
             } else {
                 card_text(ui, design);
             }
+            if let Some((vp, if_played)) = look.vp {
+                let when = if if_played { "if played now" } else { "now" };
+                ui.label(
+                    RichText::new(format!("Worth {vp} VP {when}"))
+                        .size(16.0)
+                        .strong()
+                        .color(Color32::from_rgb(230, 200, 90)),
+                );
+                ui.weak("Right-click for the breakdown");
+            }
         });
         if look.eligible {
             resp.on_hover_cursor(egui::CursorIcon::PointingHand)
@@ -476,6 +501,20 @@ impl RftgApp {
         let mut clicked = None;
         let game = self.game.clone();
         let Some(g) = game.as_ref() else { return None };
+        let me = Self::human_seat(g);
+        // "?" VP cards: value for the owner of a tableau card, else for you.
+        let vp_of = |c: i32| {
+            let card = &g.deck[c as usize];
+            if !crate::vp::has_bonus(card.d as usize) {
+                return None;
+            }
+            let who = if card.where_ as i32 == WHERE_ACTIVE {
+                card.owner as i32
+            } else {
+                me
+            };
+            crate::vp::breakdown(card.d as usize, &crate::vp::Tableau::from_game(g, who))
+        };
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = Vec2::new(6.0, 10.0);
             for &c in cards {
@@ -484,6 +523,7 @@ impl RftgApp {
                     Some(e) => (true, e.red),
                     None => (false, false),
                 };
+                let vp = vp_of(c);
                 let look = CardLook {
                     eligible,
                     selected: self.sel.cards.contains(&c),
@@ -494,8 +534,13 @@ impl RftgApp {
                         0
                     },
                     width,
+                    vp: vp.as_ref().map(|b| (b.total, b.if_played)),
                 };
-                if self.card(ui, card.d as usize, look).clicked() && eligible {
+                let resp = self.card(ui, card.d as usize, look);
+                if resp.secondary_clicked() {
+                    self.coach_vp = vp;
+                }
+                if resp.clicked() && eligible {
                     clicked = Some(c);
                 }
             }
@@ -734,9 +779,19 @@ impl RftgApp {
                 };
                 let legal = self.is_legal();
                 let mut done = false;
+                let mut review = false;
                 ui.horizontal(|ui| {
                     ui.label(RichText::new(&prompt).size(18.0).strong());
-                    if self.request.is_some() {
+                    if self.over && self.request.is_none() {
+                        ui.add_space(12.0);
+                        review = ui
+                            .add_enabled(
+                                self.live_record().is_some(),
+                                egui::Button::new(RichText::new("Review game").size(16.0)),
+                            )
+                            .on_hover_text("Open this game in the replay viewer and analyze it")
+                            .clicked();
+                    } else if self.request.is_some() {
                         ui.add_space(12.0);
                         let busy = self.recommendation_rx.is_some();
                         if ui
@@ -768,6 +823,9 @@ impl RftgApp {
                 self.decision_widgets(ui);
                 if done {
                     self.submit();
+                }
+                if review {
+                    self.review_live_game(ctx);
                 }
                 ui.separator();
                 self.hand_area(ui);
@@ -998,7 +1056,7 @@ impl RftgApp {
                             .unwrap_or(Vec2::new(220.0, 300.0));
                         (id, sz * (220.0 / sz.x.max(1.0)))
                     });
-                    ui.label(rt).on_hover_ui(|ui| {
+                    crate::goals::instant_hover_ui(ui.label(rt), |ui| {
                         ui.horizontal_top(|ui| {
                             if let Some(img) = img {
                                 ui.add(egui::Image::new(img));
@@ -1071,8 +1129,8 @@ impl RftgApp {
                 let gold = Color32::from_rgb(230, 200, 90);
                 ui.label(RichText::new("Goals:").color(gold));
                 for i in goals {
-                    ui.label(RichText::new(GOAL_NAME[i]).color(gold))
-                        .on_hover_ui(|ui| crate::goals::goal_tooltip(ui, i, Some(g)));
+                    let resp = ui.label(RichText::new(GOAL_NAME[i]).color(gold));
+                    crate::goals::on_goal_hover(resp, i, Some(g));
                 }
             }
         });
