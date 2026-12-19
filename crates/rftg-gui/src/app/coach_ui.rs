@@ -1,19 +1,27 @@
 //! Coach modal: opened by right-clicking a card. Shows the card, its rules in
-//! plain English, and the researched coach notes.
+//! plain English, and the researched coach notes. Right-clicking an action
+//! card shows its bonuses instead.
 
 use std::collections::HashSet;
 
 use eframe::egui::{self, Color32, RichText, ScrollArea, Ui, Vec2};
 use rftg_core::consts::*;
+use rftg_core::game::EXP_INFO;
 use rftg_core::library;
 
 use super::{CARD_RATIO, RftgApp, replay_ui::design_of};
+use crate::actions::{action_image, action_info};
 use crate::coach::{self, power_text, stats};
 use crate::images::ImageKey;
 use crate::vp::VpBreakdown;
 
 const IMAGE_W: f32 = 260.0;
 const COMBO_W: f32 = 56.0;
+/// Height limits of the modal for a card and for an action.
+const CARD_H: f32 = 760.0;
+const ACTION_H: f32 = 480.0;
+/// Width of the points column in the VP breakdown.
+const VP_POINTS_W: f32 = 26.0;
 const HIGHLIGHT: Color32 = Color32::from_rgb(120, 220, 120);
 
 /// What the modal needs to know about the game being shown.
@@ -75,36 +83,82 @@ impl RftgApp {
         }
     }
 
-    /// Draws the coach modal if a card was right-clicked.
+    /// Draws the coach modal if a card or an action was right-clicked.
     pub(super) fn coach_ui(&mut self, ctx: &egui::Context) {
+        if let Some(a) = self.coach_action {
+            let open = coach_modal(ctx, ACTION_H, |ui, h| self.action_body(ui, a, h));
+            if !open {
+                self.coach_action = None;
+            }
+            return;
+        }
         let Some(design) = self.coach_card else {
             return;
         };
         let cx = self.coach_context();
         let mut next = Some(design);
-        let resp = egui::Modal::new(egui::Id::new("coach")).show(ctx, |ui| {
-            let screen = ctx.content_rect().size();
-            let w = (screen.x * 0.85).min(980.0);
-            let h = (screen.y * 0.85).min(760.0);
-            ui.set_width(w);
-            ui.set_max_height(h);
-            if let Some(d) = self.coach_body(ui, design, &cx, h - 60.0) {
+        let open = coach_modal(ctx, CARD_H, |ui, h| {
+            if let Some(d) = self.coach_body(ui, design, &cx, h) {
                 next = Some(d);
             }
-            ui.separator();
-            ui.horizontal(|ui| {
-                ui.weak("Right-click any card for coach notes · Esc to close");
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui.button("Close").clicked() {
-                        next = None;
+        });
+        self.coach_card = next.filter(|_| open);
+    }
+
+    /// The modal's content for an action card.
+    fn action_body(&mut self, ui: &mut Ui, a: i32, h: f32) {
+        let Some(info) = action_info(a) else { return };
+        let has_prestige = self
+            .game
+            .as_ref()
+            .is_some_and(|g| EXP_INFO[g.expanded as usize].has_prestige);
+        ui.horizontal(|ui| {
+            ui.heading(info.title);
+            ui.label(RichText::new("Action card").weak());
+        });
+        ui.separator();
+        ui.horizontal_top(|ui| {
+            ui.vertical(|ui| {
+                ui.set_width(IMAGE_W);
+                let ctx = ui.ctx().clone();
+                match self.texture(&ctx, ImageKey::Action(action_image(a)), true) {
+                    Some(id) => {
+                        ui.add(egui::Image::new((
+                            id,
+                            Vec2::new(IMAGE_W, IMAGE_W * CARD_RATIO),
+                        )));
                     }
-                });
+                    None => {
+                        ui.weak("(no card image)");
+                    }
+                }
+            });
+            ui.separator();
+            ui.vertical(|ui| {
+                ScrollArea::vertical()
+                    .id_salt("coach_action")
+                    .max_height(h)
+                    .auto_shrink([false, true])
+                    .show(ui, |ui| {
+                        section(ui, "Your bonus for choosing it");
+                        bullet_list(ui, info.bonus);
+                        ui.add_space(10.0);
+                        section(ui, "What everyone does");
+                        bullet_list(ui, info.everyone);
+                        if has_prestige && !info.boost.is_empty() {
+                            ui.add_space(10.0);
+                            section(ui, "Prestige boost adds");
+                            bullet_list(ui, info.boost);
+                            ui.weak("Costs 1 prestige. Once per game, shared with Search.");
+                        }
+                        if !info.notes.is_empty() {
+                            ui.add_space(10.0);
+                            section(ui, "Good to know");
+                            bullet_list(ui, info.notes);
+                        }
+                    });
             });
         });
-        if resp.should_close() {
-            next = None;
-        }
-        self.coach_card = next;
     }
 
     /// The modal's content; returns a combo card the user clicked.
@@ -123,7 +177,7 @@ impl RftgApp {
         });
         ui.separator();
         ui.horizontal_top(|ui| {
-            // Left: the card image.
+            // Left: the card image and, for "?" VP cards, the value breakdown.
             ui.vertical(|ui| {
                 ui.set_width(IMAGE_W);
                 let ctx = ui.ctx().clone();
@@ -144,6 +198,15 @@ impl RftgApp {
                 if coach::copies_at(d, cx.expansion) == 0 {
                     ui.weak("Not in the deck at this game's expansion level.");
                 }
+                if let Some(b) = self.coach_vp.as_ref().filter(|b| b.card == d.name) {
+                    ui.add_space(6.0);
+                    let left = (h - ui.min_rect().height()).max(100.0);
+                    ScrollArea::vertical()
+                        .id_salt("coach_vp")
+                        .max_height(left)
+                        .auto_shrink([false, true])
+                        .show(ui, |ui| vp_section(ui, b));
+                }
             });
             ui.separator();
             // Right: rules and notes.
@@ -154,11 +217,6 @@ impl RftgApp {
                     .show(ui, |ui| {
                         ui.vertical(|ui| {
                             ui.set_max_width(ui.available_width());
-                            let vp = self.coach_vp.clone().filter(|b| b.card == d.name);
-                            if let Some(b) = vp {
-                                vp_section(ui, &b);
-                                ui.add_space(10.0);
-                            }
                             self.rules_section(ui, design, cx);
                             ui.add_space(10.0);
                             jump = self.notes_section(ui, design, cx);
@@ -409,62 +467,91 @@ fn thousands(n: u32) -> String {
     out
 }
 
-/// The right-clicked card's current value and how it adds up.
+/// The right-clicked card's current value and how it adds up, laid out for the
+/// narrow column under the card image.
 fn vp_section(ui: &mut Ui, b: &VpBreakdown) {
     let gold = Color32::from_rgb(230, 200, 90);
-    section(
-        ui,
-        if b.if_played {
-            "Value if you played it now"
-        } else {
-            "Current value"
-        },
-    );
+    let when = if b.if_played {
+        "if played now"
+    } else {
+        "right now"
+    };
     ui.label(
-        RichText::new(format!("{} VP", b.total))
-            .size(22.0)
+        RichText::new(format!("{} VP {when}", b.total))
+            .size(18.0)
             .strong()
             .color(gold),
     );
-    egui::Grid::new("coach_vp")
-        .num_columns(3)
-        .spacing([12.0, 4.0])
-        .show(ui, |ui| {
-            if b.base != 0 {
-                ui.label("Printed VP");
-                ui.label("");
-                ui.label(RichText::new(format!("{:+}", b.base)).strong());
-                ui.end_row();
-            }
-            for l in &b.lines {
-                let weak = l.points == 0;
-                let rule = RichText::new(&l.rule);
-                ui.add(egui::Label::new(if weak { rule.weak() } else { rule }).wrap());
-                ui.weak(&l.detail);
-                let pts = RichText::new(format!("{:+}", l.points));
-                ui.label(if weak { pts.weak() } else { pts.strong() });
-                ui.end_row();
-                if !l.cards.is_empty() {
-                    ui.label("");
-                    ui.add(
-                        egui::Label::new(RichText::new(l.cards.join(", ")).small().weak()).wrap(),
-                    );
-                    ui.label("");
-                    ui.end_row();
-                }
-            }
-            ui.label(RichText::new("Total").strong());
-            ui.label("");
-            ui.label(
-                RichText::new(format!("{} VP", b.total))
-                    .strong()
-                    .color(gold),
-            );
-            ui.end_row();
-        });
-    if b.lines.len() > 1 {
-        ui.weak("Each tableau card counts once, for the first line it matches.");
+    if b.base != 0 {
+        vp_row(ui, b.base, "Printed on the card", "");
     }
+    for l in &b.lines {
+        let detail = if l.cards.is_empty() {
+            l.detail.clone()
+        } else {
+            format!("{}: {}", l.detail, l.cards.join(", "))
+        };
+        vp_row(ui, l.points, &l.rule, &detail);
+    }
+    if b.lines.len() > 1 {
+        ui.add_space(4.0);
+        ui.add(
+            egui::Label::new(
+                RichText::new("Each tableau card counts once, for the first line it matches.")
+                    .small()
+                    .weak(),
+            )
+            .wrap(),
+        );
+    }
+}
+
+/// One line of the breakdown: points on the left, what earned them beside it.
+fn vp_row(ui: &mut Ui, points: i32, rule: &str, detail: &str) {
+    ui.horizontal_top(|ui| {
+        let pts = RichText::new(format!("{points:+}"));
+        let rule = RichText::new(rule);
+        let (pts, rule) = if points == 0 {
+            (RichText::new("0").weak(), rule.weak())
+        } else {
+            (pts.strong(), rule)
+        };
+        ui.vertical(|ui| {
+            ui.set_width(VP_POINTS_W);
+            ui.label(pts);
+        });
+        ui.vertical(|ui| {
+            ui.spacing_mut().item_spacing.y = 1.0;
+            ui.add(egui::Label::new(rule).wrap());
+            if !detail.is_empty() {
+                ui.add(egui::Label::new(RichText::new(detail).small().weak()).wrap());
+            }
+        });
+    });
+}
+
+/// The modal's frame and footer, at most `max_h` high, around `body`, which
+/// gets the height it may use. Returns whether the modal stays open.
+fn coach_modal(ctx: &egui::Context, max_h: f32, body: impl FnOnce(&mut Ui, f32)) -> bool {
+    let mut open = true;
+    let resp = egui::Modal::new(egui::Id::new("coach")).show(ctx, |ui| {
+        let screen = ctx.content_rect().size();
+        let w = (screen.x * 0.85).min(980.0);
+        let h = (screen.y * 0.85).min(max_h);
+        ui.set_width(w);
+        ui.set_max_height(h);
+        body(ui, h - 60.0);
+        ui.separator();
+        ui.horizontal(|ui| {
+            ui.weak("Right-click any card for coach notes · Esc to close");
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if ui.button("Close").clicked() {
+                    open = false;
+                }
+            });
+        });
+    });
+    open && !resp.should_close()
 }
 
 fn section(ui: &mut Ui, title: &str) {
@@ -477,10 +564,14 @@ fn bullets(ui: &mut Ui, title: &str, items: &[String]) {
     }
     ui.add_space(6.0);
     ui.label(RichText::new(title).strong());
+    bullet_list(ui, items);
+}
+
+fn bullet_list<S: AsRef<str>>(ui: &mut Ui, items: &[S]) {
     for i in items {
         ui.horizontal_top(|ui| {
             ui.label("•");
-            ui.add(egui::Label::new(i).wrap());
+            ui.add(egui::Label::new(i.as_ref()).wrap());
         });
     }
 }

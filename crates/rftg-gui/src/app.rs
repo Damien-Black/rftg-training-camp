@@ -20,8 +20,10 @@ mod coach_ui;
 mod replay_ui;
 
 use crate::GuiOptions;
+use crate::actions::{action_image, action_info};
 use crate::control::{AiPool, GameHandle, GameSetup, ToUi, spawn_game};
 use crate::decision::{DecisionRequest, Selection, Widget, Zone};
+use crate::describe::TextPart;
 use crate::images::{ImageBundle, ImageKey};
 use crate::labels::{ACTION_LABEL, action_name};
 use crate::record::GameRecord;
@@ -30,6 +32,8 @@ use crate::recorder::{Recorder, autosave, autosave_dir, default_file_name};
 const CARD_W: f32 = 84.0;
 const CARD_RATIO: f32 = 520.0 / 372.0;
 const ZOOM_W: f32 = 300.0;
+/// Color of a card pointed out by hovering its name.
+const HIGHLIGHT: Color32 = Color32::from_rgb(0, 200, 255);
 
 /// State of the "New game" dialog.
 struct NewGameDialog {
@@ -48,6 +52,8 @@ struct CardLook {
     width: f32,
     /// Current value of a "?" VP card, and whether that is "if played now".
     vp: Option<(i32, bool)>,
+    /// Pointed out from elsewhere (its name is hovered).
+    highlight: bool,
 }
 
 pub struct RftgApp {
@@ -81,10 +87,16 @@ pub struct RftgApp {
     design_cache: HashMap<String, Option<usize>>,
     /// Card shown in the coach modal (right-click on a card).
     coach_card: Option<usize>,
+    /// Action card shown in the coach modal (right-click on an action).
+    coach_action: Option<i32>,
     /// Itemized value of the right-clicked card, when it has "?" VP.
     coach_vp: Option<crate::vp::VpBreakdown>,
-    recommendation_rx: Option<Receiver<Result<String, String>>>,
-    recommendation: Option<String>,
+    recommendation_rx: Option<Receiver<Result<Vec<TextPart>, String>>>,
+    recommendation: Option<Vec<TextPart>>,
+    /// Card whose name is hovered in the recommendation (deck index).
+    highlight: Option<i32>,
+    /// `highlight` changed this frame: scroll the card into view.
+    highlight_new: bool,
 }
 
 fn time_seed() -> u32 {
@@ -128,9 +140,12 @@ impl RftgApp {
             replay: None,
             design_cache: HashMap::new(),
             coach_card: None,
+            coach_action: None,
             coach_vp: None,
             recommendation_rx: None,
             recommendation: None,
+            highlight: None,
+            highlight_new: false,
         };
         // A replay file opens the viewer; a preset setup starts a game right
         // away; otherwise ask.
@@ -244,13 +259,18 @@ impl RftgApp {
         match rx.try_recv() {
             Ok(result) => {
                 self.recommendation = Some(match result {
-                    Ok(text) => format!("AI recommends: {text}"),
-                    Err(error) => format!("Could not get recommendation: {error}"),
+                    Ok(mut parts) => {
+                        parts.insert(0, TextPart::plain("AI recommends: "));
+                        parts
+                    }
+                    Err(error) => vec![TextPart::plain(format!(
+                        "Could not get recommendation: {error}"
+                    ))],
                 });
                 self.recommendation_rx = None;
             }
             Err(std::sync::mpsc::TryRecvError::Disconnected) => {
-                self.recommendation = Some("Could not get recommendation.".into());
+                self.recommendation = Some(vec![TextPart::plain("Could not get recommendation.")]);
                 self.recommendation_rx = None;
             }
             Err(std::sync::mpsc::TryRecvError::Empty) => {}
@@ -361,6 +381,7 @@ impl RftgApp {
         let (rect, resp) = ui.allocate_exact_size(size, Sense::click());
         if resp.secondary_clicked() {
             self.coach_card = Some(design);
+            self.coach_action = None;
             self.coach_vp = None;
         }
         let ctx = ui.ctx().clone();
@@ -468,6 +489,16 @@ impl RftgApp {
                 StrokeKind::Outside,
             );
         }
+        if look.highlight {
+            // Inside the card, so that the selection outline stays visible.
+            painter.rect(
+                r,
+                CornerRadius::same(5),
+                HIGHLIGHT.gamma_multiply(0.25),
+                Stroke::new(6.0, HIGHLIGHT),
+                StrokeKind::Inside,
+            );
+        }
         let full = self.texture(&ctx, ImageKey::Card(design), true);
         let resp = resp.on_hover_ui(|ui| {
             if let Some(id) = full {
@@ -535,8 +566,16 @@ impl RftgApp {
                     },
                     width,
                     vp: vp.as_ref().map(|b| (b.total, b.if_played)),
+                    highlight: self.highlight == Some(c),
                 };
                 let resp = self.card(ui, card.d as usize, look);
+                // The choices strip does not scroll; the hand and table do.
+                let in_strip = self.request.as_ref().is_some_and(|r| {
+                    r.shown.contains(&c) || r.eligible_for(c).is_some_and(|e| e.extra)
+                });
+                if look.highlight && self.highlight_new && !in_strip {
+                    resp.scroll_to_me(None);
+                }
                 if resp.secondary_clicked() {
                     self.coach_vp = vp;
                 }
@@ -817,9 +856,7 @@ impl RftgApp {
                         ui.spinner();
                     }
                 });
-                if let Some(text) = &self.recommendation {
-                    ui.label(RichText::new(text).color(Color32::LIGHT_BLUE));
-                }
+                self.recommendation_line(ui);
                 self.decision_widgets(ui);
                 if done {
                     self.submit();
@@ -836,6 +873,26 @@ impl RftgApp {
         {
             self.submit();
         }
+    }
+
+    /// The AI's recommendation; hovering a card name highlights that card.
+    /// Drawn before the cards, so the highlight shows in the same frame.
+    fn recommendation_line(&mut self, ui: &mut Ui) {
+        let before = self.highlight.take();
+        if let Some(parts) = &self.recommendation {
+            ui.horizontal_wrapped(|ui| {
+                ui.spacing_mut().item_spacing.x = 0.0;
+                for p in parts {
+                    let text = RichText::new(&p.text).color(Color32::LIGHT_BLUE);
+                    if p.card.is_none() {
+                        ui.label(text);
+                    } else if ui.label(text.underline()).hovered() {
+                        self.highlight = p.card;
+                    }
+                }
+            });
+        }
+        self.highlight_new = self.highlight.is_some() && self.highlight != before;
     }
 
     fn decision_widgets(&mut self, ui: &mut Ui) {
@@ -859,13 +916,11 @@ impl RftgApp {
                         if self.sel.prestige == a {
                             label = format!("★ {label}");
                         }
-                        let img_idx = match a {
-                            ACT_DEVELOP2 => ACT_DEVELOP,
-                            ACT_SETTLE2 => ACT_SETTLE,
-                            x => x,
-                        } as usize;
+                        let key = ImageKey::Action(action_image(a));
                         let ctx = ui.ctx().clone();
-                        let tex = self.texture(&ctx, ImageKey::Action(img_idx), false);
+                        let tex = self.texture(&ctx, key, false);
+                        let full = self.texture(&ctx, key, true);
+                        let boosted = self.sel.prestige == a;
                         ui.vertical(|ui| {
                             let resp = if let Some(id) = tex {
                                 let img =
@@ -884,6 +939,18 @@ impl RftgApp {
                             if resp.clicked() {
                                 click = Some(a);
                             }
+                            // An action that is already fixed is disabled and
+                            // senses nothing, so cover it with its own sensor.
+                            let resp = if fixed {
+                                ui.interact(resp.rect, resp.id.with("info"), Sense::click())
+                            } else {
+                                resp
+                            };
+                            if resp.secondary_clicked() {
+                                self.coach_action = Some(a);
+                                self.coach_card = None;
+                            }
+                            resp.on_hover_ui(|ui| action_tooltip(ui, a, full, boosted));
                         });
                     }
                     if *prestige_toggle {
@@ -1148,6 +1215,37 @@ impl RftgApp {
         }
         let _ = Zone::Hand;
     }
+}
+
+/// Hover preview of an action card: the picture and your bonus in words.
+fn action_tooltip(ui: &mut Ui, a: i32, image: Option<egui::TextureId>, boosted: bool) {
+    let Some(info) = action_info(a) else { return };
+    ui.set_max_width(ZOOM_W);
+    match image {
+        Some(id) => {
+            ui.add(egui::Image::new((
+                id,
+                Vec2::new(ZOOM_W, ZOOM_W * CARD_RATIO),
+            )));
+        }
+        None => {
+            ui.strong(info.title);
+        }
+    }
+    for l in info.bonus {
+        ui.label(*l);
+    }
+    if boosted {
+        ui.label(
+            RichText::new("★ Prestige boost")
+                .strong()
+                .color(Color32::from_rgb(230, 200, 90)),
+        );
+        for l in info.boost {
+            ui.label(*l);
+        }
+    }
+    ui.weak("Right-click for details");
 }
 
 /// Text description of a card (tooltip fallback when there are no images).

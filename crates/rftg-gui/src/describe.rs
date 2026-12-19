@@ -46,16 +46,71 @@ fn card_name(g: &Game, c: i32) -> String {
     }
 }
 
-fn names(g: &Game, cards: &[i32]) -> String {
-    cards
-        .iter()
-        .map(|&c| card_name(g, c))
-        .collect::<Vec<_>>()
-        .join(", ")
+/// A piece of a description; `card` is set when the text is that card's name.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TextPart {
+    pub text: String,
+    /// Deck index of the named card.
+    pub card: Option<i32>,
 }
 
-fn or_nothing(s: String) -> String {
-    if s.is_empty() { "nothing".into() } else { s }
+impl TextPart {
+    pub fn plain(text: impl Into<String>) -> TextPart {
+        TextPart {
+            text: text.into(),
+            card: None,
+        }
+    }
+}
+
+/// Builds a description, keeping track of the cards it names.
+struct Parts<'a> {
+    g: &'a Game,
+    out: Vec<TextPart>,
+}
+
+impl Parts<'_> {
+    fn text(mut self, t: &str) -> Self {
+        if !t.is_empty() {
+            self.out.push(TextPart::plain(t));
+        }
+        self
+    }
+
+    fn card(mut self, c: i32) -> Self {
+        self.out.push(TextPart {
+            text: card_name(self.g, c),
+            card: (0..self.g.deck_size).contains(&c).then_some(c),
+        });
+        self
+    }
+
+    /// Comma-separated names, or "nothing".
+    fn cards(mut self, cards: &[i32]) -> Self {
+        if cards.is_empty() {
+            return self.text("nothing");
+        }
+        for (i, &c) in cards.iter().enumerate() {
+            if i > 0 {
+                self = self.text(", ");
+            }
+            self = self.card(c);
+        }
+        self
+    }
+
+    /// Text that may mention `cards` by name.
+    fn mentions(mut self, t: &str, cards: &[i32]) -> Self {
+        let mut rest = t;
+        for &c in cards {
+            let name = card_name(self.g, c);
+            if let Some(at) = rest.find(&name) {
+                self = self.text(&rest[..at]).card(c);
+                rest = &rest[at + name.len()..];
+            }
+        }
+        self.text(rest)
+    }
 }
 
 /// The answer `(rv, list, special)` (as written to the choice log) in words.
@@ -65,16 +120,34 @@ pub fn describe_answer(
     list: Option<&[i32]>,
     special: Option<&[i32]>,
 ) -> String {
+    answer_parts(req, rv, list, special)
+        .into_iter()
+        .map(|p| p.text)
+        .collect()
+}
+
+/// [`describe_answer`], split so that every card name is its own part.
+pub fn answer_parts(
+    req: &DecisionRequest,
+    rv: i32,
+    list: Option<&[i32]>,
+    special: Option<&[i32]>,
+) -> Vec<TextPart> {
     let g = &req.game;
     let l = list.unwrap_or(&[]);
     let s = special.unwrap_or(&[]);
+    let p = Parts { g, out: Vec::new() };
     if req.type_ == CHOICE_ACTION {
         let acts: Vec<String> = l
             .iter()
             .filter(|&&a| a >= 0)
             .map(|&a| action_name(a))
             .collect();
-        return or_nothing(acts.join(" + "));
+        return if acts.is_empty() {
+            p.text("nothing").out
+        } else {
+            p.text(&acts.join(" + ")).out
+        };
     }
     if let Widget::Options { labels } = &req.widget {
         let hit = req.options.iter().position(|o| match *o {
@@ -84,60 +157,67 @@ pub fn describe_answer(
         });
         if let Some(i) = hit {
             if let Some(t) = labels.get(i) {
-                return t.clone();
+                let cards = match req.options[i] {
+                    // Both halves are cards here; elsewhere the second one
+                    // is a power number.
+                    OptVal::Pair(c, b) if req.type_ == CHOICE_TAKEOVER_PREVENT => vec![c, b],
+                    OptVal::Pair(c, _) => vec![c],
+                    _ => Vec::new(),
+                };
+                return p.mentions(t, &cards).out;
             }
         }
     }
     match req.type_ {
         CHOICE_PLACE | CHOICE_ANTE | CHOICE_KEEP => {
             if rv >= 0 {
-                card_name(g, rv)
+                p.card(rv)
             } else {
-                "nothing".into()
+                p.text("nothing")
             }
         }
         CHOICE_TAKEOVER => {
             if rv < 0 {
-                "no takeover".into()
-            } else if let Some(&p) = s.first() {
-                format!("take over {} using {}", card_name(g, rv), card_name(g, p))
+                p.text("no takeover")
+            } else if let Some(&by) = s.first() {
+                p.text("take over ").card(rv).text(" using ").card(by)
             } else {
-                format!("take over {}", card_name(g, rv))
+                p.text("take over ").card(rv)
             }
         }
-        CHOICE_LUCKY => rv.to_string(),
-        CHOICE_START => format!(
-            "start with {}; discard {}",
-            or_nothing(names(g, s)),
-            or_nothing(names(g, l))
-        ),
+        CHOICE_LUCKY => p.text(&rv.to_string()),
+        CHOICE_START => p.text("start with ").cards(s).text("; discard ").cards(l),
         CHOICE_PAYMENT | CHOICE_DEFEND | CHOICE_UPGRADE => {
-            let mut t = or_nothing(names(g, l));
-            if !s.is_empty() {
-                t.push_str(&format!("; using {}", names(g, s)));
+            let p = p.cards(l);
+            if s.is_empty() {
+                p
+            } else {
+                p.text("; using ").cards(s)
             }
-            t
         }
         CHOICE_TRADE | CHOICE_WINDFALL | CHOICE_GOOD => {
             if l.is_empty() {
-                "nothing".into()
+                p.text("nothing")
             } else {
-                format!("good on {}", names(g, l))
+                p.text("good on ").cards(l)
             }
         }
         CHOICE_DISCARD_PRODUCE => {
             if l.is_empty() {
-                "nothing".into()
+                p.text("nothing")
+            } else if s.is_empty() {
+                p.text("discard ").cards(l).text(" to produce on ")
             } else {
-                format!("discard {} to produce on {}", names(g, l), names(g, s))
+                p.text("discard ").cards(l).text(" to produce on ").cards(s)
             }
         }
         _ => {
             let mut all = l.to_vec();
             all.extend_from_slice(s);
-            or_nothing(names(g, &all))
+            p.cards(&all)
         }
     }
+    .out
 }
 
 /// The options offered, in words.
@@ -234,5 +314,57 @@ mod tests {
             "Develop + Settle"
         );
         assert_eq!(decision_kind(CHOICE_ACTION), "Choose action");
+    }
+
+    #[test]
+    fn answers_know_their_cards() {
+        let g = GameSetup::default().make_game();
+        // Two copies of one design: the parts must tell them apart.
+        let (a, b) = (0..g.deck_size)
+            .flat_map(|i| (i + 1..g.deck_size).map(move |j| (i, j)))
+            .find(|&(i, j)| g.deck[i as usize].d == g.deck[j as usize].d)
+            .expect("a duplicated card");
+        let name = g.d(a).name.clone();
+        let request = |type_: i32, cards: &[i32], arg1: i32| {
+            let mut list = cards.to_vec();
+            let n = list.len() as i32;
+            DecisionRequest::new(
+                g.clone(),
+                0,
+                type_,
+                &mut list,
+                Some(n),
+                &mut [],
+                Some(0),
+                arg1,
+                0,
+                0,
+            )
+        };
+        let ids = |p: &[TextPart]| p.iter().filter_map(|p| p.card).collect::<Vec<_>>();
+
+        let req = request(CHOICE_DISCARD, &[a, b], 1);
+        let p = answer_parts(&req, 0, Some(&[b, a]), None);
+        assert_eq!(ids(&p), [b, a]);
+        assert_eq!(
+            describe_answer(&req, 0, Some(&[b, a]), None),
+            format!("{name}, {name}")
+        );
+        let p = answer_parts(&req, 0, Some(&[]), None);
+        assert_eq!(p, [TextPart::plain("nothing")]);
+
+        let req = request(CHOICE_TRADE, &[a, b], 0);
+        let p = answer_parts(&req, 0, Some(&[b]), None);
+        assert_eq!(ids(&p), [b]);
+        assert_eq!(p[0], TextPart::plain("good on "));
+
+        let parts = Parts {
+            g: &g,
+            out: Vec::new(),
+        }
+        .mentions(&format!("Use {name} now"), &[b]);
+        assert_eq!(ids(&parts.out), [b]);
+        let text: String = parts.out.into_iter().map(|p| p.text).collect();
+        assert_eq!(text, format!("Use {name} now"));
     }
 }

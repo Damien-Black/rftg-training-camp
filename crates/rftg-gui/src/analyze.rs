@@ -20,7 +20,7 @@ use rftg_core::engine::*;
 use rftg_core::game::Game;
 
 use crate::decision::DecisionRequest;
-use crate::describe::describe_answer;
+use crate::describe::{TextPart, answer_parts, describe_answer};
 use crate::labels::action_name;
 use crate::record::{AnalysisInfo, BUILD, GameRecord, OptionScore, StepKind};
 
@@ -37,7 +37,7 @@ pub struct Progress {
 
 /// Ask the game's AI to answer a live human decision without changing the
 /// game. Runs on the caller's worker thread (the AI needs a large stack).
-pub fn recommend(req: &DecisionRequest, net_dirs: &[PathBuf]) -> anyhow::Result<String> {
+pub fn recommend(req: &DecisionRequest, net_dirs: &[PathBuf]) -> anyhow::Result<Vec<TextPart>> {
     let mut analyst = Ai::new(rftg_ai::NetConfig {
         dirs: net_dirs.to_vec(),
         save_dir: None,
@@ -65,7 +65,7 @@ pub fn recommend(req: &DecisionRequest, net_dirs: &[PathBuf]) -> anyhow::Result<
     );
     let (choice, _) = parse_choice(g.logs[req.who as usize].as_slice(), before)
         .ok_or_else(|| anyhow!("AI did not return a recommendation"))?;
-    Ok(describe_answer(
+    Ok(answer_parts(
         req,
         choice.rv,
         Some(&choice.list),
