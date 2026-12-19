@@ -5,6 +5,7 @@
 //! port of gui.c's `gui_choose_*` functions) and answered from the egui UI
 //! in [`app`].
 
+pub mod actions;
 pub mod analyze;
 pub mod app;
 pub mod coach;
@@ -17,6 +18,7 @@ mod labels;
 pub mod record;
 pub mod recorder;
 pub mod replay;
+pub mod vp;
 
 use std::path::PathBuf;
 

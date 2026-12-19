@@ -11,6 +11,8 @@ use super::{CARD_W, CardLook, RftgApp};
 use crate::record::{GameRecord, PlayerView, Step, StepKind};
 use crate::recorder::autosave_dir;
 use crate::replay::{AnalysisJob, ReplayNav, spawn_analysis};
+use crate::vp::{Tableau, breakdown};
+use rftg_core::consts::GOOD_ANY;
 
 /// A record open in the viewer.
 pub(super) struct ReplayState {
@@ -66,6 +68,24 @@ impl RftgApp {
                 self.notice = None;
             }
             Err(e) => self.notice = Some(format!("Could not open: {e:#}")),
+        }
+    }
+
+    /// Open the finished live game in the viewer and analyze it. Uses the
+    /// autosaved file when there is one, so the analysis is saved with it and
+    /// a game already analyzed is not analyzed again.
+    pub(super) fn review_live_game(&mut self, ctx: &egui::Context) {
+        self.autosave_live();
+        let path = self.autosave_path.clone();
+        let saved = path.as_ref().and_then(|p| GameRecord::load(p).ok());
+        let Some(rec) = saved.or_else(|| self.live_record()) else {
+            return;
+        };
+        let state = ReplayState::new(rec, path);
+        let analyzed = state.analyzed();
+        self.replay = Some(state);
+        if !analyzed {
+            self.start_analysis(ctx);
         }
     }
 
@@ -373,18 +393,42 @@ impl RftgApp {
             });
     }
 
-    fn cards(&mut self, ui: &mut Ui, names: &[String], goods: &[String], width: f32) {
+    /// Draw cards that are in `owner`'s hand or tableau.
+    fn cards(
+        &mut self,
+        ui: &mut Ui,
+        names: &[String],
+        goods: &[String],
+        width: f32,
+        owner: &PlayerView,
+    ) {
+        let tableau = Tableau {
+            designs: owner
+                .tableau
+                .iter()
+                .filter_map(|n| design_of(&mut self.design_cache, n))
+                .collect(),
+            vp_chips: owner.vp_chips,
+            military: owner.military,
+            prestige: owner.prestige.unwrap_or(0),
+            // Not recorded: Oort Cloud counts as no kind.
+            oort_kind: GOOD_ANY,
+        };
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = egui::Vec2::new(6.0, 10.0);
             for n in names {
                 match design_of(&mut self.design_cache, n) {
                     Some(d) => {
+                        let vp = breakdown(d, &tableau);
                         let look = CardLook {
                             goods: goods.contains(n) as i32,
                             width,
+                            vp: vp.as_ref().map(|b| (b.total, b.if_played)),
                             ..Default::default()
                         };
-                        self.card(ui, d, look);
+                        if self.card(ui, d, look).secondary_clicked() {
+                            self.coach_vp = vp;
+                        }
                     }
                     None => {
                         ui.label(n);
@@ -400,7 +444,7 @@ impl RftgApp {
         ScrollArea::vertical()
             .id_salt("replay_hand")
             .show(ui, |ui| {
-                self.cards(ui, &hand, &[], CARD_W * 1.15);
+                self.cards(ui, &hand, &[], CARD_W * 1.15, you);
             });
     }
 
@@ -431,7 +475,7 @@ impl RftgApp {
                 for name in &p.goals {
                     let resp = ui.label(RichText::new(name).color(gold));
                     if let Some(i) = crate::goals::goal_index(name) {
-                        resp.on_hover_ui(|ui| crate::goals::goal_tooltip(ui, i, None));
+                        crate::goals::on_goal_hover(resp, i, None);
                     }
                 }
             }
@@ -461,7 +505,7 @@ impl RftgApp {
                         }
                         let resp = if g.available { ui.label(t) } else { ui.weak(t) };
                         if let Some(i) = crate::goals::goal_index(&g.name) {
-                            resp.on_hover_ui(|ui| crate::goals::goal_tooltip(ui, i, None));
+                            crate::goals::on_goal_hover(resp, i, None);
                         }
                     }
                 });
@@ -476,7 +520,7 @@ impl RftgApp {
                         if p.tableau.is_empty() {
                             ui.weak("(no cards)");
                         } else {
-                            self.cards(ui, &p.tableau, &p.goods_on, CARD_W);
+                            self.cards(ui, &p.tableau, &p.goods_on, CARD_W, p);
                         }
                         ui.separator();
                     }
