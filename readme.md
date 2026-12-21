@@ -46,6 +46,9 @@ Every game you play in the GUI is recorded from your point of view: your hand, e
 ### Coach mode
 Right-click any card (in a game or in the replay viewer) to see what it does in plain English, generated from the engine's card data, plus strategy notes: how to play it, combos (marked ★ when you hold them), when to skip it, and sources. The notes cover every card in a Rebel vs Imperium game with promo cards and live in `crates/rftg-gui/data/coach/*.json`; see `docs/coach/research-prompt.md` for how they were researched.
 
+### Changing the interface
+The game screen, the replay viewer and the pop-ups share one small design system. `crates/rftg-gui/src/theme.rs` names colors by what they mean (green is yours, blue is the coach, gold is points, red is a loss) and holds text sizes and spacing. `crates/rftg-gui/src/app/widgets.rs` has the shared pieces: stats, tags, player headers, card rows, outlines and panels. Use those instead of writing colors or sizes where something is drawn.
+
 Plain `cargo run`/`cargo build` produce optimized builds; `cargo run --release` adds whole-program optimization (about 15% faster). For an unoptimized debugging build with overflow checks, use `cargo debug` (for example `cargo debug -- sim -g 1`).
 
 Design notes are in [docs/rust-port](docs/rust-port).

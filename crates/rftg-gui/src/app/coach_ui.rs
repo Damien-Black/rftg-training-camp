@@ -4,15 +4,16 @@
 
 use std::collections::HashSet;
 
-use eframe::egui::{self, Color32, RichText, ScrollArea, Ui, Vec2};
+use eframe::egui::{self, RichText, ScrollArea, Ui, Vec2};
 use rftg_core::consts::*;
 use rftg_core::game::EXP_INFO;
 use rftg_core::library;
 
-use super::{CARD_RATIO, RftgApp, replay_ui::design_of};
+use super::{CARD_RATIO, RftgApp, ZOOM_W, replay_ui::design_of, widgets};
 use crate::actions::{action_image, action_info};
 use crate::coach::{self, power_text, stats};
 use crate::images::ImageKey;
+use crate::theme;
 use crate::vp::VpBreakdown;
 
 const IMAGE_W: f32 = 260.0;
@@ -22,7 +23,6 @@ const CARD_H: f32 = 760.0;
 const ACTION_H: f32 = 480.0;
 /// Width of the points column in the VP breakdown.
 const VP_POINTS_W: f32 = 26.0;
-const HIGHLIGHT: Color32 = Color32::from_rgb(120, 220, 120);
 
 /// What the modal needs to know about the game being shown.
 struct CoachContext {
@@ -193,7 +193,7 @@ impl RftgApp {
                     }
                 }
                 if cx.yours.contains(&design) {
-                    ui.label(RichText::new("★ You have this card").color(HIGHLIGHT));
+                    ui.label(RichText::new("★ You have this card").color(theme::YOURS));
                 }
                 if coach::copies_at(d, cx.expansion) == 0 {
                     ui.weak("Not in the deck at this game's expansion level.");
@@ -265,11 +265,7 @@ impl RftgApp {
         ui.horizontal(|ui| {
             section(ui, "Coach notes");
             for s in &n.strategies {
-                ui.label(
-                    RichText::new(s)
-                        .small()
-                        .background_color(ui.visuals().faint_bg_color),
-                );
+                widgets::pill(ui, s, theme::TEXT, None);
             }
         });
         ui.add(egui::Label::new(RichText::new(&n.summary).italics()).wrap());
@@ -339,7 +335,10 @@ impl RftgApp {
         };
         resp.on_hover_ui(|ui| match full {
             Some(id) => {
-                ui.add(egui::Image::new((id, Vec2::new(300.0, 300.0 * CARD_RATIO))));
+                ui.add(egui::Image::new((
+                    id,
+                    Vec2::new(ZOOM_W, ZOOM_W * CARD_RATIO),
+                )));
             }
             None => {
                 ui.label(name);
@@ -439,14 +438,16 @@ impl RftgApp {
 fn card_link(ui: &mut Ui, name: &str, have: bool, in_deck: bool) -> bool {
     let mut text = RichText::new(name).strong();
     if have {
-        text = RichText::new(format!("★ {name}")).strong().color(HIGHLIGHT);
+        text = RichText::new(format!("★ {name}"))
+            .strong()
+            .color(theme::YOURS);
     } else if !in_deck {
         text = text.weak();
     }
     ui.horizontal_wrapped(|ui| {
         let clicked = ui.link(text).clicked();
         if have {
-            ui.label(RichText::new("you have it").small().color(HIGHLIGHT));
+            ui.label(RichText::new("you have it").small().color(theme::YOURS));
         } else if !in_deck {
             ui.weak("(not in this game's deck)");
         }
@@ -470,18 +471,12 @@ fn thousands(n: u32) -> String {
 /// The right-clicked card's current value and how it adds up, laid out for the
 /// narrow column under the card image.
 fn vp_section(ui: &mut Ui, b: &VpBreakdown) {
-    let gold = Color32::from_rgb(230, 200, 90);
     let when = if b.if_played {
         "if played now"
     } else {
         "right now"
     };
-    ui.label(
-        RichText::new(format!("{} VP {when}", b.total))
-            .size(18.0)
-            .strong()
-            .color(gold),
-    );
+    ui.label(theme::title(format!("{} VP {when}", b.total)).color(theme::POINTS));
     if b.base != 0 {
         vp_row(ui, b.base, "Printed on the card", "");
     }
@@ -555,7 +550,7 @@ fn coach_modal(ctx: &egui::Context, max_h: f32, body: impl FnOnce(&mut Ui, f32))
 }
 
 fn section(ui: &mut Ui, title: &str) {
-    ui.label(RichText::new(title).heading().size(16.0));
+    ui.label(theme::section(title));
 }
 
 fn bullets(ui: &mut Ui, title: &str, items: &[String]) {
