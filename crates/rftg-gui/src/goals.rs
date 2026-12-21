@@ -4,11 +4,13 @@
 //! (`check_goal_player`, `goal_minimum`) and the goal scoring in
 //! `score_game_player`.
 
-use eframe::egui::{Color32, Response, RichText, Ui};
+use eframe::egui::{Response, RichText, Ui};
 use rftg_core::cards::GOAL_NAME;
 use rftg_core::consts::*;
 use rftg_core::engine::{check_goal_player, goal_minimum};
 use rftg_core::game::Game;
+
+use crate::theme;
 
 /// What each goal asks for, indexed like `GOAL_NAME`.
 pub const GOAL_DESC: [&str; MAX_GOAL as usize] = [
@@ -106,11 +108,7 @@ pub fn on_goal_hover(resp: Response, i: usize, g: Option<&Game>) -> Response {
 /// when the live game is known, each player's progress.
 pub fn goal_tooltip(ui: &mut Ui, i: usize, g: Option<&Game>) {
     ui.set_max_width(320.0);
-    ui.label(
-        RichText::new(GOAL_NAME[i])
-            .strong()
-            .color(Color32::from_rgb(230, 200, 90)),
-    );
+    ui.label(theme::section(GOAL_NAME[i]).color(theme::POINTS));
     ui.label(GOAL_DESC[i]);
     ui.add_space(4.0);
     ui.label(RichText::new(goal_rules(i)).weak());

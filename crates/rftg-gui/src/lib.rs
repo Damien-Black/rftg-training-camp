@@ -18,6 +18,7 @@ mod labels;
 pub mod record;
 pub mod recorder;
 pub mod replay;
+pub mod theme;
 pub mod vp;
 
 use std::path::PathBuf;

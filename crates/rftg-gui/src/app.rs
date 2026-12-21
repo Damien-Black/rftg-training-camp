@@ -7,33 +7,42 @@ use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use eframe::egui::{
-    self, Align, Color32, CornerRadius, FontId, Layout, Rect, RichText, ScrollArea, Sense, Stroke,
-    StrokeKind, TextureHandle, TextureOptions, Ui, Vec2,
+    self, Align, Color32, FontId, Layout, Rect, RichText, Sense, Stroke, StrokeKind, TextureHandle,
+    TextureOptions, Ui, Vec2,
 };
-use rftg_core::cards::GOAL_NAME;
 use rftg_core::consts::*;
-use rftg_core::engine::*;
-use rftg_core::game::{EXP_INFO, GOOD_PRINTABLE, Game, PLAIN_ACTNAME};
+use rftg_core::game::{EXP_INFO, GOOD_PRINTABLE, Game};
 use rftg_core::library;
 
 mod coach_ui;
 mod replay_ui;
+mod widgets;
 
 use crate::GuiOptions;
 use crate::actions::{action_image, action_info};
 use crate::control::{AiPool, GameHandle, GameSetup, ToUi, spawn_game};
-use crate::decision::{DecisionRequest, Selection, Widget, Zone};
+use crate::decision::{DecisionRequest, Selection, Widget};
 use crate::describe::TextPart;
 use crate::images::{ImageBundle, ImageKey};
-use crate::labels::{ACTION_LABEL, action_name};
-use crate::record::GameRecord;
+use crate::labels::ACTION_LABEL;
+use crate::record::{GameRecord, View, phase_name, view_of};
 use crate::recorder::{Recorder, autosave, autosave_dir, default_file_name};
+use crate::theme;
+use widgets::{Mark, PlayerExtra};
 
+/// Width of a card in your tableau when the window is `CARD_WINDOW_H` high.
 const CARD_W: f32 = 84.0;
+const CARD_WINDOW_H: f32 = 900.0;
+/// Card size in your hand, relative to your tableau.
+const HAND_SCALE: f32 = 1.15;
 const CARD_RATIO: f32 = 520.0 / 372.0;
 const ZOOM_W: f32 = 300.0;
-/// Color of a card pointed out by hovering its name.
-const HIGHLIGHT: Color32 = Color32::from_rgb(0, 200, 255);
+
+/// Card width for the window's height, so that the table fits on screen.
+fn card_width(ctx: &egui::Context) -> f32 {
+    let h = ctx.content_rect().height();
+    (CARD_W * h / CARD_WINDOW_H).clamp(56.0, 120.0)
+}
 
 /// State of the "New game" dialog.
 struct NewGameDialog {
@@ -49,7 +58,8 @@ struct CardLook {
     selected: bool,
     red: bool,
     goods: i32,
-    width: f32,
+    /// Width not covered by the next card.
+    visible: f32,
     /// Current value of a "?" VP card, and whether that is "if played now".
     vp: Option<(i32, bool)>,
     /// Pointed out from elsewhere (its name is hovered).
@@ -59,7 +69,8 @@ struct CardLook {
 pub struct RftgApp {
     opts: GuiOptions,
     images: Option<ImageBundle>,
-    image_note: String,
+    /// Shown in the menu bar when there are no card images.
+    image_note: &'static str,
     textures: HashMap<(ImageKey, bool), Option<TextureHandle>>,
     pool: AiPool,
     handle: Option<GameHandle>,
@@ -108,12 +119,10 @@ fn time_seed() -> u32 {
 
 impl RftgApp {
     pub fn new(cc: &eframe::CreationContext<'_>, opts: GuiOptions) -> Self {
+        theme::apply(&cc.egui_ctx);
         let (images, image_note) = match ImageBundle::load(opts.images.as_deref()) {
-            Some((b, p)) => (Some(b), format!("Images: {}", p.display())),
-            None => (
-                None,
-                "images.data not found: showing text cards".to_string(),
-            ),
+            Some((b, _)) => (Some(b), ""),
+            None => (None, "images.data not found: showing text cards"),
         };
         let last_setup = opts.setup.clone().unwrap_or_default();
         let mut app = RftgApp {
@@ -372,13 +381,19 @@ impl RftgApp {
         Some(Vec2::new(w as f32, h as f32))
     }
 
-    /// Draw a card; returns the click response.
-    fn card(&mut self, ui: &mut Ui, design: usize, look: CardLook) -> egui::Response {
-        let w = if look.width > 0.0 { look.width } else { CARD_W };
-        let size = Vec2::new(w, w * CARD_RATIO);
+    /// Draw a card at `rect`; returns the click response.
+    fn card(
+        &mut self,
+        ui: &mut Ui,
+        rect: Rect,
+        id: egui::Id,
+        design: usize,
+        look: CardLook,
+    ) -> egui::Response {
+        let w = rect.width();
         // Every card senses clicks: right-click opens the coach modal. Left
         // clicks only count on eligible cards (see `card_row`).
-        let (rect, resp) = ui.allocate_exact_size(size, Sense::click());
+        let resp = ui.interact(rect, id, Sense::click());
         if resp.secondary_clicked() {
             self.coach_card = Some(design);
             self.coach_action = None;
@@ -386,9 +401,9 @@ impl RftgApp {
         }
         let ctx = ui.ctx().clone();
         let tex = self.texture(&ctx, ImageKey::Card(design), false);
-        let painter = ui.painter_at(rect.expand(4.0));
+        let painter = ui.painter().clone();
         let d = &library().designs[design];
-        let lift = if look.selected { -6.0 } else { 0.0 };
+        let lift = if look.selected { -widgets::LIFT } else { 0.0 };
         let r = rect.translate(Vec2::new(0.0, lift));
         match tex {
             Some(id) => {
@@ -400,18 +415,19 @@ impl RftgApp {
                 );
             }
             None => {
-                let fill = if d.type_ == TYPE_WORLD {
-                    match d.good_type {
-                        GOOD_NOVELTY => Color32::from_rgb(70, 90, 150),
-                        GOOD_RARE => Color32::from_rgb(120, 85, 50),
-                        GOOD_GENE => Color32::from_rgb(60, 120, 60),
-                        GOOD_ALIEN => Color32::from_rgb(150, 140, 40),
-                        _ => Color32::from_rgb(70, 70, 80),
-                    }
+                let kind = if d.type_ == TYPE_WORLD {
+                    theme::good_color(d.good_type)
                 } else {
-                    Color32::from_rgb(90, 60, 110)
+                    theme::PRESTIGE
                 };
-                painter.rect_filled(r, CornerRadius::same(5), fill);
+                let fill = theme::BG.lerp_to_gamma(kind, 0.3);
+                painter.rect(
+                    r,
+                    theme::RADIUS,
+                    fill,
+                    Stroke::new(1.0, theme::BG),
+                    StrokeKind::Inside,
+                );
                 let mut text = format!("{}\n", d.name);
                 if d.type_ == TYPE_WORLD {
                     if d.flags & FLAG_MILITARY != 0 {
@@ -437,65 +453,50 @@ impl RftgApp {
                 let galley = painter.layout(
                     text,
                     FontId::proportional((w / 8.0).clamp(8.0, 12.0)),
-                    Color32::WHITE,
+                    theme::TEXT_STRONG,
                     r.width() - 6.0,
                 );
-                painter.galley(r.min + Vec2::new(3.0, 3.0), galley, Color32::WHITE);
+                painter.galley(r.min + Vec2::new(3.0, 3.0), galley, theme::TEXT_STRONG);
             }
         }
         if look.goods > 0 {
-            let c = r.center() + Vec2::new(0.0, r.height() * 0.1);
-            let gr = Rect::from_center_size(c, Vec2::new(w * 0.45, w * 0.3));
-            painter.rect_filled(
+            // In the part that the next card leaves visible.
+            let c = egui::pos2(r.min.x + look.visible / 2.0, r.min.y + r.height() * 0.6);
+            let size = Vec2::new((w * 0.5).min(look.visible - 4.0), w * 0.24);
+            let gr = Rect::from_center_size(c, size);
+            painter.rect(
                 gr,
-                CornerRadius::same(4),
-                Color32::from_rgba_unmultiplied(20, 20, 20, 220),
+                theme::RADIUS,
+                theme::good_color(d.good_type),
+                Stroke::new(1.5, theme::BG),
+                StrokeKind::Outside,
             );
             let label = if look.goods > 1 {
-                format!("good x{}", look.goods)
+                format!("good ×{}", look.goods)
             } else {
                 "good".into()
             };
-            painter.text(
+            painter.with_clip_rect(gr.intersect(ui.clip_rect())).text(
                 gr.center(),
                 egui::Align2::CENTER_CENTER,
                 label,
-                FontId::proportional(11.0),
-                Color32::YELLOW,
+                FontId::proportional((w / 7.0).clamp(9.0, 13.0)),
+                theme::BG,
             );
         }
-        if look.eligible {
-            let color = if look.selected {
-                if look.red {
-                    Color32::RED
-                } else {
-                    Color32::from_rgb(40, 220, 40)
-                }
-            } else {
-                Color32::from_rgb(240, 220, 60)
-            };
-            let width = if look.selected { 4.0 } else { 2.0 };
-            painter.rect_stroke(
-                r,
-                CornerRadius::same(5),
-                Stroke::new(width, color),
-                StrokeKind::Outside,
-            );
-        } else if look.selected {
-            painter.rect_stroke(
-                r,
-                CornerRadius::same(5),
-                Stroke::new(3.0, Color32::LIGHT_BLUE),
-                StrokeKind::Outside,
-            );
+        if look.selected {
+            let mark = if look.red { Mark::Losing } else { Mark::Chosen };
+            widgets::outline(&painter, r, mark);
+        } else if look.eligible {
+            widgets::outline(&painter, r, Mark::Choosable);
         }
         if look.highlight {
             // Inside the card, so that the selection outline stays visible.
             painter.rect(
                 r,
-                CornerRadius::same(5),
-                HIGHLIGHT.gamma_multiply(0.25),
-                Stroke::new(6.0, HIGHLIGHT),
+                theme::RADIUS,
+                theme::COACH.gamma_multiply(0.25),
+                Stroke::new(6.0, theme::COACH),
                 StrokeKind::Inside,
             );
         }
@@ -511,12 +512,7 @@ impl RftgApp {
             }
             if let Some((vp, if_played)) = look.vp {
                 let when = if if_played { "if played now" } else { "now" };
-                ui.label(
-                    RichText::new(format!("Worth {vp} VP {when}"))
-                        .size(16.0)
-                        .strong()
-                        .color(Color32::from_rgb(230, 200, 90)),
-                );
+                ui.label(theme::section(format!("Worth {vp} VP {when}")).color(theme::POINTS));
                 ui.weak("Right-click for the breakdown");
             }
         });
@@ -527,7 +523,7 @@ impl RftgApp {
         }
     }
 
-    /// Draw a list of cards in a wrapping row; returns the clicked card.
+    /// Draw a list of cards in a row; returns the clicked card.
     fn card_row(&mut self, ui: &mut Ui, cards: &[i32], width: f32) -> Option<i32> {
         let mut clicked = None;
         let game = self.game.clone();
@@ -546,15 +542,16 @@ impl RftgApp {
             };
             crate::vp::breakdown(card.d as usize, &crate::vp::Tableau::from_game(g, who))
         };
-        ui.horizontal_wrapped(|ui| {
-            ui.spacing_mut().item_spacing = Vec2::new(6.0, 10.0);
-            for &c in cards {
+        let vps: Vec<_> = cards.iter().map(|&c| vp_of(c)).collect();
+        let looks: Vec<(usize, CardLook)> = cards
+            .iter()
+            .zip(&vps)
+            .map(|(&c, vp)| {
                 let card = &g.deck[c as usize];
                 let (eligible, red) = match self.request.as_ref().and_then(|r| r.eligible_for(c)) {
                     Some(e) => (true, e.red),
                     None => (false, false),
                 };
-                let vp = vp_of(c);
                 let look = CardLook {
                     eligible,
                     selected: self.sel.cards.contains(&c),
@@ -564,26 +561,28 @@ impl RftgApp {
                     } else {
                         0
                     },
-                    width,
                     vp: vp.as_ref().map(|b| (b.total, b.if_played)),
                     highlight: self.highlight == Some(c),
+                    ..Default::default()
                 };
-                let resp = self.card(ui, card.d as usize, look);
-                // The choices strip does not scroll; the hand and table do.
-                let in_strip = self.request.as_ref().is_some_and(|r| {
-                    r.shown.contains(&c) || r.eligible_for(c).is_some_and(|e| e.extra)
-                });
-                if look.highlight && self.highlight_new && !in_strip {
-                    resp.scroll_to_me(None);
-                }
-                if resp.secondary_clicked() {
-                    self.coach_vp = vp;
-                }
-                if resp.clicked() && eligible {
-                    clicked = Some(c);
-                }
+                (card.d as usize, look)
+            })
+            .collect();
+        let resps = self.card_fan(ui, &looks, width);
+        for (((resp, &c), (_, look)), vp) in resps.iter().zip(cards).zip(&looks).zip(vps) {
+            // Only the opponents' area scrolls.
+            let card = &g.deck[c as usize];
+            let scrolls = card.where_ as i32 == WHERE_ACTIVE && card.owner as i32 != me;
+            if look.highlight && self.highlight_new && scrolls {
+                resp.scroll_to_me(None);
             }
-        });
+            if resp.secondary_clicked() {
+                self.coach_vp = vp;
+            }
+            if resp.clicked() && look.eligible {
+                clicked = Some(c);
+            }
+        }
         clicked
     }
 
@@ -656,7 +655,7 @@ impl RftgApp {
                     }
                 });
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    ui.weak(&self.image_note);
+                    ui.weak(self.image_note);
                 });
             });
         });
@@ -681,13 +680,13 @@ impl RftgApp {
                 let camp = s.campaign.map(|c| &library().campaigns[c]);
                 ui.add_enabled_ui(camp.is_none(), |ui| {
                     ui.columns(2, |cols| {
-                        cols[0].strong("Expansion level");
+                        cols[0].label(theme::section("Expansion level"));
                         let mut exps: Vec<usize> = (0..EXP_INFO.len()).collect();
                         exps.sort_by_key(|&i| EXP_INFO[i].display_order);
                         for i in exps {
                             cols[0].radio_value(&mut s.expansion, i as i32, EXP_INFO[i].name);
                         }
-                        cols[1].strong("Number of players");
+                        cols[1].label(theme::section("Number of players"));
                         let max = EXP_INFO[s.expansion as usize].max_players;
                         s.players = s.players.clamp(2, max);
                         for n in 2..=max {
@@ -695,7 +694,7 @@ impl RftgApp {
                         }
                     });
                     ui.separator();
-                    ui.strong("Game options");
+                    ui.label(theme::section("Game options"));
                     let info = &EXP_INFO[s.expansion as usize];
                     if s.players != 2 {
                         s.advanced = false;
@@ -715,7 +714,7 @@ impl RftgApp {
                     );
                 });
                 ui.separator();
-                ui.strong("Campaign");
+                ui.label(theme::section("Campaign"));
                 let label = camp
                     .map(|c| c.name.clone())
                     .unwrap_or_else(|| "None".into());
@@ -744,7 +743,7 @@ impl RftgApp {
                 });
                 ui.separator();
                 ui.horizontal(|ui| {
-                    if ui.button("Start game").clicked() {
+                    if ui.add(widgets::primary_button("Start game")).clicked() {
                         start = true;
                     }
                     if ui.button("Cancel").clicked() {
@@ -770,103 +769,84 @@ impl RftgApp {
     }
 
     fn log_panel(&mut self, ctx: &egui::Context) {
-        egui::SidePanel::right("log")
-            .resizable(true)
-            .default_width(330.0)
-            .show(ctx, |ui| {
-                ui.heading("Game log");
-                ui.separator();
-                ScrollArea::vertical()
-                    .stick_to_bottom(true)
-                    .auto_shrink([false; 2])
-                    .show(ui, |ui| {
-                        for (m, tag) in &self.log {
-                            let text = m.trim_end();
-                            let rt = RichText::new(text);
-                            let rt = match tag.as_str() {
-                                FORMAT_EM => rt.strong().color(Color32::LIGHT_BLUE),
-                                FORMAT_PHASE => rt.strong(),
-                                FORMAT_TAKEOVER => rt.color(Color32::from_rgb(255, 120, 120)),
-                                FORMAT_GOAL => rt.color(Color32::from_rgb(230, 200, 90)),
-                                FORMAT_PRESTIGE => rt.color(Color32::from_rgb(200, 140, 255)),
-                                FORMAT_VERBOSE | FORMAT_DRAW | FORMAT_DISCARD => rt.weak(),
-                                _ => rt,
-                            };
-                            ui.label(rt);
-                        }
-                    });
-            });
+        widgets::side_log(ctx, "Game log", true, |ui| {
+            for (m, tag) in &self.log {
+                let rt = RichText::new(m.trim_end());
+                let rt = match tag.as_str() {
+                    FORMAT_EM | FORMAT_PHASE => rt.strong(),
+                    FORMAT_TAKEOVER => rt.color(theme::DANGER),
+                    FORMAT_GOAL => rt.color(theme::POINTS),
+                    FORMAT_PRESTIGE => rt.color(theme::PRESTIGE),
+                    FORMAT_VERBOSE | FORMAT_DRAW | FORMAT_DISCARD => rt.weak(),
+                    _ => rt,
+                };
+                ui.label(rt);
+            }
+        });
     }
 
-    fn decision_panel(&mut self, ctx: &egui::Context) {
-        egui::TopBottomPanel::bottom("decision")
-            .resizable(true)
-            .min_height(220.0)
-            .show(ctx, |ui| {
-                ui.add_space(4.0);
-                if let Some(e) = &self.error {
-                    ui.colored_label(Color32::RED, format!("Error: {e}"));
-                }
-                if let Some(n) = &self.notice {
-                    ui.weak(n);
-                }
-                let prompt = match (&self.request, &self.game) {
-                    (Some(r), _) => r.prompt.clone(),
-                    _ if self.over => "Game over".into(),
-                    (None, Some(_)) if self.handle.is_some() => "Waiting for opponents…".into(),
-                    _ => "Use Game ▸ New game to start.".into(),
-                };
-                let legal = self.is_legal();
-                let mut done = false;
-                let mut review = false;
-                ui.horizontal(|ui| {
-                    ui.label(RichText::new(&prompt).size(18.0).strong());
-                    if self.over && self.request.is_none() {
-                        ui.add_space(12.0);
-                        review = ui
-                            .add_enabled(
-                                self.live_record().is_some(),
-                                egui::Button::new(RichText::new("Review game").size(16.0)),
-                            )
-                            .on_hover_text("Open this game in the replay viewer and analyze it")
+    /// Everything about your current decision, from the top: messages and
+    /// advice, what you can choose from, the prompt with its buttons, and your
+    /// hand. The prompt keeps its place on screen whatever is above it.
+    fn turn_panel(&mut self, ctx: &egui::Context) {
+        let legal = self.is_legal();
+        let mut done = false;
+        let mut review = false;
+        widgets::bottom_panel(ctx, "turn", |ui| {
+            if let Some(e) = &self.error {
+                ui.colored_label(theme::DANGER, format!("Error: {e}"));
+            }
+            if let Some(n) = &self.notice {
+                ui.weak(n);
+            }
+            self.recommendation_line(ui);
+            self.decision_widgets(ui);
+            let prompt = match (&self.request, &self.game) {
+                (Some(r), _) => r.prompt.clone(),
+                _ if self.over => "Game over".into(),
+                (None, Some(_)) if self.handle.is_some() => "Waiting for opponents…".into(),
+                _ => "Choose “New game…” in the Game menu to start.".into(),
+            };
+            egui::Sides::new().shrink_left().show(
+                ui,
+                |ui| {
+                    ui.add(egui::Label::new(theme::title(prompt)).wrap());
+                },
+                // Laid out from the right edge.
+                |ui| {
+                    if self.request.is_some() {
+                        done = ui
+                            .add_enabled(legal, widgets::primary_button("Done"))
+                            .on_hover_text("Enter")
                             .clicked();
-                    } else if self.request.is_some() {
-                        ui.add_space(12.0);
                         let busy = self.recommendation_rx.is_some();
-                        if ui
-                            .add_enabled(
-                                !busy,
-                                egui::Button::new(if busy { "Thinking…" } else { "Coach Me" }),
-                            )
-                            .clicked()
-                        {
+                        let label = if busy { "Thinking…" } else { "Coach Me" };
+                        let coach = egui::Button::new(label).min_size(Vec2::new(84.0, 28.0));
+                        if ui.add_enabled(!busy, coach).clicked() {
                             self.request_recommendation();
                         }
-                        let b = ui.add_enabled(
-                            legal,
-                            egui::Button::new(RichText::new("Done").size(16.0)),
-                        );
-                        if b.clicked() {
-                            done = true;
-                        }
                         if !legal {
-                            ui.weak("(select a legal choice)");
+                            ui.label(theme::caption("Select a legal choice"));
                         }
-                    } else if self.handle.is_some() && !self.over {
+                    } else if self.over {
+                        let can = self.live_record().is_some();
+                        review = ui
+                            .add_enabled(can, widgets::primary_button("Review game"))
+                            .on_hover_text("Open this game in the replay viewer and analyze it")
+                            .clicked();
+                    } else if self.handle.is_some() {
                         ui.spinner();
                     }
-                });
-                self.recommendation_line(ui);
-                self.decision_widgets(ui);
-                if done {
-                    self.submit();
-                }
-                if review {
-                    self.review_live_game(ctx);
-                }
-                ui.separator();
-                self.hand_area(ui);
-            });
+                },
+            );
+            self.hand_area(ui);
+        });
+        if done {
+            self.submit();
+        }
+        if review {
+            self.review_live_game(ctx);
+        }
         if self.request.is_some()
             && ctx.input(|i| i.key_pressed(egui::Key::Enter))
             && self.is_legal()
@@ -883,7 +863,7 @@ impl RftgApp {
             ui.horizontal_wrapped(|ui| {
                 ui.spacing_mut().item_spacing.x = 0.0;
                 for p in parts {
-                    let text = RichText::new(&p.text).color(Color32::LIGHT_BLUE);
+                    let text = RichText::new(&p.text).color(theme::COACH);
                     if p.card.is_none() {
                         ui.label(text);
                     } else if ui.label(text.underline()).hovered() {
@@ -908,6 +888,7 @@ impl RftgApp {
             } => {
                 let mut click = None;
                 let mut prest = false;
+                let w = card_width(ui.ctx()) * 0.85;
                 ui.horizontal_wrapped(|ui| {
                     for &a in buttons {
                         let chosen = self.sel.actions.contains(&a);
@@ -923,8 +904,7 @@ impl RftgApp {
                         let boosted = self.sel.prestige == a;
                         ui.vertical(|ui| {
                             let resp = if let Some(id) = tex {
-                                let img =
-                                    egui::Image::new((id, Vec2::new(70.0, 70.0 * CARD_RATIO)));
+                                let img = egui::Image::new((id, Vec2::new(w, w * CARD_RATIO)));
                                 ui.add_enabled(
                                     !fixed,
                                     egui::Button::image(img).selected(chosen || fixed),
@@ -935,7 +915,11 @@ impl RftgApp {
                                     egui::Button::new(&label).selected(chosen || fixed),
                                 )
                             };
-                            ui.label(RichText::new(&label).small());
+                            if chosen || fixed {
+                                widgets::outline(ui.painter(), resp.rect.shrink(3.0), Mark::Chosen);
+                            }
+                            let name = theme::caption(&label);
+                            ui.label(if chosen || fixed { name.strong() } else { name });
                             if resp.clicked() {
                                 click = Some(a);
                             }
@@ -998,10 +982,10 @@ impl RftgApp {
             .collect();
         if !extra.is_empty() || !r.shown.is_empty() {
             ui.horizontal(|ui| {
-                ui.label("Choices:");
+                ui.label(theme::caption("Choices"));
                 let mut all = extra.clone();
                 all.extend(r.shown.iter().copied());
-                if let Some(c) = self.card_row(ui, &all, CARD_W) {
+                if let Some(c) = self.card_row(ui, &all, card_width(ui.ctx())) {
                     self.click_card(c);
                 }
             });
@@ -1029,178 +1013,56 @@ impl RftgApp {
         if let Some(r) = &self.request {
             hand.retain(|&c| !r.eligible.iter().any(|e| e.card == c && e.extra));
         }
-        ui.label(RichText::new(format!("Your hand ({})", hand.len())).strong());
-        ScrollArea::vertical().id_salt("hand").show(ui, |ui| {
-            if let Some(c) = self.card_row(ui, &hand, CARD_W * 1.15) {
-                self.click_card(c);
-            }
-        });
-    }
-
-    fn table_area(&mut self, ctx: &egui::Context) {
-        egui::CentralPanel::default().show(ctx, |ui| {
-            let Some(g) = self.game.clone() else {
-                ui.centered_and_justified(|ui| ui.heading("Race for the Galaxy"));
-                return;
-            };
-            self.status_line(ui, &g);
-            ui.separator();
-            let me = Self::human_seat(&g);
-            let mut scored = g.clone();
-            for i in 0..g.num_players {
-                score_game_player(&mut scored, i);
-            }
-            ScrollArea::vertical()
-                .id_salt("table")
-                .auto_shrink([false; 2])
-                .show(ui, |ui| {
-                    // Opponents in seat order after us, then us.
-                    let n = g.num_players;
-                    for k in 1..=n {
-                        let who = (me + k) % n;
-                        self.player_area(ui, &g, &scored, who, who == me);
-                        ui.separator();
-                    }
-                });
-        });
-    }
-
-    fn status_line(&mut self, ui: &mut Ui, g: &Game) {
-        let count = |w: i32| {
-            (0..g.deck_size)
-                .filter(|&i| g.deck[i as usize].where_ as i32 == w)
-                .count()
-        };
-        let phase = match g.cur_action {
-            ACT_GAME_START => "Game start".to_string(),
-            ACT_ROUND_START => "Choosing actions".to_string(),
-            a if (0..=MAX_ACTION).contains(&a) => PLAIN_ACTNAME[a as usize].to_string(),
-            _ => String::new(),
-        };
-        ui.horizontal_wrapped(|ui| {
-            ui.label(RichText::new(format!("Round {}", g.round.max(1))).strong());
-            ui.label(format!("Phase: {phase}"));
-            ui.label(format!("Deck: {}", count(WHERE_DECK)));
-            ui.label(format!("Discard: {}", count(WHERE_DISCARD)));
-            ui.label(format!("VP pool: {}", g.vp_pool));
-            ui.label(format!(
-                "{}{}",
-                EXP_INFO[g.expanded as usize].name,
-                if g.advanced != 0 { ", advanced" } else { "" }
-            ));
-            if let Some(c) = g.campaign() {
-                ui.label(format!("Campaign: {}", c.name));
-            }
-        });
-        if goals_enabled(&mut g.clone()) != 0 {
-            let ctx = ui.ctx().clone();
-            ui.horizontal_wrapped(|ui| {
-                ui.label("Goals:");
-                for i in 0..MAX_GOAL {
-                    if g.goal_active[i as usize] == 0 {
-                        continue;
-                    }
-                    let owners: Vec<String> = (0..g.num_players)
-                        .filter(|&p| g.p[p as usize].goal_claimed[i as usize] != 0)
-                        .map(|p| g.name(p).to_string())
-                        .collect();
-                    let avail = g.goal_avail[i as usize] != 0;
-                    let mut text = GOAL_NAME[i as usize].to_string();
-                    if !owners.is_empty() {
-                        text.push_str(&format!(" [{}]", owners.join(", ")));
-                    } else if !avail {
-                        text.push_str(" [gone]");
-                    }
-                    let rt = if avail {
-                        RichText::new(text)
-                    } else {
-                        RichText::new(text).weak()
-                    };
-                    let tex = self.texture(&ctx, ImageKey::Goal(i as usize), true);
-                    let img = tex.map(|id| {
-                        let sz = self
-                            .tex_size(ImageKey::Goal(i as usize), true)
-                            .unwrap_or(Vec2::new(220.0, 300.0));
-                        (id, sz * (220.0 / sz.x.max(1.0)))
-                    });
-                    crate::goals::instant_hover_ui(ui.label(rt), |ui| {
-                        ui.horizontal_top(|ui| {
-                            if let Some(img) = img {
-                                ui.add(egui::Image::new(img));
-                            }
-                            ui.vertical(|ui| {
-                                crate::goals::goal_tooltip(ui, i as usize, Some(g));
-                            });
-                        });
-                    });
-                }
-            });
+        let w = card_width(ui.ctx()) * HAND_SCALE;
+        if let Some(c) = self.card_row(ui, &hand, w) {
+            self.click_card(c);
         }
     }
 
-    fn player_area(&mut self, ui: &mut Ui, g: &Game, scored: &Game, who: i32, me: bool) {
-        let w = who as usize;
-        let p = &g.p[w];
-        let mut gc = g.clone();
-        let hand = count_player_area(&mut gc, who, WHERE_HAND);
-        let military = total_military(&mut gc, who);
-        let revealed = g.cur_action >= ACT_SEARCH;
-        let acts: Vec<String> = p
-            .action
-            .iter()
-            .filter(|&&a| a >= 0)
-            .map(|&a| action_name(a))
-            .collect();
-        ui.horizontal_wrapped(|ui| {
-            let name = if me {
-                format!("{} (you)", g.name(who))
-            } else {
-                g.name(who).to_string()
-            };
-            let mut head = RichText::new(name).size(16.0).strong();
-            if p.winner != 0 && self.over {
-                head = head.color(Color32::GOLD);
+    /// The live game: status, log, your turn, your tableau, the opponents.
+    fn play_ui(&mut self, ctx: &egui::Context) {
+        let game = self.game.clone();
+        let view = game.as_ref().map(|g| view_of(g, Self::human_seat(g)));
+        if let (Some(g), Some(v)) = (&game, &view) {
+            let mut note = EXP_INFO[g.expanded as usize].name.to_string();
+            if g.advanced != 0 {
+                note.push_str(", advanced");
             }
-            ui.label(head);
-            let vp = if self.over {
-                p.end_vp
-            } else {
-                scored.p[w].end_vp
-            };
-            ui.label(format!("Score: {vp}"))
-                .on_hover_text("Current score: VP chips + tableau + bonuses + goals");
-            ui.label(format!("VP chips: {}", p.vp));
-            ui.label(format!("Hand: {hand}"));
-            ui.label(format!("Military: {military}"));
-            if EXP_INFO[g.expanded as usize].has_prestige {
-                ui.label(format!(
-                    "Prestige: {}{}",
-                    p.prestige,
-                    if p.prestige_action_used != 0 {
-                        " (action used)"
-                    } else {
-                        ""
-                    }
-                ));
+            if let Some(c) = g.campaign() {
+                note.push_str(&format!(" · Campaign: {}", c.name));
             }
-            if revealed && !acts.is_empty() {
-                ui.label(
-                    RichText::new(format!("Actions: {}", acts.join(", ")))
-                        .color(Color32::LIGHT_GREEN),
-                );
-            }
-            let goals: Vec<usize> = (0..MAX_GOAL as usize)
-                .filter(|&i| p.goal_claimed[i] != 0)
-                .collect();
-            if !goals.is_empty() {
-                let gold = Color32::from_rgb(230, 200, 90);
-                ui.label(RichText::new("Goals:").color(gold));
-                for i in goals {
-                    let resp = ui.label(RichText::new(GOAL_NAME[i]).color(gold));
-                    crate::goals::on_goal_hover(resp, i, Some(g));
-                }
+            self.status_bar(ctx, (g.round, &phase_name(g)), v, &note, Some(g));
+        }
+        self.log_panel(ctx);
+        self.turn_panel(ctx);
+        let (Some(g), Some(v)) = (game, view) else {
+            egui::CentralPanel::default().show(ctx, |ui| {
+                ui.centered_and_justified(|ui| ui.heading("Race for the Galaxy"));
+            });
+            return;
+        };
+        let me = Self::human_seat(&g);
+        widgets::bottom_panel(ctx, "mine", |ui| {
+            self.player_area(ui, &g, &v, me, card_width(ctx));
+        });
+        widgets::opponents_area(ctx, v.players.len(), |ui, w| {
+            // In seat order after us.
+            for k in 1..g.num_players {
+                self.player_area(ui, &g, &v, (me + k) % g.num_players, w);
             }
         });
+    }
+
+    /// One player's numbers and tableau.
+    fn player_area(&mut self, ui: &mut Ui, g: &Game, v: &View, who: i32, w: f32) {
+        let k = (who - Self::human_seat(g)).rem_euclid(g.num_players) as usize;
+        let view = if k == 0 { &v.you } else { &v.players[k - 1] };
+        let p = &g.p[who as usize];
+        let extra = PlayerExtra {
+            winner: self.over && p.winner != 0,
+            prestige_used: p.prestige_action_used != 0,
+        };
+        widgets::player_header(ui, view, extra, Some(g));
         let mut table: Vec<i32> = (0..g.deck_size)
             .filter(|&i| {
                 let c = &g.deck[i as usize];
@@ -1209,11 +1071,10 @@ impl RftgApp {
             .collect();
         table.sort_by_key(|&i| g.deck[i as usize].order);
         if table.is_empty() {
-            ui.weak("(no cards)");
-        } else if let Some(c) = self.card_row(ui, &table, CARD_W) {
+            ui.weak("No cards yet");
+        } else if let Some(c) = self.card_row(ui, &table, w) {
             self.click_card(c);
         }
-        let _ = Zone::Hand;
     }
 }
 
@@ -1239,7 +1100,7 @@ fn action_tooltip(ui: &mut Ui, a: i32, image: Option<egui::TextureId>, boosted: 
         ui.label(
             RichText::new("★ Prestige boost")
                 .strong()
-                .color(Color32::from_rgb(230, 200, 90)),
+                .color(theme::PRESTIGE),
         );
         for l in info.boost {
             ui.label(*l);
@@ -1288,9 +1149,7 @@ impl eframe::App for RftgApp {
         if self.replay.is_some() {
             self.replay_ui(ctx);
         } else {
-            self.log_panel(ctx);
-            self.decision_panel(ctx);
-            self.table_area(ctx);
+            self.play_ui(ctx);
         }
         self.dialog(ctx);
         self.coach_ui(ctx);
