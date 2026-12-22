@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::atomic::Ordering;
 
-use eframe::egui::{self, Ui};
+use eframe::egui::{self, Color32, Rect, RichText, Sense, Stroke, Ui, Vec2, pos2};
 use rftg_core::library;
 
 use super::widgets::{self, PlayerExtra};
@@ -12,6 +12,7 @@ use super::{CardLook, HAND_SCALE, RftgApp, card_width};
 use crate::record::{Decision, GameRecord, PlayerView, Step, StepKind};
 use crate::recorder::autosave_dir;
 use crate::replay::{AnalysisJob, ReplayNav, spawn_analysis};
+use crate::review::{self, Picks, Seg};
 use crate::theme;
 use crate::vp::{Tableau, breakdown};
 use rftg_core::consts::GOOD_ANY;
@@ -23,6 +24,38 @@ pub(super) struct ReplayState {
     pub nav: ReplayNav,
     pub job: Option<AnalysisJob>,
     pub msg: Option<String>,
+    /// Cards pointed at last frame.
+    hover: Option<Hover>,
+    /// The guide to the screen is open.
+    guide: bool,
+}
+
+/// Cards pointed at by hovering a choice or a card's name.
+#[derive(Clone, Debug, PartialEq)]
+struct Hover {
+    cards: Vec<String>,
+    color: Color32,
+}
+
+/// What the cards on screen show about the current step.
+struct Marks {
+    picks: Picks,
+    hover: Option<Hover>,
+    /// `hover` last frame.
+    before: Option<Hover>,
+}
+
+impl Marks {
+    /// The pointed-at cards changed this frame: scroll them into view.
+    fn hover_new(&self) -> bool {
+        self.hover.is_some() && self.hover != self.before
+    }
+
+    fn point(&mut self, h: Option<Hover>) {
+        if h.is_some() {
+            self.hover = h;
+        }
+    }
 }
 
 impl ReplayState {
@@ -34,6 +67,8 @@ impl ReplayState {
             nav,
             job: None,
             msg: None,
+            hover: None,
+            guide: false,
         }
     }
 
@@ -152,10 +187,25 @@ impl RftgApp {
         self.replay_keys(ctx);
         self.replay_nav(ctx);
         if let Some(s) = self.current_step() {
+            let names = review::visible_names(&s);
+            let before = self.replay.as_mut().and_then(|r| r.hover.take());
+            let mut marks = Marks {
+                picks: review::picks(&s),
+                hover: None,
+                before,
+            };
             self.status_bar(ctx, (s.round, &s.phase), &s.view, "", None);
-            self.replay_log(ctx, &s);
-            self.replay_turn(ctx, &s);
-            self.replay_table(ctx, &s);
+            // Drawn before the cards, so that what they point at shows in
+            // the same frame.
+            marks.point(replay_log(ctx, &s, &names));
+            self.replay_turn(ctx, &s, &names, &mut marks);
+            self.replay_table(ctx, &s, &marks);
+            if let Some(r) = self.replay.as_mut() {
+                r.hover = marks.hover;
+            }
+        }
+        if let Some(r) = self.replay.as_mut() {
+            super::review_guide::guide_window(ctx, &mut r.guide);
         }
         if self.replay.as_ref().is_some_and(|r| r.job.is_some()) {
             ctx.request_repaint_after(std::time::Duration::from_millis(200));
@@ -183,6 +233,19 @@ impl RftgApp {
             if i.key_pressed(egui::Key::End) {
                 r.nav.end();
             }
+            if i.key_pressed(egui::Key::Questionmark) || (big && i.key_pressed(egui::Key::Slash)) {
+                r.guide = !r.guide;
+            }
+            if i.key_pressed(egui::Key::D) {
+                let found = if big {
+                    r.nav.prev_disagreement(&r.rec)
+                } else {
+                    r.nav.next_disagreement(&r.rec)
+                };
+                if !found {
+                    r.msg = Some(no_disagreement(big).into());
+                }
+            }
         });
     }
 
@@ -200,16 +263,24 @@ impl RftgApp {
                     if ui.button("⏮ Start").on_hover_text("Home").clicked() {
                         r.nav.start();
                     }
-                    if ui.button("−5").on_hover_text("Shift+←").clicked() {
+                    if ui
+                        .button("−5")
+                        .on_hover_text("Shift + Left arrow")
+                        .clicked()
+                    {
                         r.nav.step(-5);
                     }
-                    if ui.button("◀ Prev").on_hover_text("←").clicked() {
+                    if ui.button("◀ Prev").on_hover_text("Left arrow").clicked() {
                         r.nav.step(-1);
                     }
-                    if ui.button("Next ▶").on_hover_text("→").clicked() {
+                    if ui.button("Next ▶").on_hover_text("Right arrow").clicked() {
                         r.nav.step(1);
                     }
-                    if ui.button("+5").on_hover_text("Shift+→").clicked() {
+                    if ui
+                        .button("+5")
+                        .on_hover_text("Shift + Right arrow")
+                        .clicked()
+                    {
                         r.nav.step(5);
                     }
                     if ui.button("End ⏭").on_hover_text("End").clicked() {
@@ -223,13 +294,22 @@ impl RftgApp {
                     ui.separator();
                     let analyzed = r.analyzed();
                     if ui
+                        .add_enabled(analyzed, egui::Button::new("◀ ⚑"))
+                        .on_hover_text("Previous disagreement (Shift+D)")
+                        .on_disabled_hover_text("Analyze the game first")
+                        .clicked()
+                        && !r.nav.prev_disagreement(&r.rec)
+                    {
+                        r.msg = Some(no_disagreement(true).into());
+                    }
+                    if ui
                         .add_enabled(analyzed, egui::Button::new("⚑ Next disagreement"))
+                        .on_hover_text("D")
                         .on_disabled_hover_text("Analyze the game first")
                         .clicked()
                         && !r.nav.next_disagreement(&r.rec)
                     {
-                        r.msg =
-                            Some("No more steps where your choice differed from the AI's.".into());
+                        r.msg = Some(no_disagreement(false).into());
                     }
                     ui.separator();
                     match &r.job {
@@ -256,10 +336,20 @@ impl RftgApp {
                             }
                         }
                     }
+                    if ui
+                        .selectable_label(r.guide, "? Guide")
+                        .on_hover_text("What everything on this screen means (?)")
+                        .clicked()
+                    {
+                        r.guide = !r.guide;
+                    }
                     if ui.button("Close replay").clicked() {
                         close = true;
                     }
                 });
+                if let Some(i) = timeline(ui, &r.rec, r.nav.idx) {
+                    r.nav.jump(i);
+                }
                 if let Some(m) = &r.msg {
                     ui.weak(m);
                 }
@@ -280,23 +370,31 @@ impl RftgApp {
         r.rec.steps.get(r.nav.idx).cloned()
     }
 
-    fn replay_log(&self, ctx: &egui::Context, s: &Step) {
-        widgets::side_log(ctx, "Log for this step", false, |ui| {
-            if s.log.is_empty() {
-                ui.weak("Nothing logged");
-            }
-            for l in &s.log {
-                ui.label(l);
-            }
-        });
-    }
-
     /// The step's decision, the AI's opinion of it, and your hand.
-    fn replay_turn(&mut self, ctx: &egui::Context, s: &Step) {
+    fn replay_turn(&mut self, ctx: &egui::Context, s: &Step, names: &[String], marks: &mut Marks) {
         let analyzed = self.replay.as_ref().is_some_and(|r| r.analyzed());
         widgets::bottom_panel(ctx, "replay_turn", |ui| {
+            let you = &s.view.you;
+            let hand = you.hand.as_deref().unwrap_or_default();
             match &s.decision {
-                Some(d) => decision_summary(ui, d, analyzed),
+                Some(d) => {
+                    marks.point(decision_summary(ui, d, analyzed, names));
+                    let extra: Vec<String> = review::extra_cards(d)
+                        .into_iter()
+                        .filter(|c| !hand.contains(c))
+                        .collect();
+                    if !extra.is_empty() {
+                        ui.horizontal(|ui| {
+                            let what = if d.shown.is_empty() {
+                                "Offered"
+                            } else {
+                                "Shown"
+                            };
+                            ui.label(theme::caption(what));
+                            self.cards(ui, &extra, &[], card_width(ctx), you, marks, false);
+                        });
+                    }
+                }
                 None => {
                     let t = match s.kind {
                         StepKind::Start => "Game start".to_string(),
@@ -307,13 +405,21 @@ impl RftgApp {
                     ui.label(theme::title(t));
                 }
             }
-            let you = &s.view.you;
-            let hand = you.hand.as_deref().unwrap_or_default();
-            self.cards(ui, hand, &[], card_width(ctx) * HAND_SCALE, you);
+            self.cards(
+                ui,
+                hand,
+                &[],
+                card_width(ctx) * HAND_SCALE,
+                you,
+                marks,
+                false,
+            );
         });
     }
 
-    /// Draw cards that are in `owner`'s hand or tableau.
+    /// Draw cards that are in `owner`'s hand or tableau, marked as `marks`
+    /// says. `scrolls`: they are in the opponents' scrolling area.
+    #[allow(clippy::too_many_arguments)]
     fn cards(
         &mut self,
         ui: &mut Ui,
@@ -321,6 +427,8 @@ impl RftgApp {
         goods: &[String],
         width: f32,
         owner: &PlayerView,
+        marks: &Marks,
+        scrolls: bool,
     ) {
         let tableau = Tableau {
             designs: owner
@@ -334,6 +442,16 @@ impl RftgApp {
             // Not recorded: Oort Cloud counts as no kind.
             oort_kind: GOOD_ANY,
         };
+        // A choice naming one of two copies marks only one.
+        let mut you = marks.picks.you.clone();
+        let mut ai = marks.picks.ai.clone();
+        let take = |v: &mut Vec<String>, n: &String| match v.iter().position(|x| x == n) {
+            Some(i) => {
+                v.remove(i);
+                true
+            }
+            None => false,
+        };
         let mut unknown = Vec::new();
         let mut looks = Vec::new();
         let mut vps = Vec::new();
@@ -343,15 +461,29 @@ impl RftgApp {
                 continue;
             };
             let vp = breakdown(d, &tableau);
+            let mine = take(&mut you, n);
             let look = CardLook {
                 goods: goods.contains(n) as i32,
                 vp: vp.as_ref().map(|b| (b.total, b.if_played)),
+                selected: mine,
+                you_picked: mine,
+                ai_picked: take(&mut ai, n),
+                eligible: marks.picks.choosable.contains(n),
+                highlight: marks
+                    .hover
+                    .as_ref()
+                    .filter(|h| h.cards.contains(n))
+                    .map(|h| h.color),
                 ..Default::default()
             };
             looks.push((d, look));
             vps.push(vp);
         }
-        for (resp, vp) in self.card_fan(ui, &looks, width).iter().zip(vps) {
+        let resps = self.card_fan(ui, &looks, width);
+        for ((resp, (_, look)), vp) in resps.iter().zip(&looks).zip(vps) {
+            if scrolls && look.highlight.is_some() && marks.hover_new() {
+                resp.scroll_to_me(None);
+            }
             if resp.secondary_clicked() {
                 self.coach_vp = vp;
             }
@@ -362,47 +494,289 @@ impl RftgApp {
     }
 
     /// Your tableau, always visible, and the opponents' above it.
-    fn replay_table(&mut self, ctx: &egui::Context, s: &Step) {
+    fn replay_table(&mut self, ctx: &egui::Context, s: &Step, marks: &Marks) {
         widgets::bottom_panel(ctx, "replay_mine", |ui| {
-            self.replay_player(ui, &s.view.you, card_width(ctx));
+            self.replay_player(ui, &s.view.you, card_width(ctx), marks, false);
         });
         widgets::opponents_area(ctx, s.view.players.len(), |ui, w| {
             for p in &s.view.players {
-                self.replay_player(ui, p, w);
+                self.replay_player(ui, p, w, marks, true);
             }
         });
     }
 
-    fn replay_player(&mut self, ui: &mut Ui, p: &PlayerView, w: f32) {
+    fn replay_player(&mut self, ui: &mut Ui, p: &PlayerView, w: f32, marks: &Marks, scrolls: bool) {
         widgets::player_header(ui, p, PlayerExtra::default(), None);
         if p.tableau.is_empty() {
             ui.weak("No cards yet");
         } else {
-            self.cards(ui, &p.tableau, &p.goods_on, w, p);
+            self.cards(ui, &p.tableau, &p.goods_on, w, p, marks, scrolls);
         }
     }
 }
 
-/// What you were asked and chose, and what the AI makes of it.
-fn decision_summary(ui: &mut Ui, d: &Decision, analyzed: bool) {
-    ui.label(theme::title(format!("{} — {}", d.kind, d.prompt)));
-    ui.label(theme::caption(format!(
-        "Options: {}",
-        d.options.join(" · ")
-    )));
-    if !d.shown.is_empty() {
-        ui.label(theme::caption(format!("Shown: {}", d.shown.join(", "))));
+fn no_disagreement(back: bool) -> &'static str {
+    if back {
+        "No earlier steps where your choice differed from the AI's."
+    } else {
+        "No more steps where your choice differed from the AI's."
     }
+}
+
+/// The step's log; hovering a card's name points at the card.
+fn replay_log(ctx: &egui::Context, s: &Step, names: &[String]) -> Option<Hover> {
+    let mut hover = None;
+    widgets::side_log(ctx, "Log for this step", false, |ui| {
+        if s.log.is_empty() {
+            ui.weak("Nothing logged");
+        }
+        for l in &s.log {
+            let segs = review::split_names(l, names);
+            let (_, card) = linked(ui, &segs, |t| RichText::new(t).color(theme::TEXT));
+            if let Some(c) = card {
+                hover = Some(Hover {
+                    cards: vec![c],
+                    color: theme::FOCUS,
+                });
+            }
+        }
+    });
+    hover
+}
+
+/// Text whose card names are underlined; returns whether any of it is
+/// hovered, and the hovered card's name.
+fn linked(ui: &mut Ui, segs: &[Seg], style: impl Fn(&str) -> RichText) -> (bool, Option<String>) {
+    let mut any = false;
+    let mut card = None;
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing.x = 0.0;
+        for s in segs {
+            let t = style(&s.text);
+            let t = if s.card.is_some() { t.underline() } else { t };
+            if ui.label(t).hovered() {
+                any = true;
+                card = s.card.clone();
+            }
+        }
+    });
+    (any, card)
+}
+
+/// "caption value" for a choice; while it is hovered, points at the cards it
+/// names (just one if its name is hovered) in `color`.
+fn choice(
+    ui: &mut Ui,
+    caption: &str,
+    value: &str,
+    names: &[String],
+    color: Color32,
+) -> Option<Hover> {
+    let segs = review::split_names(value, names);
+    let mut caption_hovered = false;
+    let (any, card) = ui
+        .scope(|ui| {
+            ui.spacing_mut().item_spacing.x = 0.0;
+            caption_hovered = ui.label(theme::caption(format!("{caption} "))).hovered();
+            linked(ui, &segs, |t| {
+                RichText::new(t).size(theme::SIZE_SECTION).color(color)
+            })
+        })
+        .inner;
+    let cards = match card {
+        Some(c) => vec![c],
+        None if any || caption_hovered => review::cards_in(&segs),
+        None => Vec::new(),
+    };
+    (!cards.is_empty()).then_some(Hover { cards, color })
+}
+
+/// Text whose card names point at their card while hovered.
+fn plain_linked(
+    ui: &mut Ui,
+    text: &str,
+    names: &[String],
+    style: impl Fn(&str) -> RichText,
+) -> Option<Hover> {
+    let segs = review::split_names(text, names);
+    linked(ui, &segs, style).1.map(|c| Hover {
+        cards: vec![c],
+        color: theme::FOCUS,
+    })
+}
+
+/// A strip across the window: one tick per decision (green where you matched
+/// the AI, red where you did not), the AI's estimate of your win chance as a
+/// line, and rounds. Returns the step clicked or dragged to.
+fn timeline(ui: &mut Ui, rec: &GameRecord, idx: usize) -> Option<usize> {
+    const H: f32 = 60.0;
+    let n = rec.steps.len();
+    if n < 2 {
+        return None;
+    }
+    let (rect, resp) =
+        ui.allocate_exact_size(Vec2::new(ui.available_width(), H), Sense::click_and_drag());
+    let points = review::decision_points(rec);
+    let painter = ui.painter_at(rect);
+    painter.rect_filled(rect, theme::RADIUS, theme::PANEL);
+    let inner = rect.shrink2(Vec2::new(8.0, 4.0));
+    let x_of = |i: usize| inner.left() + inner.width() * (i as f32 + 0.5) / n as f32;
+    let step_at = |x: f32| {
+        (((x - inner.left()) / inner.width() * n as f32)
+            .floor()
+            .max(0.0) as usize)
+            .min(n - 1)
+    };
+    let plot = Rect::from_min_max(
+        pos2(inner.left(), inner.top() + 13.0),
+        pos2(inner.right(), inner.bottom() - 10.0),
+    );
+    let y_of = |p: f64| plot.bottom() - plot.height() * p.clamp(0.0, 1.0) as f32;
+
+    // Rounds.
+    let mut last_label = f32::NEG_INFINITY;
+    for (i, r) in review::round_starts(rec) {
+        let x = x_of(i) - inner.width() / n as f32 / 2.0;
+        painter.vline(x, rect.y_range(), Stroke::new(1.0, theme::LINE));
+        if x - last_label > 22.0 {
+            painter.text(
+                pos2(x + 3.0, inner.top()),
+                egui::Align2::LEFT_TOP,
+                format!("R{r}"),
+                egui::FontId::proportional(theme::SIZE_SMALL - 1.0),
+                theme::TEXT_MUTED,
+            );
+            last_label = x;
+        }
+    }
+    // Win chance, with 50% for reference.
+    let line: Vec<_> = points
+        .iter()
+        .filter_map(|p| p.win_prob.map(|w| pos2(x_of(p.step), y_of(w))))
+        .collect();
+    if line.len() > 1 {
+        painter.hline(plot.x_range(), y_of(0.5), Stroke::new(1.0, theme::LINE));
+        painter.add(egui::Shape::line(line, Stroke::new(1.5, theme::COACH)));
+    }
+    // Decisions.
+    for p in &points {
+        let (color, h) = match p.agree {
+            Some(true) => (theme::YOURS, 5.0),
+            Some(false) => (theme::DANGER, 9.0),
+            None => (theme::TEXT_MUTED, 5.0),
+        };
+        let x = x_of(p.step);
+        painter.vline(
+            x,
+            (inner.bottom() - h)..=inner.bottom(),
+            Stroke::new(2.0, color),
+        );
+    }
+    // Where you are.
+    let x = x_of(idx);
+    painter.vline(x, rect.y_range(), Stroke::new(2.0, theme::TEXT_STRONG));
+    if let Some(w) = points
+        .iter()
+        .find(|p| p.step == idx)
+        .and_then(|p| p.win_prob)
+    {
+        painter.circle_filled(pos2(x, y_of(w)), 3.5, theme::TEXT_STRONG);
+    }
+
+    // The nearest decision if close, else the step under the pointer.
+    let target = |x: f32| {
+        let near = points
+            .iter()
+            .map(|p| (p.step, (x_of(p.step) - x).abs()))
+            .filter(|&(_, d)| d <= 6.0)
+            .min_by(|a, b| a.1.total_cmp(&b.1));
+        near.map_or_else(|| step_at(x), |(i, _)| i)
+    };
+    let hovered = resp.hover_pos().map(|p| target(p.x));
+    if let Some(i) = hovered {
+        painter.vline(x_of(i), rect.y_range(), Stroke::new(1.0, theme::TEXT_MUTED));
+    }
+    let jump = if resp.clicked() || resp.dragged() {
+        resp.interact_pointer_pos().map(|p| target(p.x))
+    } else {
+        None
+    };
+    if let Some(i) = hovered {
+        // At once, without egui's delay: the strip is for scrubbing.
+        egui::Tooltip::for_widget(&resp)
+            .at_pointer()
+            .show(|ui| step_tooltip(ui, &rec.steps[i]));
+    }
+    jump
+}
+
+fn step_tooltip(ui: &mut Ui, s: &Step) {
+    ui.label(theme::caption(format!(
+        "Step {} · round {} · {}",
+        s.i + 1,
+        s.round,
+        s.phase
+    )));
+    let Some(d) = &s.decision else {
+        ui.label(match s.kind {
+            StepKind::Start => "Game start",
+            StepKind::End => "Game over",
+            _ => "Phase begins",
+        });
+        return;
+    };
+    ui.strong(&d.kind);
+    ui.colored_label(theme::YOURS, format!("You: {}", d.you_chose));
+    match (&d.ai_would_choose, d.agree) {
+        (Some(_), Some(true)) => {
+            ui.colored_label(theme::YOURS, "✔ the AI agrees");
+        }
+        (Some(ai), _) => {
+            ui.colored_label(theme::COACH, format!("AI: {ai}"));
+        }
+        _ => {}
+    }
+    if let Some(w) = d.win_prob {
+        ui.label(format!("Win chance before: {}", pct(w)));
+    }
+    ui.weak("Click to go there");
+}
+
+/// What you were asked and chose, and what the AI makes of it. Returns the
+/// cards pointed at by hovering.
+fn decision_summary(ui: &mut Ui, d: &Decision, analyzed: bool, names: &[String]) -> Option<Hover> {
+    let mut hover = None;
+    let mut point = |h: Option<Hover>| {
+        if h.is_some() {
+            hover = h;
+        }
+    };
+    let title = format!("{} — {}", d.kind, d.prompt);
+    point(plain_linked(ui, &title, names, |t| theme::title(t)));
+    let options = format!("Options: {}", d.options.join(" · "));
+    point(plain_linked(ui, &options, names, |t| theme::caption(t)));
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing.x = theme::GAP_GROUP;
-        widgets::stat_colored(ui, "You chose", &d.you_chose, theme::YOURS);
+        point(choice(ui, "You chose", &d.you_chose, names, theme::YOURS));
         match (&d.ai_would_choose, d.agree) {
             (Some(_), Some(true)) => {
                 ui.colored_label(theme::YOURS, "✔ the AI agrees");
             }
             (Some(ai), Some(false)) => {
-                widgets::stat_colored(ui, "AI would choose", ai, theme::COACH);
+                point(choice(ui, "AI would choose", ai, names, theme::COACH));
                 ui.colored_label(theme::DANGER, "✖ differs");
+                if let Some(gap) = review::role_gap(d) {
+                    widgets::stat_colored(
+                        ui,
+                        "AI rates yours",
+                        format!("{gap:.0} pts lower"),
+                        theme::DANGER,
+                    )
+                    .on_hover_text(
+                        "How much lower the AI rates your role choice than its own: \
+                             roughly the difference in win chance",
+                    );
+                }
             }
             _ if analyzed => {
                 ui.weak("Not analyzed: the game ended here");
@@ -434,4 +808,5 @@ fn decision_summary(ui: &mut Ui, d: &Decision, analyzed: bool) {
             }
         });
     }
+    hover
 }

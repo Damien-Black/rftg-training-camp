@@ -29,6 +29,8 @@ pub(super) enum Mark {
     Chosen,
     /// You picked it and will lose it.
     Losing,
+    /// The AI would have picked it (replay).
+    Coach,
 }
 
 pub(super) fn outline(painter: &Painter, r: Rect, mark: Mark) {
@@ -36,8 +38,37 @@ pub(super) fn outline(painter: &Painter, r: Rect, mark: Mark) {
         Mark::Choosable => Stroke::new(1.5, theme::CHOOSABLE),
         Mark::Chosen => Stroke::new(EDGE, theme::YOURS),
         Mark::Losing => Stroke::new(EDGE, theme::DANGER),
+        Mark::Coach => Stroke::new(EDGE, theme::COACH),
     };
     painter.rect_stroke(r, theme::RADIUS, stroke, StrokeKind::Outside);
+}
+
+/// A small label on a card, at `at` and at most `max_w` wide; returns its
+/// height (0 when there is no room).
+pub(super) fn badge(
+    painter: &Painter,
+    at: egui::Pos2,
+    max_w: f32,
+    text: &str,
+    fill: Color32,
+) -> f32 {
+    let font = egui::FontId::proportional(theme::SIZE_SMALL);
+    let galley = painter.layout_no_wrap(text.to_string(), font, theme::BG);
+    let pad = Vec2::new(5.0, 1.0);
+    let size = galley.size() + 2.0 * pad;
+    if size.x > max_w {
+        return 0.0;
+    }
+    let rect = Rect::from_min_size(at, size);
+    painter.rect(
+        rect,
+        theme::RADIUS,
+        fill,
+        Stroke::new(1.0, theme::BG),
+        StrokeKind::Outside,
+    );
+    painter.galley(rect.min + pad, galley, theme::BG);
+    size.y
 }
 
 /// A caption and its value, e.g. "Military 4". Wraps as one unit.

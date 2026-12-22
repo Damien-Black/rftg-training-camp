@@ -16,6 +16,7 @@ use rftg_core::library;
 
 mod coach_ui;
 mod replay_ui;
+mod review_guide;
 mod widgets;
 
 use crate::GuiOptions;
@@ -62,8 +63,12 @@ struct CardLook {
     visible: f32,
     /// Current value of a "?" VP card, and whether that is "if played now".
     vp: Option<(i32, bool)>,
-    /// Pointed out from elsewhere (its name is hovered).
-    highlight: bool,
+    /// Pointed out from elsewhere (its name is hovered), in this color.
+    highlight: Option<Color32>,
+    /// Replay: you picked it at this step.
+    you_picked: bool,
+    /// Replay: the AI would have picked it.
+    ai_picked: bool,
 }
 
 pub struct RftgApp {
@@ -487,18 +492,28 @@ impl RftgApp {
         if look.selected {
             let mark = if look.red { Mark::Losing } else { Mark::Chosen };
             widgets::outline(&painter, r, mark);
+        } else if look.ai_picked {
+            widgets::outline(&painter, r, Mark::Coach);
         } else if look.eligible {
             widgets::outline(&painter, r, Mark::Choosable);
         }
-        if look.highlight {
+        if let Some(color) = look.highlight {
             // Inside the card, so that the selection outline stays visible.
             painter.rect(
                 r,
                 theme::RADIUS,
-                theme::COACH.gamma_multiply(0.25),
-                Stroke::new(6.0, theme::COACH),
+                color.gamma_multiply(0.25),
+                Stroke::new(6.0, color),
                 StrokeKind::Inside,
             );
+        }
+        let badges = [
+            (look.you_picked, "You", theme::YOURS),
+            (look.ai_picked, "AI", theme::COACH),
+        ];
+        let mut at = r.min + Vec2::splat(4.0);
+        for (_, text, color) in badges.into_iter().filter(|b| b.0) {
+            at.y += widgets::badge(&painter, at, look.visible - 8.0, text, color) + 2.0;
         }
         let full = self.texture(&ctx, ImageKey::Card(design), true);
         let resp = resp.on_hover_ui(|ui| {
@@ -516,7 +531,8 @@ impl RftgApp {
                 ui.weak("Right-click for the breakdown");
             }
         });
-        if look.eligible {
+        // Replay cards are only outlined: they cannot be picked.
+        if look.eligible && self.replay.is_none() {
             resp.on_hover_cursor(egui::CursorIcon::PointingHand)
         } else {
             resp
@@ -562,7 +578,7 @@ impl RftgApp {
                         0
                     },
                     vp: vp.as_ref().map(|b| (b.total, b.if_played)),
-                    highlight: self.highlight == Some(c),
+                    highlight: (self.highlight == Some(c)).then_some(theme::COACH),
                     ..Default::default()
                 };
                 (card.d as usize, look)
@@ -573,7 +589,7 @@ impl RftgApp {
             // Only the opponents' area scrolls.
             let card = &g.deck[c as usize];
             let scrolls = card.where_ as i32 == WHERE_ACTIVE && card.owner as i32 != me;
-            if look.highlight && self.highlight_new && scrolls {
+            if look.highlight.is_some() && self.highlight_new && scrolls {
                 resp.scroll_to_me(None);
             }
             if resp.secondary_clicked() {

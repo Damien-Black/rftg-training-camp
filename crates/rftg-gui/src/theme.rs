@@ -38,6 +38,8 @@ pub const CHOOSABLE: Color32 = Color32::from_rgb(226, 232, 244);
 /// Losing something: discards, takeovers, disagreements, errors.
 pub const DANGER: Color32 = Color32::from_rgb(255, 112, 112);
 pub const PRESTIGE: Color32 = Color32::from_rgb(200, 145, 255);
+/// A card pointed at from its name in plain text, such as the log.
+pub const FOCUS: Color32 = TEXT_STRONG;
 
 // Text sizes.
 pub const SIZE_TITLE: f32 = 18.0;

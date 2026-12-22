@@ -38,20 +38,33 @@ impl ReplayNav {
     /// Jump to the next step where your choice differed from the AI's.
     /// Returns false (and stays put) if there is none.
     pub fn next_disagreement(&mut self, rec: &GameRecord) -> bool {
-        let hit = rec
-            .steps
-            .iter()
-            .enumerate()
-            .skip(self.idx + 1)
-            .find(|(_, s)| s.decision.as_ref().and_then(|d| d.agree) == Some(false));
-        match hit {
-            Some((i, _)) => {
-                self.idx = i;
-                true
-            }
-            None => false,
-        }
+        let hit = (self.idx + 1..rec.steps.len()).find(|&i| differs(rec, i));
+        self.go(hit)
     }
+
+    /// Jump to the previous step where your choice differed from the AI's.
+    pub fn prev_disagreement(&mut self, rec: &GameRecord) -> bool {
+        let hit = (0..self.idx.min(rec.steps.len()))
+            .rev()
+            .find(|&i| differs(rec, i));
+        self.go(hit)
+    }
+
+    /// Go to step `i`, clamped to the record.
+    pub fn jump(&mut self, i: usize) {
+        self.idx = i.min(self.len.saturating_sub(1));
+    }
+
+    fn go(&mut self, hit: Option<usize>) -> bool {
+        if let Some(i) = hit {
+            self.idx = i;
+        }
+        hit.is_some()
+    }
+}
+
+fn differs(rec: &GameRecord, i: usize) -> bool {
+    rec.steps[i].decision.as_ref().and_then(|d| d.agree) == Some(false)
 }
 
 /// A running analysis.
@@ -210,6 +223,12 @@ mod tests {
         assert!(n.next_disagreement(&rec));
         assert_eq!(n.idx, 3);
         assert!(!n.next_disagreement(&rec));
+        assert_eq!(n.idx, 3);
+        assert!(n.prev_disagreement(&rec));
+        assert_eq!(n.idx, 2);
+        assert!(!n.prev_disagreement(&rec));
+        assert_eq!(n.idx, 2);
+        n.jump(99);
         assert_eq!(n.idx, 3);
     }
 }
