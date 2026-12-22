@@ -18,6 +18,7 @@ mod labels;
 pub mod record;
 pub mod recorder;
 pub mod replay;
+pub mod review;
 pub mod theme;
 pub mod vp;
 
