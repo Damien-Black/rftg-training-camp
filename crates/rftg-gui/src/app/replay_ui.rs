@@ -26,6 +26,8 @@ pub(super) struct ReplayState {
     pub msg: Option<String>,
     /// Cards pointed at last frame.
     hover: Option<Hover>,
+    /// The guide to the screen is open.
+    guide: bool,
 }
 
 /// Cards pointed at by hovering a choice or a card's name.
@@ -66,6 +68,7 @@ impl ReplayState {
             job: None,
             msg: None,
             hover: None,
+            guide: false,
         }
     }
 
@@ -201,6 +204,9 @@ impl RftgApp {
                 r.hover = marks.hover;
             }
         }
+        if let Some(r) = self.replay.as_mut() {
+            super::review_guide::guide_window(ctx, &mut r.guide);
+        }
         if self.replay.as_ref().is_some_and(|r| r.job.is_some()) {
             ctx.request_repaint_after(std::time::Duration::from_millis(200));
         }
@@ -226,6 +232,9 @@ impl RftgApp {
             }
             if i.key_pressed(egui::Key::End) {
                 r.nav.end();
+            }
+            if i.key_pressed(egui::Key::Questionmark) || (big && i.key_pressed(egui::Key::Slash)) {
+                r.guide = !r.guide;
             }
             if i.key_pressed(egui::Key::D) {
                 let found = if big {
@@ -254,16 +263,24 @@ impl RftgApp {
                     if ui.button("⏮ Start").on_hover_text("Home").clicked() {
                         r.nav.start();
                     }
-                    if ui.button("−5").on_hover_text("Shift+←").clicked() {
+                    if ui
+                        .button("−5")
+                        .on_hover_text("Shift + Left arrow")
+                        .clicked()
+                    {
                         r.nav.step(-5);
                     }
-                    if ui.button("◀ Prev").on_hover_text("←").clicked() {
+                    if ui.button("◀ Prev").on_hover_text("Left arrow").clicked() {
                         r.nav.step(-1);
                     }
-                    if ui.button("Next ▶").on_hover_text("→").clicked() {
+                    if ui.button("Next ▶").on_hover_text("Right arrow").clicked() {
                         r.nav.step(1);
                     }
-                    if ui.button("+5").on_hover_text("Shift+→").clicked() {
+                    if ui
+                        .button("+5")
+                        .on_hover_text("Shift + Right arrow")
+                        .clicked()
+                    {
                         r.nav.step(5);
                     }
                     if ui.button("End ⏭").on_hover_text("End").clicked() {
@@ -318,6 +335,13 @@ impl RftgApp {
                                 analyze = true;
                             }
                         }
+                    }
+                    if ui
+                        .selectable_label(r.guide, "? Guide")
+                        .on_hover_text("What everything on this screen means (?)")
+                        .clicked()
+                    {
+                        r.guide = !r.guide;
                     }
                     if ui.button("Close replay").clicked() {
                         close = true;

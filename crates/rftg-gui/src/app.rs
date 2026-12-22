@@ -16,6 +16,7 @@ use rftg_core::library;
 
 mod coach_ui;
 mod replay_ui;
+mod review_guide;
 mod widgets;
 
 use crate::GuiOptions;
