@@ -46,12 +46,15 @@ fn card_name(g: &Game, c: i32) -> String {
     }
 }
 
-/// A piece of a description; `card` is set when the text is that card's name.
+/// A piece of a description; `card` or `action` is set when the text is that
+/// card's or action's name.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TextPart {
     pub text: String,
     /// Deck index of the named card.
     pub card: Option<i32>,
+    /// The named action, without its prestige flag.
+    pub action: Option<i32>,
 }
 
 impl TextPart {
@@ -59,6 +62,7 @@ impl TextPart {
         TextPart {
             text: text.into(),
             card: None,
+            action: None,
         }
     }
 }
@@ -81,6 +85,16 @@ impl Parts<'_> {
         self.out.push(TextPart {
             text: card_name(self.g, c),
             card: (0..self.g.deck_size).contains(&c).then_some(c),
+            action: None,
+        });
+        self
+    }
+
+    fn action(mut self, a: i32) -> Self {
+        self.out.push(TextPart {
+            text: action_name(a),
+            card: None,
+            action: Some(a & ACT_MASK),
         });
         self
     }
@@ -126,7 +140,8 @@ pub fn describe_answer(
         .collect()
 }
 
-/// [`describe_answer`], split so that every card name is its own part.
+/// [`describe_answer`], split so that every card or action name is its own
+/// part.
 pub fn answer_parts(
     req: &DecisionRequest,
     rv: i32,
@@ -136,17 +151,18 @@ pub fn answer_parts(
     let g = &req.game;
     let l = list.unwrap_or(&[]);
     let s = special.unwrap_or(&[]);
-    let p = Parts { g, out: Vec::new() };
+    let mut p = Parts { g, out: Vec::new() };
     if req.type_ == CHOICE_ACTION {
-        let acts: Vec<String> = l
-            .iter()
-            .filter(|&&a| a >= 0)
-            .map(|&a| action_name(a))
-            .collect();
-        return if acts.is_empty() {
+        for &a in l.iter().filter(|&&a| a >= 0) {
+            if !p.out.is_empty() {
+                p = p.text(" + ");
+            }
+            p = p.action(a);
+        }
+        return if p.out.is_empty() {
             p.text("nothing").out
         } else {
-            p.text(&acts.join(" + ")).out
+            p.out
         };
     }
     if let Widget::Options { labels } = &req.widget {
@@ -313,6 +329,11 @@ mod tests {
             describe_answer(&req, 0, Some(&[ACT_DEVELOP, ACT_SETTLE2]), None),
             "Develop + Settle"
         );
+        // The parts know the plain action, so that its card can be marked.
+        let l = [ACT_DEVELOP | ACT_PRESTIGE, ACT_SETTLE2];
+        let p = answer_parts(&req, 0, Some(&l), None);
+        let acts: Vec<i32> = p.iter().filter_map(|p| p.action).collect();
+        assert_eq!(acts, [ACT_DEVELOP, ACT_SETTLE2]);
         assert_eq!(decision_kind(CHOICE_ACTION), "Choose action");
     }
 

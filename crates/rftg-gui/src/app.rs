@@ -67,7 +67,7 @@ struct CardLook {
     highlight: Option<Color32>,
     /// Replay: you picked it at this step.
     you_picked: bool,
-    /// Replay: the AI would have picked it.
+    /// The AI would pick it (replay, or live after "Coach Me").
     ai_picked: bool,
 }
 
@@ -289,6 +289,11 @@ impl RftgApp {
             }
             Err(std::sync::mpsc::TryRecvError::Empty) => {}
         }
+    }
+
+    /// Whether the shown recommendation names something matching `pred`.
+    fn recommends(&self, pred: impl Fn(&TextPart) -> bool) -> bool {
+        self.recommendation.iter().flatten().any(pred)
     }
 
     fn request_recommendation(&mut self) {
@@ -578,6 +583,7 @@ impl RftgApp {
                         0
                     },
                     vp: vp.as_ref().map(|b| (b.total, b.if_played)),
+                    ai_picked: self.recommends(|p| p.card == Some(c)),
                     highlight: (self.highlight == Some(c)).then_some(theme::COACH),
                     ..Default::default()
                 };
@@ -918,6 +924,7 @@ impl RftgApp {
                         let tex = self.texture(&ctx, key, false);
                         let full = self.texture(&ctx, key, true);
                         let boosted = self.sel.prestige == a;
+                        let ai_pick = self.recommends(|p| p.action == Some(a));
                         ui.vertical(|ui| {
                             let resp = if let Some(id) = tex {
                                 let img = egui::Image::new((id, Vec2::new(w, w * CARD_RATIO)));
@@ -933,6 +940,13 @@ impl RftgApp {
                             };
                             if chosen || fixed {
                                 widgets::outline(ui.painter(), resp.rect.shrink(3.0), Mark::Chosen);
+                            } else if ai_pick {
+                                widgets::outline(ui.painter(), resp.rect.shrink(3.0), Mark::Coach);
+                            }
+                            if ai_pick {
+                                let at = resp.rect.min + Vec2::splat(7.0);
+                                let max_w = resp.rect.width() - 14.0;
+                                widgets::badge(ui.painter(), at, max_w, "AI", theme::COACH);
                             }
                             let name = theme::caption(&label);
                             ui.label(if chosen || fixed { name.strong() } else { name });
