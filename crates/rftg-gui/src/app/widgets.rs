@@ -29,7 +29,7 @@ pub(super) enum Mark {
     Chosen,
     /// You picked it and will lose it.
     Losing,
-    /// The AI would have picked it (replay).
+    /// The AI would pick it.
     Coach,
 }
 
