@@ -35,7 +35,7 @@ pub(super) enum Mark {
 
 pub(super) fn outline(painter: &Painter, r: Rect, mark: Mark) {
     let stroke = match mark {
-        Mark::Choosable => Stroke::new(1.5, theme::CHOOSABLE),
+        Mark::Choosable => Stroke::new(1.5_f32, theme::CHOOSABLE),
         Mark::Chosen => Stroke::new(EDGE, theme::YOURS),
         Mark::Losing => Stroke::new(EDGE, theme::DANGER),
         Mark::Coach => Stroke::new(EDGE, theme::COACH),
@@ -64,7 +64,7 @@ pub(super) fn badge(
         rect,
         theme::RADIUS,
         fill,
-        Stroke::new(1.0, theme::BG),
+        Stroke::new(1.0_f32, theme::BG),
         StrokeKind::Outside,
     );
     painter.galley(rect.min + pad, galley, theme::BG);
@@ -105,7 +105,7 @@ pub(super) fn pill(ui: &mut Ui, text: &str, color: Color32, border: Option<Color
         rect,
         theme::RADIUS,
         theme::RAISED,
-        border.map_or(Stroke::NONE, |c| Stroke::new(1.0, c)),
+        border.map_or(Stroke::NONE, |c| Stroke::new(1.0_f32, c)),
         StrokeKind::Inside,
     );
     ui.painter().galley(rect.min + pad, galley, color);

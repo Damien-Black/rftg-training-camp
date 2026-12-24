@@ -435,7 +435,7 @@ impl RftgApp {
                     r,
                     theme::RADIUS,
                     fill,
-                    Stroke::new(1.0, theme::BG),
+                    Stroke::new(1.0_f32, theme::BG),
                     StrokeKind::Inside,
                 );
                 let mut text = format!("{}\n", d.name);
@@ -478,7 +478,7 @@ impl RftgApp {
                 gr,
                 theme::RADIUS,
                 theme::good_color(d.good_type),
-                Stroke::new(1.5, theme::BG),
+                Stroke::new(1.5_f32, theme::BG),
                 StrokeKind::Outside,
             );
             let label = if look.goods > 1 {
@@ -508,7 +508,7 @@ impl RftgApp {
                 r,
                 theme::RADIUS,
                 color.gamma_multiply(0.25),
-                Stroke::new(6.0, color),
+                Stroke::new(6.0_f32, color),
                 StrokeKind::Inside,
             );
         }

@@ -102,14 +102,14 @@ pub fn apply(ctx: &egui::Context) {
         let v = &mut s.visuals;
         v.panel_fill = BG;
         v.window_fill = PANEL;
-        v.window_stroke = Stroke::new(1.0, LINE);
+        v.window_stroke = Stroke::new(1.0_f32, LINE);
         v.faint_bg_color = RAISED;
         v.extreme_bg_color = BG;
         v.hyperlink_color = COACH;
         v.error_fg_color = DANGER;
         v.weak_text_color = Some(TEXT_MUTED);
         v.selection.bg_fill = Color32::from_rgb(38, 92, 58);
-        v.selection.stroke = Stroke::new(1.0, TEXT_STRONG);
+        v.selection.stroke = Stroke::new(1.0_f32, TEXT_STRONG);
         let w = &mut v.widgets;
         w.noninteractive.fg_stroke.color = TEXT;
         w.noninteractive.bg_stroke.color = LINE;
