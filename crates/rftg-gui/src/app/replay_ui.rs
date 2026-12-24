@@ -637,7 +637,7 @@ fn timeline(ui: &mut Ui, rec: &GameRecord, idx: usize) -> Option<usize> {
     let mut last_label = f32::NEG_INFINITY;
     for (i, r) in review::round_starts(rec) {
         let x = x_of(i) - inner.width() / n as f32 / 2.0;
-        painter.vline(x, rect.y_range(), Stroke::new(1.0, theme::LINE));
+        painter.vline(x, rect.y_range(), Stroke::new(1.0_f32, theme::LINE));
         if x - last_label > 22.0 {
             painter.text(
                 pos2(x + 3.0, inner.top()),
@@ -655,8 +655,8 @@ fn timeline(ui: &mut Ui, rec: &GameRecord, idx: usize) -> Option<usize> {
         .filter_map(|p| p.win_prob.map(|w| pos2(x_of(p.step), y_of(w))))
         .collect();
     if line.len() > 1 {
-        painter.hline(plot.x_range(), y_of(0.5), Stroke::new(1.0, theme::LINE));
-        painter.add(egui::Shape::line(line, Stroke::new(1.5, theme::COACH)));
+        painter.hline(plot.x_range(), y_of(0.5), Stroke::new(1.0_f32, theme::LINE));
+        painter.add(egui::Shape::line(line, Stroke::new(1.5_f32, theme::COACH)));
     }
     // Decisions.
     for p in &points {
@@ -669,12 +669,12 @@ fn timeline(ui: &mut Ui, rec: &GameRecord, idx: usize) -> Option<usize> {
         painter.vline(
             x,
             (inner.bottom() - h)..=inner.bottom(),
-            Stroke::new(2.0, color),
+            Stroke::new(2.0_f32, color),
         );
     }
     // Where you are.
     let x = x_of(idx);
-    painter.vline(x, rect.y_range(), Stroke::new(2.0, theme::TEXT_STRONG));
+    painter.vline(x, rect.y_range(), Stroke::new(2.0_f32, theme::TEXT_STRONG));
     if let Some(w) = points
         .iter()
         .find(|p| p.step == idx)
@@ -694,7 +694,7 @@ fn timeline(ui: &mut Ui, rec: &GameRecord, idx: usize) -> Option<usize> {
     };
     let hovered = resp.hover_pos().map(|p| target(p.x));
     if let Some(i) = hovered {
-        painter.vline(x_of(i), rect.y_range(), Stroke::new(1.0, theme::TEXT_MUTED));
+        painter.vline(x_of(i), rect.y_range(), Stroke::new(1.0_f32, theme::TEXT_MUTED));
     }
     let jump = if resp.clicked() || resp.dragged() {
         resp.interact_pointer_pos().map(|p| target(p.x))

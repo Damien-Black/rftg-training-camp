@@ -179,9 +179,9 @@ fn contents(ui: &mut Ui) {
             painter.hline(
                 rect.x_range(),
                 rect.center().y,
-                Stroke::new(1.0, theme::LINE),
+                Stroke::new(1.0_f32, theme::LINE),
             );
-            painter.add(egui::Shape::line(pts, Stroke::new(1.5, theme::COACH)));
+            painter.add(egui::Shape::line(pts, Stroke::new(1.5_f32, theme::COACH)));
         });
         explain(
             ui,
@@ -192,7 +192,7 @@ fn contents(ui: &mut Ui) {
             painter.vline(
                 rect.center().x,
                 rect.y_range(),
-                Stroke::new(2.0, theme::TEXT_STRONG),
+                Stroke::new(2.0_f32, theme::TEXT_STRONG),
             );
             painter.circle_filled(rect.center(), 3.5, theme::TEXT_STRONG);
         });
@@ -274,7 +274,7 @@ fn card_row(
             r,
             theme::RADIUS,
             theme::RAISED,
-            Stroke::new(1.0, theme::LINE),
+            Stroke::new(1.0_f32, theme::LINE),
             StrokeKind::Inside,
         );
         if let Some(m) = mark {
@@ -285,7 +285,7 @@ fn card_row(
                 r,
                 theme::RADIUS,
                 c.gamma_multiply(0.25),
-                Stroke::new(4.0, c),
+                Stroke::new(4.0_f32, c),
                 StrokeKind::Inside,
             );
         }
@@ -307,7 +307,7 @@ fn tick_row(ui: &mut Ui, color: Color32, h: f32, text: &str) {
             painter.vline(
                 x,
                 (rect.bottom() - h)..=rect.bottom(),
-                Stroke::new(2.0, color),
+                Stroke::new(2.0_f32, color),
             );
         }
     });

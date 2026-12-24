@@ -6,7 +6,6 @@ members = ["crates/*"]
 version = "0.9.6"
 edition = "2024"
 license = "GPL-2.0-or-later"
-rust-version = "1.85"
 
 [workspace.dependencies]
 rftg-core = { path = "crates/rftg-core" }
